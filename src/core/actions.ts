@@ -133,8 +133,8 @@ export function setTeamSlot(s: GameState, slot: number, id: number | null) {
 }
 
 /* ------------------------------ Éclosion ------------------------------ */
-export function hatchSeconds(type: EggType, now: number): number {
-  return B.eggs[type].seconds * (activeEvent(now).def.hatchTimeMult ?? 1);
+export function hatchSeconds(s: GameState, type: EggType, now: number): number {
+  return B.eggs[type].seconds * (activeEvent(now).def.hatchTimeMult ?? 1) * (boostActive(s, now) ? B.boostHatchMult : 1);
 }
 
 export function startHatch(s: GameState, slot: number, type: EggType, now: number): Result {
@@ -143,7 +143,7 @@ export function startHatch(s: GameState, slot: number, type: EggType, now: numbe
   if (s.incubators[slot]) return { ok: false, reason: 'busy' };
   if (s.eggs[type] <= 0) return { ok: false, reason: 'noegg' };
   s.eggs[type]--;
-  s.incubators[slot] = { egg: type, startedAt: now, readyAt: now + hatchSeconds(type, now) * 1000 };
+  s.incubators[slot] = { egg: type, startedAt: now, readyAt: now + hatchSeconds(s, type, now) * 1000 };
   return { ok: true };
 }
 
@@ -209,7 +209,6 @@ export function grantAdEgg(s: GameState, now: number): Result {
   s.eggs.plain++;
   s.daily.adEggsToday++;
   s.daily.adEggReadyAt = now + (B.adEggCooldownSec * (s.vip ? 0.5 : 1)) * 1000;
-  track(s, 'ads', 1, now);
   return { ok: true };
 }
 
@@ -217,7 +216,6 @@ export const boostActive = (s: GameState, now: number) => s.boostUntil > now;
 /** Pub récompensée : gains ×2 pendant quelques minutes (cumulable jusqu'au plafond). */
 export function activateBoost(s: GameState, now: number) {
   s.boostUntil = Math.min(now + B.boostMaxMinutes * 60000, Math.max(now, s.boostUntil) + B.boostMinutes * 60000);
-  track(s, 'ads', 1, now);
 }
 
 /* ------------------------------ Nourrir & fusionner ------------------------------ */

@@ -31,3 +31,10 @@ Les fonds « magenta » sont retirés par un script (chroma key) puis les feuill
 **V6** — `[STYLE] Game logo with the words "Hatchlet Hollow" in chunky bubbly cream letters with a dark plum outline, a tiny cracked egg and a baby monster peeking out, decorative sparkles. Flat solid pure magenta #FF00FF background.`
 
 **V7** — `[STYLE] Square mobile app icon, a happy baby monster hatching out of a cracked pastel egg, bright sunny gradient background with sparkles, bold simple composition readable at small size, rounded-friendly look, no text.`
+
+## Intégration après génération
+1. Exporter chaque image Canva en PNG, la placer dans `art-src/` (non versionné).
+2. `node tools/slice-sheet.mjs art-src/creatures_a.png public/art/creatures 2 2 sproutle,mossbun,embit,cinderpuff`
+   (idem `creatures_b` → `drippo,bubblin,zapkin,glimmoth` ; `enemies` → `grumblin,spitto,rumblo,grumblord` dans `public/art/enemies` ; `eggs` en 3×1 → `plain,shiny,starry` dans `public/art/eggs`).
+3. `bg.png` et `logo.png` directement dans `public/art/`. L'icône V7 sert à régénérer les `mipmap-*` Android.
+4. `npm run dev` puis `/#gallery` pour contrôler toutes les variantes (le code recolore et ajoute les accessoires).

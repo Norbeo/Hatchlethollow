@@ -23,7 +23,7 @@ export const B = {
 
   // nourrir
   feedBase: 10,
-  feedGrowth: 1.1,
+  feedGrowth: 1.12,
   feedStarFactor: 0.3,
 
   // combat
@@ -42,8 +42,8 @@ export const B = {
   } as Record<string, { role: Role; hp: number; atk: number; interval: number }>,
   /** Les toutes premières étapes sont adoucies pour que le départ soit toujours gagnable. */
   enemyEase: (idx: number) => (idx < 6 ? 0.4 + 0.1 * idx : 1),
-  enemyScale: (idx: number) => Math.pow(1.08, idx),
-  enemyAtkScale: (idx: number) => Math.pow(1.08, idx),
+  enemyScale: (idx: number) => Math.pow(1.075, idx),
+  enemyAtkScale: (idx: number) => Math.pow(1.075, idx),
 
   // récompenses
   stageBerries: (idx: number) => Math.round(14 * Math.pow(1.09, idx)),
@@ -52,7 +52,7 @@ export const B = {
   firstClearGems: 3,
   bossGems: 25,
   bossShinyEggs: 1,
-  idleFactor: 0.9, // × baies d'une victoire, par minute
+  idleFactor: 0.1, // × baies d'une victoire, par minute (8 h ≈ 48 victoires)
   idleCapHours: 8,
   idleCapHoursVip: 12,
   vipBerryBonus: 0.5,
@@ -89,6 +89,7 @@ export const B = {
   adEggMaxPerDay: 5,
   adDouble: 2,
   boostMinutes: 10,
+  boostHatchMult: 0.67, // pendant le boost pub, les nouveaux œufs éclosent plus vite
   boostMaxMinutes: 30,
 };
 

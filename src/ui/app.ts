@@ -1,4 +1,4 @@
-import { activeEvent, achTier, chestReady, claimVipDaily, effectiveSlots, ensureDay, loginReady, remainingSec, setVip } from '../core/actions';
+import { activeEvent, achTier, track, chestReady, claimVipDaily, effectiveSlots, ensureDay, loginReady, remainingSec, setVip } from '../core/actions';
 import { ACHIEVEMENTS, MISSION_POOL } from '../core/data';
 import { fusablePairs } from '../core/creatures';
 import { makeRng, randomRng } from '../core/rng';
@@ -78,7 +78,7 @@ export async function startApp() {
     async watchAd() {
       const ok = await ads.showRewarded();
       if (!ok) ctx.toast(t('Ad not available right now'));
-      else { /* le compteur de missions "ads" est incrémenté par les actions qui accordent la récompense */ }
+      else track(s, 'ads', 1, now());
       return ok;
     },
   };

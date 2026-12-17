@@ -9,26 +9,28 @@
     "typecheck": "tsc --noEmit",
     "sim": "tsx tools/sim.ts",
     "test:e2e": "node tests/e2e.mjs",
-    "cap:sync": "npm run build && cap sync android"
+    "cap:sync": "npm run build && cap sync android",
+    "test:core": "node --import tsx --test tests/core.test.ts",
+    "test": "npm run typecheck && npm run test:core && npm run build && npm run test:e2e"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@capacitor/cli": "^9.2.0",
+    "@capacitor/cli": "^8.7.1",
     "@types/node": "^26.6.12",
     "playwright": "^1.66.0",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.5.1",
-    "@capacitor/android": "^9.2.0",
-    "@capacitor/app": "^9.0.2",
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/haptics": "^9.0.0",
-    "@capacitor/ios": "^9.2.0",
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.2",
     "@revenuecat/purchases-capacitor": "^15.3.1"
   },
   "private": true,

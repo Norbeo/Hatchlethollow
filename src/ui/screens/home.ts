@@ -121,7 +121,7 @@ export function homeScreen(ctx: Ctx): Screen {
     if (boostEl) {
       clear(boostEl);
       if (boostActive(s, now)) boostEl.append(h('div', { class: 'boost-on' }, ic('bolt'), `${t('Boost active')} ×2 · ${fmtTime((s.boostUntil - now) / 1000)}`));
-      boostEl.append(button([ic('play'), t('Watch an ad: 2× Berries for 10 min')], async () => {
+      boostEl.append(button([ic('play'), t('Watch an ad: 2× Berries + faster hatching, 10 min')], async () => {
         if (await ctx.watchAd()) { activateBoost(s, ctx.now()); ctx.save(); ctx.toast(t('Thanks!')); updateDynamic(); ctx.refresh(); }
       }, 'ad'));
     }

@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tools", "capacitor.config.ts"]
+  "include": ["src", "tools", "tests/core.test.ts", "capacitor.config.ts"]
 }

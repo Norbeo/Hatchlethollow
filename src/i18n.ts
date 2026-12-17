@@ -16,7 +16,7 @@ const FR: Record<string, string> = {
   'Auto-advance': 'Avance auto', 'Speed': 'Vitesse', 'Auto team': 'Équipe auto',
   'Wandering loot': 'Butin d\'exploration', 'Collect': 'Récolter', 'Collect ×2': 'Récolter ×2',
   'Nothing yet': 'Rien pour l\'instant', 'away for': 'absent depuis', 'full!': 'plein !',
-  '2× gains': 'Gains ×2', 'Watch an ad: 2× Berries for 10 min': 'Pub : Baies ×2 pendant 10 min', 'Boost active': 'Boost actif',
+  '2× gains': 'Gains ×2', 'Watch an ad: 2× Berries + faster hatching, 10 min': 'Pub : Baies ×2 et éclosion plus rapide, 10 min', 'Boost active': 'Boost actif',
   'Hatch your first Hatchlet to start fighting!': 'Fais éclore ton premier Hatchlet pour combattre !',
   'Go to Hatchery': 'Aller à l\'éclosion',
   'Your team was defeated. Feed, fuse or change your team!': 'Ton équipe a été vaincue. Nourris, fusionne ou change d\'équipe !',
