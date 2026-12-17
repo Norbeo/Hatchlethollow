@@ -20,7 +20,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # Le SDK Android est déjà installé sur ubuntu-latest (ANDROID_HOME) : on accepte seulement les licences.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - run: npm ci
       - run: npm run typecheck
       - run: npm run sim -- --days=10   # garde-fou : la simulation d'équilibrage doit tourner
