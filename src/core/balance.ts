@@ -1,0 +1,95 @@
+/**
+ * TOUS les chiffres d'équilibrage sont ici (la simulation `npm run sim` lit ce fichier).
+ */
+import type { EggType, Role } from './types';
+
+export const STAGES_PER_ZONE = 10;
+export const ZONES = 8;
+export const TOTAL_STAGES = STAGES_PER_ZONE * ZONES;
+
+export const B = {
+  roles: {
+    guardian: { hp: 100, atk: 6, interval: 1.3, armor: 0.2 },
+    striker: { hp: 60, atk: 12, interval: 0.9, armor: 0 },
+    mage: { hp: 55, atk: 9, interval: 1.6, armor: 0 },
+    healer: { hp: 70, atk: 4, interval: 1.4, armor: 0 },
+  } as Record<Role, { hp: number; atk: number; interval: number; armor: number }>,
+  rarityMult: [1, 1.25, 1.6, 2.1, 3],
+  starMult: [1, 2, 3.6, 6.4, 11, 19, 32],
+  levelStep: 0.1,
+  levelCapPerStar: 10,
+  luckyMergeChance: 0.1,
+  maxStars: 7,
+
+  // nourrir
+  feedBase: 10,
+  feedGrowth: 1.1,
+  feedStarFactor: 0.3,
+
+  // combat
+  elementAdv: 1.25,
+  elementDis: 0.8,
+  energyPerAttack: 25,
+  energyPerHit: 8,
+  guardianTaunt: 3,
+  maxBattleTime: 90,
+  waveDelay: 0.8,
+  enemies: {
+    grumblin: { role: 'striker', hp: 70, atk: 7, interval: 1.2 },
+    spitto: { role: 'mage', hp: 45, atk: 10, interval: 1.6 },
+    rumblo: { role: 'guardian', hp: 160, atk: 8, interval: 1.8 },
+    grumblord: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
+  } as Record<string, { role: Role; hp: number; atk: number; interval: number }>,
+  /** Les toutes premières étapes sont adoucies pour que le départ soit toujours gagnable. */
+  enemyEase: (idx: number) => (idx < 6 ? 0.4 + 0.1 * idx : 1),
+  enemyScale: (idx: number) => Math.pow(1.08, idx),
+  enemyAtkScale: (idx: number) => Math.pow(1.08, idx),
+
+  // récompenses
+  stageBerries: (idx: number) => Math.round(14 * Math.pow(1.09, idx)),
+  eggDropChance: 0.08,
+  firstClearEgg: 1,
+  firstClearGems: 3,
+  bossGems: 25,
+  bossShinyEggs: 1,
+  idleFactor: 0.9, // × baies d'une victoire, par minute
+  idleCapHours: 8,
+  idleCapHoursVip: 12,
+  vipBerryBonus: 0.5,
+  vipDailyGems: 30,
+
+  // œufs
+  eggs: {
+    plain: { seconds: 180, berryPrice: (best: number) => Math.round(4 * 14 * Math.pow(1.09, best)), gemPrice: 0 },
+    shiny: { seconds: 1200, berryPrice: (_b: number) => 0, gemPrice: 40 },
+    starry: { seconds: 7200, berryPrice: (_b: number) => 0, gemPrice: 220 },
+  } as Record<EggType, { seconds: number; berryPrice: (best: number) => number; gemPrice: number }>,
+  odds: {
+    plain: [0.68, 0.25, 0.065, 0.005, 0],
+    shiny: [0.25, 0.4, 0.28, 0.065, 0.005],
+    starry: [0, 0.2, 0.55, 0.22, 0.03],
+  } as Record<EggType, number[]>,
+  pityShiny: 12,  // ≥ Rare garanti
+  pityStarry: 10, // ≥ Epic garanti
+  incubatorGemCost: 150,
+  incubatorBase: 2,
+  incubatorMax: 4,
+  incubatorVipBonus: 1,
+  rosterBase: 50,
+  rosterStep: 10,
+  rosterMax: 100,
+  rosterGemCost: (cap: number) => 30 + (cap - 50),
+  releaseBerryUnits: [0.5, 1, 2, 4, 8, 16, 32], // × victoire, selon les étoiles
+  skipGemPer5min: 1,
+
+  // pubs
+  adSpeedFraction: 0.3,
+  adSpeedMinSec: 180,
+  adEggCooldownSec: 1800,
+  adEggMaxPerDay: 5,
+  adDouble: 2,
+  boostMinutes: 10,
+  boostMaxMinutes: 30,
+};
+
+export const maxIncubators = (vip: boolean) => B.incubatorMax + (vip ? 0 : 0);

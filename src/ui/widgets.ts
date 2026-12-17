@@ -1,0 +1,61 @@
+import { B } from '../core/balance';
+import { achTier } from '../core/actions';
+import { levelCap } from '../core/creatures';
+import { ELEMENT_COLOR, RARITIES, SPECIES_BY_ID } from '../core/data';
+import type { Creature, EggType, Reward } from '../core/types';
+import { creatureImage, eggImage } from '../render/art';
+import { t } from '../i18n';
+import { h, fmt } from './dom';
+import { icon, type IconName } from './icons';
+
+export const img = (src: string, cls = '', alt = '') => h('img', { src, class: cls, alt, draggable: 'false' });
+export const ic = (name: IconName, cls = 'ic') => img(icon(name), cls);
+
+export function chip(name: IconName, value: string | number, cls = '') {
+  return h('span', { class: `chip ${cls}` }, ic(name), h('b', null, typeof value === 'number' ? fmt(value) : value));
+}
+
+export function stars(n: number, max = B.maxStars) {
+  const w = h('span', { class: 'stars' });
+  for (let i = 0; i < max; i++) w.append(h('i', { class: i < n ? 'on' : '' }, '★'));
+  return w;
+}
+
+export const EGG_LABEL: Record<EggType, string> = { plain: 'Plain Egg', shiny: 'Shiny Egg', starry: 'Starry Egg' };
+export const eggIcon = (type: EggType, cls = 'egg-ic') => img(eggImage(type), cls);
+
+export function rewardLine(r: Reward, unit?: number) {
+  const w = h('span', { class: 'reward' });
+  const berries = (r.berries ?? 0) + (r.berryUnits ?? 0) * (unit ?? 0);
+  if (berries) w.append(chip('berry', berries));
+  if (r.gems) w.append(chip('gem', r.gems));
+  if (r.eggs) for (const [k, n] of Object.entries(r.eggs)) if (n) w.append(h('span', { class: 'chip' }, eggIcon(k as EggType, 'ic'), h('b', null, `×${n}`)));
+  return w;
+}
+
+export function creatureCard(c: Creature, opts: { badge?: string; selected?: boolean; onclick?: () => void; small?: boolean } = {}) {
+  const sp = SPECIES_BY_ID[c.species];
+  const rar = RARITIES[c.rarity];
+  return h('button', {
+    class: `ccard r${c.rarity}${opts.selected ? ' sel' : ''}${opts.small ? ' small' : ''}`,
+    style: `--rc:${rar.color}`, onclick: opts.onclick,
+  },
+  opts.badge ? h('em', { class: 'badge' }, opts.badge) : null,
+  img(creatureImage(c.species, c.rarity, c.stars), 'cimg'),
+  h('span', { class: 'cdot', style: `background:${ELEMENT_COLOR[sp.element]}` }),
+  stars(c.stars, B.maxStars),
+  h('span', { class: 'clv' }, `Lv ${c.level}/${levelCap(c.stars)}`));
+}
+
+export function progressBar(frac: number, cls = '') {
+  return h('div', { class: `bar ${cls}` }, h('div', { style: `width:${Math.max(0, Math.min(1, frac)) * 100}%` }));
+}
+
+export function button(label: string | Node | (string | Node)[], onclick: () => void, cls = '', disabled = false) {
+  return h('button', { class: `btn ${cls}`, onclick, disabled }, ...(Array.isArray(label) ? label : [label]));
+}
+
+export function achProgress(s: Parameters<typeof achTier>[0], id: string) {
+  const a = achTier(s, id);
+  return { ...a, label: t(a.def.name) };
+}

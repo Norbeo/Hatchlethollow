@@ -1,0 +1,135 @@
+import type { Element, EggType, EnemyKind, Reward, Role, SpeciesId } from './types';
+
+export interface SpeciesDef {
+  id: SpeciesId;
+  name: string;
+  element: Element;
+  role: Role;
+  body: string;
+  belly: string;
+  accent: string;
+  /** forme de base pour l'art procédural de secours */
+  shape: 'blob' | 'bunny' | 'cub' | 'puff' | 'drop' | 'bubble' | 'pup' | 'moth';
+}
+
+export const SPECIES: SpeciesDef[] = [
+  { id: 'sproutle', name: 'Sproutle', element: 'leaf', role: 'guardian', body: '#7ed68a', belly: '#d6f5c9', accent: '#3f9f58', shape: 'blob' },
+  { id: 'mossbun', name: 'Mossbun', element: 'leaf', role: 'healer', body: '#9ccc6e', belly: '#f1f7d8', accent: '#5d8a3a', shape: 'bunny' },
+  { id: 'embit', name: 'Embit', element: 'flame', role: 'striker', body: '#ff9a56', belly: '#ffe2b8', accent: '#ff5a36', shape: 'cub' },
+  { id: 'cinderpuff', name: 'Cinderpuff', element: 'flame', role: 'mage', body: '#ff6b6b', belly: '#ffd1c4', accent: '#ffb347', shape: 'puff' },
+  { id: 'drippo', name: 'Drippo', element: 'wave', role: 'guardian', body: '#5db7f5', belly: '#d4efff', accent: '#2f7fd1', shape: 'drop' },
+  { id: 'bubblin', name: 'Bubblin', element: 'wave', role: 'mage', body: '#6fe3e0', belly: '#e0fffb', accent: '#2cb5b0', shape: 'bubble' },
+  { id: 'zapkin', name: 'Zapkin', element: 'spark', role: 'striker', body: '#ffd84d', belly: '#fff4bd', accent: '#f2a900', shape: 'pup' },
+  { id: 'glimmoth', name: 'Glimmoth', element: 'spark', role: 'healer', body: '#c7a6ff', belly: '#f1e6ff', accent: '#8c63e8', shape: 'moth' },
+];
+export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s])) as Record<SpeciesId, SpeciesDef>;
+
+export interface RarityDef { name: string; color: string; hue: number; sat: number; light: number; gold?: boolean }
+export const RARITIES: RarityDef[] = [
+  { name: 'Common', color: '#b9b4c9', hue: 0, sat: 1, light: 0 },
+  { name: 'Uncommon', color: '#7ed68a', hue: 40, sat: 1, light: 0.02 },
+  { name: 'Rare', color: '#5db7f5', hue: -55, sat: 1.05, light: 0.02 },
+  { name: 'Epic', color: '#c77dff', hue: 150, sat: 1.1, light: 0.03 },
+  { name: 'Legendary', color: '#ffc83d', hue: 0, sat: 1.25, light: 0.08, gold: true },
+];
+
+export const ELEMENT_COLOR: Record<Element, string> = {
+  leaf: '#58c26a', flame: '#ff7a3d', wave: '#4aa8ff', spark: '#f5c518',
+};
+/** Qui bat qui : leaf > wave > flame > leaf. */
+export const ELEMENT_BEATS: Partial<Record<Element, Element>> = { leaf: 'wave', wave: 'flame', flame: 'leaf' };
+
+export const EGG_TYPES: EggType[] = ['plain', 'shiny', 'starry'];
+export const EGG_NAMES: Record<EggType, string> = { plain: 'Plain Egg', shiny: 'Shiny Egg', starry: 'Starry Egg' };
+
+export interface ZoneDef { id: string; name: string; element: Element; skyTop: string; skyBottom: string; ground: string; enemyHue: number }
+export const ZONE_DEFS: ZoneDef[] = [
+  { id: 'meadow', name: 'Sunny Meadow', element: 'leaf', skyTop: '#8fd8ff', skyBottom: '#e8f9ff', ground: '#8fdc7a', enemyHue: 0 },
+  { id: 'grove', name: 'Mushroom Grove', element: 'leaf', skyTop: '#b9a5f5', skyBottom: '#f3e8ff', ground: '#7bc99a', enemyHue: 40 },
+  { id: 'creek', name: 'Crystal Creek', element: 'wave', skyTop: '#6fc9f5', skyBottom: '#dbf6ff', ground: '#8fd6c9', enemyHue: 160 },
+  { id: 'canyon', name: 'Ember Canyon', element: 'flame', skyTop: '#ff9d6e', skyBottom: '#ffe4c4', ground: '#e8a468', enemyHue: -30 },
+  { id: 'frost', name: 'Frostbell Hills', element: 'wave', skyTop: '#a9d4ff', skyBottom: '#f4fbff', ground: '#e4f1fb', enemyHue: 190 },
+  { id: 'marsh', name: 'Candy Marsh', element: 'leaf', skyTop: '#ff9fd1', skyBottom: '#ffe8f4', ground: '#f0a8d0', enemyHue: 300 },
+  { id: 'dunes', name: 'Starlit Dunes', element: 'spark', skyTop: '#4b4a9c', skyBottom: '#c7a6ff', ground: '#d9b86a', enemyHue: 230 },
+  { id: 'clouds', name: 'Cloud Kingdom', element: 'spark', skyTop: '#ffd78a', skyBottom: '#fff6dc', ground: '#fff2c9', enemyHue: 90 },
+];
+
+export const ENEMY_NAMES: Record<EnemyKind, string> = {
+  grumblin: 'Grumblin', spitto: 'Spitto', rumblo: 'Rumblo', grumblord: 'Grumblord',
+};
+
+/* ------------------------------ Missions ------------------------------ */
+export type StatKey =
+  | 'hatched' | 'merged' | 'fed' | 'wins' | 'ads' | 'eggsBought' | 'idleCollects' | 'bossKills';
+
+export interface MissionDef { id: string; text: string; stat: StatKey; target: number; reward: Reward }
+export const MISSION_POOL: MissionDef[] = [
+  { id: 'hatch3', text: 'Hatch {n} eggs', stat: 'hatched', target: 3, reward: { gems: 5 } },
+  { id: 'hatch6', text: 'Hatch {n} eggs', stat: 'hatched', target: 6, reward: { eggs: { plain: 2 } } },
+  { id: 'merge1', text: 'Fuse {n} pair of Hatchlets', stat: 'merged', target: 1, reward: { gems: 5 } },
+  { id: 'merge3', text: 'Fuse {n} pairs of Hatchlets', stat: 'merged', target: 3, reward: { eggs: { plain: 2 } } },
+  { id: 'feed10', text: 'Feed Hatchlets {n} times', stat: 'fed', target: 10, reward: { berryUnits: 8 } },
+  { id: 'feed25', text: 'Feed Hatchlets {n} times', stat: 'fed', target: 25, reward: { gems: 8 } },
+  { id: 'win8', text: 'Win {n} battles', stat: 'wins', target: 8, reward: { berryUnits: 10 } },
+  { id: 'win20', text: 'Win {n} battles', stat: 'wins', target: 20, reward: { gems: 8 } },
+  { id: 'ad1', text: 'Watch {n} reward video', stat: 'ads', target: 1, reward: { gems: 5 } },
+  { id: 'idle1', text: 'Collect your wandering loot', stat: 'idleCollects', target: 1, reward: { berryUnits: 6 } },
+  { id: 'buy2', text: 'Buy {n} eggs', stat: 'eggsBought', target: 2, reward: { berryUnits: 8 } },
+];
+export const MISSIONS_PER_DAY = 4;
+export const DAILY_CHEST: Reward = { gems: 15, eggs: { shiny: 1 } };
+
+/* ------------------------------ Succès ------------------------------ */
+export type AchStat = StatKey | 'dex' | 'maxStars' | 'zones' | 'epicFound' | 'legendFound' | 'loginStreak';
+export interface AchDef { id: string; name: string; stat: AchStat; tiers: { target: number; gems: number }[] }
+export const ACHIEVEMENTS: AchDef[] = [
+  { id: 'hatcher', name: 'Egg Whisperer', stat: 'hatched', tiers: [{ target: 10, gems: 10 }, { target: 100, gems: 30 }, { target: 500, gems: 100 }] },
+  { id: 'fuser', name: 'Fusion Fan', stat: 'merged', tiers: [{ target: 5, gems: 10 }, { target: 50, gems: 30 }, { target: 300, gems: 100 }] },
+  { id: 'feeder', name: 'Snack Master', stat: 'fed', tiers: [{ target: 50, gems: 10 }, { target: 500, gems: 40 }, { target: 3000, gems: 100 }] },
+  { id: 'fighter', name: 'Meadow Defender', stat: 'wins', tiers: [{ target: 25, gems: 10 }, { target: 250, gems: 40 }, { target: 2000, gems: 120 }] },
+  { id: 'zones', name: 'Explorer', stat: 'zones', tiers: [{ target: 1, gems: 15 }, { target: 4, gems: 50 }, { target: 8, gems: 150 }] },
+  { id: 'dex', name: 'Collector', stat: 'dex', tiers: [{ target: 8, gems: 15 }, { target: 20, gems: 50 }, { target: 40, gems: 150 }] },
+  { id: 'stars', name: 'Shooting Star', stat: 'maxStars', tiers: [{ target: 3, gems: 10 }, { target: 5, gems: 40 }, { target: 7, gems: 150 }] },
+  { id: 'epic', name: 'Purple Patch', stat: 'epicFound', tiers: [{ target: 1, gems: 15 }, { target: 10, gems: 60 }] },
+  { id: 'legend', name: 'Golden Touch', stat: 'legendFound', tiers: [{ target: 1, gems: 50 }, { target: 5, gems: 150 }] },
+  { id: 'boss', name: 'Grumble Tamer', stat: 'bossKills', tiers: [{ target: 1, gems: 10 }, { target: 8, gems: 60 }, { target: 50, gems: 150 }] },
+  { id: 'streak', name: 'Loyal Warden', stat: 'loginStreak', tiers: [{ target: 3, gems: 10 }, { target: 7, gems: 30 }, { target: 30, gems: 120 }] },
+  { id: 'adfan', name: 'Helping Hand', stat: 'ads', tiers: [{ target: 5, gems: 10 }, { target: 50, gems: 40 }] },
+];
+
+/* ------------------------------ Connexion 7 jours ------------------------------ */
+export const LOGIN_REWARDS: Reward[] = [
+  { berryUnits: 10 }, { eggs: { plain: 2 } }, { gems: 10 }, { berryUnits: 20 },
+  { eggs: { shiny: 1 } }, { gems: 20 }, { eggs: { starry: 1 }, gems: 20 },
+];
+export const DEX_SET_REWARD: Reward = { gems: 25 };
+
+/* ------------------------------ Événements (rotation 4 jours) ------------------------------ */
+export interface EventDef {
+  id: string; name: string; desc: string;
+  berryMult?: number; hatchTimeMult?: number; luckyBonus?: number;
+  goalStat: StatKey; goal: number; reward: Reward;
+}
+export const EVENT_DAYS = 4;
+export const EVENTS: EventDef[] = [
+  { id: 'berry', name: 'Berry Bonanza', desc: '+50% Berries from battles', berryMult: 1.5, goalStat: 'wins', goal: 40, reward: { gems: 30, eggs: { shiny: 1 } } },
+  { id: 'frenzy', name: 'Egg Frenzy', desc: 'Eggs hatch twice as fast', hatchTimeMult: 0.5, goalStat: 'hatched', goal: 8, reward: { gems: 30, eggs: { plain: 3 } } },
+  { id: 'fever', name: 'Fusion Fever', desc: '+15% chance of a lucky fusion', luckyBonus: 0.15, goalStat: 'merged', goal: 6, reward: { gems: 30, eggs: { shiny: 1 } } },
+];
+
+/* ------------------------------ Boutique ------------------------------ */
+export interface ProductDef {
+  id: string; name: string; desc: string; fallbackPrice: string;
+  kind: 'consumable' | 'once' | 'subscription';
+  grant?: Reward;
+}
+export const PRODUCTS: ProductDef[] = [
+  { id: 'starter_nest', name: 'Starter Nest', desc: '100 gems + 3 Shiny Eggs + 1 Starry Egg + loot. One time only.', fallbackPrice: '2,99 €', kind: 'once', grant: { gems: 100, berryUnits: 50, eggs: { shiny: 3, starry: 1 } } },
+  { id: 'egg_pack_s', name: 'Egg Pack S', desc: '5 Shiny Eggs', fallbackPrice: '1,99 €', kind: 'consumable', grant: { eggs: { shiny: 5 } } },
+  { id: 'egg_pack_m', name: 'Egg Pack M', desc: '12 Shiny Eggs + 1 Starry Egg', fallbackPrice: '4,99 €', kind: 'consumable', grant: { eggs: { shiny: 12, starry: 1 } } },
+  { id: 'egg_pack_l', name: 'Egg Pack L', desc: '30 Shiny Eggs + 4 Starry Eggs', fallbackPrice: '9,99 €', kind: 'consumable', grant: { eggs: { shiny: 30, starry: 4 } } },
+  { id: 'gems_80', name: '80 Gems', desc: 'A small pouch of gems', fallbackPrice: '0,99 €', kind: 'consumable', grant: { gems: 80 } },
+  { id: 'gems_450', name: '450 Gems', desc: 'A sack of gems', fallbackPrice: '4,99 €', kind: 'consumable', grant: { gems: 450 } },
+  { id: 'gems_1000', name: '1000 Gems', desc: 'A treasure chest of gems', fallbackPrice: '9,99 €', kind: 'consumable', grant: { gems: 1000 } },
+  { id: 'vip_monthly', name: 'VIP Pass', desc: '+1 incubator, +50% Berries, 30 gems every day, 12h wandering. Monthly subscription, cancel anytime.', fallbackPrice: '4,99 €/mo', kind: 'subscription' },
+];

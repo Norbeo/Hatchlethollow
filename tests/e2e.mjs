@@ -1,0 +1,140 @@
+// Test de bout en bout (Playwright, navigateur headless) : node tests/e2e.mjs
+// Variables : CHROME_PATH (chemin de Chrome/Chromium), SHOTS (dossier des captures), BASE_URL (sinon lance `vite preview`).
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+
+const SHOTS = process.env.SHOTS ?? '/tmp/shots';
+mkdirSync(SHOTS, { recursive: true });
+const PORT = 4173;
+let server = null;
+let base = process.env.BASE_URL;
+if (!base) {
+  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+  base = `http://localhost:${PORT}/`;
+  await new Promise((r) => setTimeout(r, 2500));
+}
+
+const results = [];
+const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? ' — ' + extra : ''}`); };
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+const shot = (n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
+const S = (fn, arg) => page.evaluate(fn, arg);
+const state = () => S(() => JSON.parse(JSON.stringify(window.__hh.s)));
+
+try {
+  await page.goto(base + '?debug=1');
+  await page.waitForSelector('.tabbar .tab');
+  check('app boots, welcome modal shown', await page.locator('.modal h2').first().innerText() === 'Welcome, Warden!');
+  await shot('01-welcome');
+  await page.getByRole('button', { name: "Let's go!" }).click();
+
+  // éclosion des 2 œufs de départ
+  await S(() => window.__hh.advance(6000));
+  await page.waitForSelector('.btn.pulse');
+  await shot('02-hatchery-ready');
+  for (let i = 0; i < 2; i++) {
+    await page.locator('.btn.pulse').first().click();
+    await page.waitForSelector('.reveal-info:not(.hidden)', { timeout: 6000 });
+    if (i === 0) await shot('03-reveal');
+    await page.locator('.reveal-info .btn').click();
+    await page.waitForTimeout(150);
+  }
+  let s = await state();
+  check('2 Hatchlets hatched', s.creatures.length === 2, `got ${s.creatures.length}`);
+  check('team auto-filled', s.team.filter(Boolean).length === 2);
+
+  // combat
+  await page.locator('.tab[data-tab=home]').click();
+  await page.waitForSelector('.battle-canvas');
+  await page.waitForTimeout(500);
+  await shot('04-battle-early');
+  await S(() => { window.__hh.s.berries = 5000; window.__hh.ctx.refresh(); });
+  await page.waitForFunction(() => window.__hh.s.stats.wins + window.__hh.s.stats.losses > 0, null, { timeout: 90000 });
+  s = await state();
+  check('auto-battle resolves a fight', s.stats.wins + s.stats.losses > 0, `wins=${s.stats.wins} losses=${s.stats.losses}`);
+  await shot('05-battle-after');
+
+  // fusion garantie : on injecte deux jumeaux
+  await S(() => {
+    const st = window.__hh.s;
+    for (let i = 0; i < 2; i++) st.creatures.push({ id: st.nextId++, species: 'embit', rarity: 1, stars: 1, level: 1 });
+    window.__hh.ctx.refresh();
+  });
+  await page.locator('.tab[data-tab=team]').click();
+  await shot('06-team');
+  await page.getByRole('button', { name: /Auto-fuse all/ }).click();
+  s = await state();
+  check('fusion produces a 2-star Hatchlet', s.creatures.some((c) => c.species === 'embit' && c.stars === 2), JSON.stringify(s.creatures.filter((c) => c.species === 'embit')));
+  check('fusion tracked in stats', s.stats.merged >= 1);
+
+  // nourrir via la fiche détail
+  await page.locator('.grid .ccard').first().click();
+  await page.waitForSelector('.detail');
+  await shot('07-detail');
+  await page.getByRole('button', { name: /^Feed/ }).click();
+  s = await state();
+  check('feeding raised a level', s.stats.fed >= 1, `fed=${s.stats.fed}`);
+  await page.getByRole('button', { name: 'Close' }).last().click();
+
+  // livre, boutique, quêtes, réglages
+  await page.getByRole('button', { name: /^Book/ }).click();
+  await shot('08-book');
+  await page.locator('.tab[data-tab=shop]').click();
+  await shot('09-shop');
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: /5,99|1,99/ }).first().click().catch(() => {});
+  await page.locator('.tab[data-tab=quests]').click();
+  await shot('10-quests');
+  await page.getByRole('button', { name: 'Claim' }).first().click();
+  s = await state();
+  check('daily login claimed', s.login.claimedDay === s.daily.day);
+
+  // pub simulée : œuf gratuit
+  await page.locator('.tab[data-tab=hatch]').click();
+  const eggsBefore = (await state()).eggs.plain;
+  await page.getByRole('button', { name: /Free egg/ }).click();
+  await page.waitForSelector('.ad-sim');
+  await shot('11-ad-sim');
+  await page.waitForSelector('.ad-sim', { state: 'detached', timeout: 8000 });
+  s = await state();
+  check('rewarded ad grants a free egg', s.eggs.plain === eggsBefore + 1);
+
+  // réglages
+  await page.locator('.gear').click();
+  await shot('12-settings');
+  await page.getByRole('button', { name: 'Close' }).last().click();
+
+  // persistance
+  await S(() => window.dispatchEvent(new Event('pagehide')));
+  const count = (await state()).creatures.length;
+  await page.reload();
+  await page.waitForSelector('.tabbar .tab');
+  s = await state();
+  check('save persists across reload', s.creatures.length === count && count > 0, `count=${count}`);
+
+  // temps : idle + nouveau jour
+  await S(() => { window.__hh.s.cleared = 12; window.__hh.advance(3 * 3600 * 1000); });
+  await page.locator('.tab[data-tab=home]').click();
+  await shot('13-home-idle');
+  const idleText = await page.locator('.idle').innerText();
+  check('wandering loot accumulates after 3h away', /\d/.test(idleText) && !/Nothing yet/.test(idleText), idleText.replace(/\n/g, ' | '));
+
+  check('no console/page errors', errors.length === 0, errors.slice(0, 3).join(' || '));
+} catch (e) {
+  check('test run completed', false, String(e));
+  await shot('zz-failure').catch(() => undefined);
+} finally {
+  await browser.close();
+  server?.kill();
+}
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

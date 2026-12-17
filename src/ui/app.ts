@@ -1,0 +1,171 @@
+import { activeEvent, achTier, chestReady, claimVipDaily, effectiveSlots, ensureDay, loginReady, remainingSec, setVip } from '../core/actions';
+import { ACHIEVEMENTS, MISSION_POOL } from '../core/data';
+import { fusablePairs } from '../core/creatures';
+import { makeRng, randomRng } from '../core/rng';
+import type { GameState } from '../core/types';
+import { setLang, t } from '../i18n';
+import { ASSET_KEYS, loadAssets } from '../render/art';
+import { BattleView } from '../render/battleView';
+import { ads } from '../services/ads';
+import { sfx, setSoundEnabled } from '../services/audio';
+import { buzz, setHaptics } from '../services/haptics';
+import { iap } from '../services/iap';
+import { loadGame, saveGame } from '../services/storage';
+import type { Ctx, Screen, Tab } from './ctx';
+import { clear, h } from './dom';
+import { icon } from './icons';
+import { eggImage } from '../render/art';
+import { homeScreen } from './screens/home';
+import { hatchScreen } from './screens/hatch';
+import { questsScreen } from './screens/quests';
+import { shopScreen } from './screens/shop';
+import { teamScreen } from './screens/team';
+import { settingsModal } from './settings';
+import { chip, ic } from './widgets';
+
+export async function startApp() {
+  const app = document.getElementById('app')!;
+  const debug = new URLSearchParams(location.search).has('debug');
+  let timeOffset = 0;
+  const now = () => Date.now() + timeOffset;
+
+  await Promise.race([loadAssets(ASSET_KEYS), new Promise((r) => setTimeout(r, 2500))]);
+
+  const s: GameState = loadGame(now());
+  setLang(s.settings.lang);
+  setSoundEnabled(s.settings.sound);
+  setHaptics(s.settings.haptics);
+  ensureDay(s, now());
+
+  const view = new BattleView();
+  void Promise.all([ads.init(), iap.init()]).then(async () => {
+    if (!iap.simulated) { const v = await iap.isVip(); if (v !== s.vip) { setVip(s, v, now()); saveGame(s); ctx.refresh(); } }
+  });
+
+  /* ---------- coque ---------- */
+  const topbar = h('header', { class: 'topbar' });
+  const main = h('main', { class: 'main' });
+  const tabbar = h('nav', { class: 'tabbar' });
+  const toasts = h('div', { class: 'toasts' });
+  const modals = h('div', { class: 'modals' });
+  app.append(topbar, main, tabbar, toasts, modals);
+
+  let tab: Tab = 'home';
+  const screens: Record<Tab, Screen> = {} as Record<Tab, Screen>;
+
+  const ctx: Ctx = {
+    s, view, ads, iap, rng: randomRng,
+    now, save: () => saveGame(s),
+    tab: () => tab,
+    sfx, buzz,
+    toast(msg) {
+      const el = h('div', { class: 'toast' }, msg);
+      toasts.append(el);
+      setTimeout(() => el.remove(), 2300);
+    },
+    modal(build, opts) {
+      const back = h('div', { class: 'modal-back' });
+      const box = h('div', { class: 'modal' });
+      const close = () => { back.remove(); };
+      box.append(build(close));
+      back.append(box);
+      if (opts?.dismissable !== false) back.addEventListener('click', (e) => { if (e.target === back) close(); });
+      modals.append(back);
+      return { close };
+    },
+    goto(t2) { switchTab(t2); },
+    refresh() { renderTop(); renderTabs(); renderScreen(); },
+    async watchAd() {
+      const ok = await ads.showRewarded();
+      if (!ok) ctx.toast(t('Ad not available right now'));
+      else { /* le compteur de missions "ads" est incrémenté par les actions qui accordent la récompense */ }
+      return ok;
+    },
+  };
+  void makeRng;
+
+  screens.home = homeScreen(ctx);
+  screens.team = teamScreen(ctx);
+  screens.hatch = hatchScreen(ctx);
+  screens.shop = shopScreen(ctx);
+  screens.quests = questsScreen(ctx);
+
+  function renderTop() {
+    clear(topbar);
+    topbar.append(
+      h('button', { class: 'gear', 'aria-label': 'Settings', onclick: () => settingsModal(ctx) }, h('img', { src: icon('gear'), alt: '' })),
+      chip('berry', s.berries, 'res'), chip('gem', s.gems, 'res'),
+      ...(s.vip ? [h('span', { class: 'vip-badge' }, ic('crown'), 'VIP')] : []));
+  }
+
+  function badges(): Record<Tab, boolean> {
+    const n = now();
+    const hatchReady = Array.from({ length: effectiveSlots(s) }).some((_, i) => s.incubators[i] && remainingSec(s, i, n) <= 0)
+      || (Array.from({ length: effectiveSlots(s) }).some((_, i) => !s.incubators[i]) && s.eggs.plain + s.eggs.shiny + s.eggs.starry > 0);
+    const q = loginReady(s)
+      || s.daily.missions.some((m) => { const d = MISSION_POOL.find((x) => x.id === m.id)!; return !m.claimed && m.progress >= d.target; })
+      || chestReady(s) || ACHIEVEMENTS.some((a) => achTier(s, a.id).ready)
+      || (() => { const ev = activeEvent(n); const p = s.events[ev.instance]; return !!p && !p.claimed && p.progress >= ev.def.goal; })();
+    return { home: false, hatch: hatchReady, team: fusablePairs(s.creatures).size > 0, shop: s.vip && !s.daily.vipClaimed, quests: q };
+  }
+
+  function renderTabs() {
+    clear(tabbar);
+    const b = badges();
+    const defs: [Tab, string, string][] = [['home', 'Battle', icon('sword')], ['team', 'Team', icon('paw')], ['hatch', 'Hatch', eggImage('plain')], ['shop', 'Shop', icon('bag')], ['quests', 'Quests', icon('scroll')]];
+    for (const [id, label, src] of defs) {
+      tabbar.append(h('button', { class: `tab${tab === id ? ' on' : ''}`, 'data-tab': id, onclick: () => switchTab(id) },
+        h('img', { src, alt: '' }), h('span', null, t(label)), b[id] ? h('i', { class: 'dot' }) : null));
+    }
+  }
+
+  function renderScreen() {
+    const y = main.scrollTop;
+    clear(main);
+    screens[tab].render(main);
+    main.scrollTop = y;
+  }
+
+  function switchTab(next: Tab) {
+    if (next === tab && main.childElementCount) return;
+    screens[tab].leave?.();
+    tab = next;
+    sfx('tap');
+    main.scrollTop = 0;
+    renderTabs();
+    renderScreen();
+  }
+
+  /* ---------- démarrage ---------- */
+  if (!(s.tutorial & 1)) {
+    s.tutorial |= 1;
+    // deux œufs prêts presque immédiatement pour que la première éclosion arrive tout de suite
+    for (let i = 0; i < 2 && s.eggs.plain > 0; i++) { s.eggs.plain--; s.incubators[i] = { egg: 'plain', startedAt: now(), readyAt: now() + 4000 }; }
+    saveGame(s);
+    ctx.modal((close) => h('div', { class: 'dlg center' },
+      h('h2', null, t('Welcome, Warden!')),
+      h('img', { class: 'welcome-egg', src: eggImage('shiny'), alt: '' }),
+      h('p', null, t('Hatch eggs, feed your Hatchlets, fuse twins to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!')),
+      h('button', { class: 'btn primary', onclick: () => { close(); switchTab('hatch'); } }, t("Let's go!"))), { dismissable: false });
+  }
+  if (s.vip && !s.daily.vipClaimed) { /* réclamation manuelle dans la boutique */ void claimVipDaily; }
+
+  renderTop(); renderTabs(); renderScreen();
+
+  /* ---------- boucle ---------- */
+  let last = performance.now(), acc = 0;
+  const loop = (tt: number) => {
+    const dt = Math.min(0.1, (tt - last) / 1000); last = tt;
+    screens[tab].frame?.(dt);
+    acc += dt;
+    if (acc >= 1) { acc = 0; if (ensureDay(s, now())) { ctx.refresh(); } screens[tab].tick?.(); renderTop(); renderTabs(); }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  setInterval(() => saveGame(s), 10000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(s); else { ensureDay(s, now()); ctx.refresh(); } });
+  window.addEventListener('pagehide', () => saveGame(s));
+
+  if (debug) (window as unknown as { __hh: unknown }).__hh = { s, ctx, advance: (ms: number) => { timeOffset += ms; ctx.refresh(); }, switchTab };
+}

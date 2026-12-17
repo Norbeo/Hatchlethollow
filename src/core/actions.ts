@@ -1,0 +1,451 @@
+/**
+ * Toute la logique de jeu qui modifie l'état. Aucune dépendance DOM, `now` est toujours injecté
+ * (la simulation d'équilibrage et les tests peuvent donc remonter le temps).
+ */
+import { B, TOTAL_STAGES, STAGES_PER_ZONE } from './balance';
+import { isBossStage } from './battle';
+import { canFuse, creatureStats, feedCost, fusablePairs, levelCap, powerOf } from './creatures';
+import {
+  ACHIEVEMENTS, DAILY_CHEST, DEX_SET_REWARD, EVENT_DAYS, EVENTS, LOGIN_REWARDS, MISSION_POOL,
+  MISSIONS_PER_DAY, PRODUCTS, SPECIES, type AchStat, type EventDef, type StatKey,
+} from './data';
+import { makeRng, pickWeighted, type Rng } from './rng';
+import { dayIndex } from './state';
+import type { Creature, EggType, GameState, Reward, Role } from './types';
+
+export interface Result { ok: boolean; reason?: string }
+
+/* ------------------------------ Helpers ------------------------------ */
+export const bestIdx = (s: GameState) => Math.max(0, s.cleared - 1);
+export const berryUnit = (s: GameState) => B.stageBerries(bestIdx(s));
+export const effectiveSlots = (s: GameState) => s.incubatorSlots + (s.vip ? B.incubatorVipBonus : 0);
+export const byId = (s: GameState, id: number | null) => (id == null ? undefined : s.creatures.find((c) => c.id === id));
+export const teamCreatures = (s: GameState): Creature[] => s.team.map((id) => byId(s, id)).filter(Boolean) as Creature[];
+
+export function activeEvent(now: number): { def: EventDef; instance: string; daysLeft: number } {
+  const d = dayIndex(now);
+  const slot = Math.floor(d / EVENT_DAYS);
+  const def = EVENTS[slot % EVENTS.length];
+  return { def, instance: `${def.id}@${slot}`, daysLeft: (slot + 1) * EVENT_DAYS - d };
+}
+
+export function berryMult(s: GameState, now: number): number {
+  return (s.vip ? 1 + B.vipBerryBonus : 1) * (activeEvent(now).def.berryMult ?? 1);
+}
+
+/* ------------------------------ Récompenses ------------------------------ */
+export function resolveReward(s: GameState, r: Reward): Reward {
+  return { ...r, berries: (r.berries ?? 0) + (r.berryUnits ?? 0) * berryUnit(s), berryUnits: undefined };
+}
+
+export function grant(s: GameState, r: Reward): Reward {
+  const rr = resolveReward(s, r);
+  if (rr.berries) { s.berries += rr.berries; s.stats.berriesEarned += rr.berries; }
+  if (rr.gems) s.gems += rr.gems;
+  if (rr.eggs) for (const [k, n] of Object.entries(rr.eggs)) s.eggs[k as EggType] += n ?? 0;
+  return rr;
+}
+
+/* ------------------------------ Suivi (missions, succès, événements) ------------------------------ */
+export function track(s: GameState, stat: StatKey, n: number, now: number) {
+  if (stat in s.stats) (s.stats as unknown as Record<string, number>)[stat] += n;
+  for (const m of s.daily.missions) {
+    const def = MISSION_POOL.find((d) => d.id === m.id);
+    if (def && def.stat === stat && !m.claimed) m.progress = Math.min(def.target, m.progress + n);
+  }
+  const ev = activeEvent(now);
+  if (ev.def.goalStat === stat) {
+    const e = (s.events[ev.instance] ??= { progress: 0, claimed: false });
+    e.progress = Math.min(ev.def.goal, e.progress + n);
+  }
+}
+
+/** Nouveau jour : missions, connexion, compteurs journaliers. Renvoie true si un nouveau jour a commencé. */
+export function ensureDay(s: GameState, now: number): boolean {
+  const d = dayIndex(now);
+  if (s.daily.day === d) return false;
+  const rng = makeRng(d * 2654435761);
+  const pool = [...MISSION_POOL];
+  const missions = [];
+  const usedStats = new Set<string>();
+  while (missions.length < MISSIONS_PER_DAY && pool.length) {
+    const i = Math.floor(rng() * pool.length);
+    const m = pool.splice(i, 1)[0];
+    if (usedStats.has(m.stat)) continue;
+    usedStats.add(m.stat);
+    missions.push({ id: m.id, progress: 0, claimed: false });
+  }
+  s.daily = { day: d, missions, chestClaimed: false, adEggsToday: 0, adEggReadyAt: 0, vipClaimed: false };
+  s.login.streak = s.login.lastDay === d - 1 ? s.login.streak + 1 : 1;
+  s.login.lastDay = d;
+  return true;
+}
+
+export function achValue(s: GameState, stat: AchStat): number {
+  switch (stat) {
+    case 'dex': return Object.keys(s.dex).length;
+    case 'zones': return Math.floor(s.cleared / STAGES_PER_ZONE);
+    case 'loginStreak': return s.login.streak;
+    case 'maxStars': return s.stats.maxStars;
+    default: return (s.stats as unknown as Record<string, number>)[stat] ?? 0;
+  }
+}
+
+/* ------------------------------ Créatures ------------------------------ */
+function addDex(s: GameState, c: Creature) {
+  const k = `${c.species}:${c.rarity}`;
+  s.dex[k] = Math.max(s.dex[k] ?? 0, c.stars);
+  s.stats.maxStars = Math.max(s.stats.maxStars, c.stars);
+}
+
+export function rollEgg(s: GameState, type: EggType, rng: Rng): Creature {
+  const odds = B.odds[type];
+  let r = pickWeighted(rng, odds);
+  if (type !== 'plain') {
+    const minR = type === 'shiny' ? 2 : 3;
+    const limit = type === 'shiny' ? B.pityShiny : B.pityStarry;
+    const counter = (type === 'shiny' ? s.pity.shiny : s.pity.starry) + 1;
+    if (r < minR && counter >= limit) r = minR + pickWeighted(rng, odds.slice(minR));
+    const next = r >= minR ? 0 : counter;
+    if (type === 'shiny') s.pity.shiny = next; else s.pity.starry = next;
+  }
+  const species = SPECIES[Math.floor(rng() * SPECIES.length)].id;
+  return { id: s.nextId++, species, rarity: r, stars: 1, level: 1 };
+}
+
+export function autoTeam(s: GameState) {
+  const sorted = [...s.creatures].sort((a, b) => powerOf(b) - powerOf(a));
+  const chosen: Creature[] = [];
+  const take = (role: Role) => {
+    const c = sorted.find((x) => creatureStats(x).role === role && !chosen.includes(x));
+    if (c) chosen.push(c);
+  };
+  take('guardian'); take('healer');
+  for (const c of sorted) if (chosen.length < 4 && !chosen.includes(c)) chosen.push(c);
+  const order: Role[] = ['guardian', 'striker', 'mage', 'healer'];
+  chosen.sort((a, b) => order.indexOf(creatureStats(a).role) - order.indexOf(creatureStats(b).role));
+  s.team = [0, 1, 2, 3].map((i) => chosen[i]?.id ?? null);
+}
+
+export function setTeamSlot(s: GameState, slot: number, id: number | null) {
+  if (id != null) s.team = s.team.map((t) => (t === id ? null : t));
+  s.team[slot] = id;
+}
+
+/* ------------------------------ Éclosion ------------------------------ */
+export function hatchSeconds(type: EggType, now: number): number {
+  return B.eggs[type].seconds * (activeEvent(now).def.hatchTimeMult ?? 1);
+}
+
+export function startHatch(s: GameState, slot: number, type: EggType, now: number): Result {
+  if (slot >= effectiveSlots(s)) return { ok: false, reason: 'locked' };
+  while (s.incubators.length < effectiveSlots(s)) s.incubators.push(null);
+  if (s.incubators[slot]) return { ok: false, reason: 'busy' };
+  if (s.eggs[type] <= 0) return { ok: false, reason: 'noegg' };
+  s.eggs[type]--;
+  s.incubators[slot] = { egg: type, startedAt: now, readyAt: now + hatchSeconds(type, now) * 1000 };
+  return { ok: true };
+}
+
+export function startHatchAny(s: GameState, type: EggType, now: number): number {
+  for (let i = 0; i < effectiveSlots(s); i++) if (!s.incubators[i] && startHatch(s, i, type, now).ok) return i;
+  return -1;
+}
+
+export function collectHatch(s: GameState, slot: number, now: number, rng: Rng): { ok: boolean; reason?: string; creature?: Creature } {
+  const inc = s.incubators[slot];
+  if (!inc) return { ok: false, reason: 'empty' };
+  if (now < inc.readyAt) return { ok: false, reason: 'notready' };
+  if (s.creatures.length >= s.rosterCap) return { ok: false, reason: 'full' };
+  const c = rollEgg(s, inc.egg, rng);
+  s.creatures.push(c);
+  s.incubators[slot] = null;
+  addDex(s, c);
+  if (c.rarity === 3) s.stats.epicFound++;
+  if (c.rarity === 4) s.stats.legendFound++;
+  track(s, 'hatched', 1, now);
+  if (s.team.some((t) => t == null) || s.creatures.length <= 4) autoTeamIfEmpty(s);
+  return { ok: true, creature: c };
+}
+
+function autoTeamIfEmpty(s: GameState) {
+  if (s.team.filter((t) => t != null).length < 4) autoTeam(s);
+}
+
+export function remainingSec(s: GameState, slot: number, now: number): number {
+  const inc = s.incubators[slot];
+  return inc ? Math.max(0, (inc.readyAt - now) / 1000) : 0;
+}
+
+export function gemSkipCost(sec: number): number { return Math.max(1, Math.ceil(sec / 300) * B.skipGemPer5min); }
+
+export function speedUpAd(s: GameState, slot: number, _now: number): Result {
+  const inc = s.incubators[slot];
+  if (!inc) return { ok: false, reason: 'empty' };
+  const total = (inc.readyAt - inc.startedAt) / 1000;
+  const cut = Math.max(B.adSpeedMinSec, total * B.adSpeedFraction);
+  inc.readyAt -= cut * 1000;
+  return { ok: true };
+}
+
+export function speedUpGems(s: GameState, slot: number, now: number): Result {
+  const inc = s.incubators[slot];
+  if (!inc) return { ok: false, reason: 'empty' };
+  const cost = gemSkipCost(remainingSec(s, slot, now));
+  if (s.gems < cost) return { ok: false, reason: 'gems' };
+  s.gems -= cost;
+  inc.readyAt = now;
+  return { ok: true };
+}
+
+export function canAdEgg(s: GameState, now: number): { ok: boolean; waitSec: number } {
+  if (s.daily.adEggsToday >= B.adEggMaxPerDay) return { ok: false, waitSec: -1 };
+  const w = Math.max(0, (s.daily.adEggReadyAt - now) / 1000);
+  return { ok: w <= 0, waitSec: w };
+}
+
+export function grantAdEgg(s: GameState, now: number): Result {
+  if (!canAdEgg(s, now).ok) return { ok: false, reason: 'cooldown' };
+  s.eggs.plain++;
+  s.daily.adEggsToday++;
+  s.daily.adEggReadyAt = now + (B.adEggCooldownSec * (s.vip ? 0.5 : 1)) * 1000;
+  track(s, 'ads', 1, now);
+  return { ok: true };
+}
+
+export const boostActive = (s: GameState, now: number) => s.boostUntil > now;
+/** Pub récompensée : gains ×2 pendant quelques minutes (cumulable jusqu'au plafond). */
+export function activateBoost(s: GameState, now: number) {
+  s.boostUntil = Math.min(now + B.boostMaxMinutes * 60000, Math.max(now, s.boostUntil) + B.boostMinutes * 60000);
+  track(s, 'ads', 1, now);
+}
+
+/* ------------------------------ Nourrir & fusionner ------------------------------ */
+export function feed(s: GameState, id: number, now: number): Result {
+  const c = byId(s, id);
+  if (!c) return { ok: false, reason: 'missing' };
+  if (c.level >= levelCap(c.stars)) return { ok: false, reason: 'cap' };
+  const cost = feedCost(c);
+  if (s.berries < cost) return { ok: false, reason: 'berries' };
+  s.berries -= cost;
+  c.level++;
+  track(s, 'fed', 1, now);
+  return { ok: true };
+}
+
+export function fuse(s: GameState, aId: number, bId: number, now: number, rng: Rng): { ok: boolean; reason?: string; creature?: Creature; lucky?: boolean } {
+  const a = byId(s, aId), b = byId(s, bId);
+  if (!a || !b || !canFuse(a, b)) return { ok: false, reason: 'invalid' };
+  let rarity = Math.max(a.rarity, b.rarity);
+  let lucky = false;
+  if (a.rarity === b.rarity && rarity < 4 && rng() < B.luckyMergeChance + (activeEvent(now).def.luckyBonus ?? 0)) {
+    rarity++; lucky = true; s.stats.luckyMerges++;
+  }
+  const res: Creature = { id: s.nextId++, species: a.species, rarity, stars: a.stars + 1, level: Math.max(a.level, b.level) };
+  const idx = s.team.findIndex((t) => t === a.id || t === b.id);
+  s.team = s.team.map((t) => (t === a.id || t === b.id ? null : t));
+  if (idx >= 0) s.team[idx] = res.id;
+  s.creatures = s.creatures.filter((c) => c.id !== a.id && c.id !== b.id);
+  s.creatures.push(res);
+  addDex(s, res);
+  if (rarity === 3 && !lucky) { /* pas de bonus */ }
+  track(s, 'merged', 1, now);
+  return { ok: true, creature: res, lucky };
+}
+
+export function autoFuseAll(s: GameState, now: number, rng: Rng): number {
+  let n = 0;
+  for (let guard = 0; guard < 500; guard++) {
+    const groups = fusablePairs(s.creatures);
+    if (!groups.size) break;
+    const g = [...groups.values()][0].sort((a, b) => b.rarity - a.rarity || b.level - a.level);
+    if (!fuse(s, g[0].id, g[1].id, now, rng).ok) break;
+    n++;
+  }
+  if (n && s.team.some((t) => t == null)) autoTeamIfEmpty(s);
+  return n;
+}
+
+export function release(s: GameState, id: number): { ok: boolean; reason?: string; berries?: number } {
+  const c = byId(s, id);
+  if (!c) return { ok: false, reason: 'missing' };
+  if (s.team.includes(id)) return { ok: false, reason: 'team' };
+  const n = Math.round(B.releaseBerryUnits[c.stars - 1] * berryUnit(s) * (1 + c.rarity * 0.5));
+  s.creatures = s.creatures.filter((x) => x.id !== id);
+  s.berries += n;
+  return { ok: true, berries: n };
+}
+
+/* ------------------------------ Boutique & capacité ------------------------------ */
+export function eggPrice(s: GameState, type: EggType) {
+  const e = B.eggs[type];
+  return { berries: e.berryPrice(bestIdx(s)), gems: e.gemPrice };
+}
+
+export function buyEgg(s: GameState, type: EggType, now: number): Result {
+  const p = eggPrice(s, type);
+  if (p.gems) { if (s.gems < p.gems) return { ok: false, reason: 'gems' }; s.gems -= p.gems; }
+  else { if (s.berries < p.berries) return { ok: false, reason: 'berries' }; s.berries -= p.berries; }
+  s.eggs[type]++;
+  track(s, 'eggsBought', 1, now);
+  return { ok: true };
+}
+
+export function buyIncubator(s: GameState): Result {
+  if (s.incubatorSlots >= B.incubatorMax - B.incubatorVipBonus) return { ok: false, reason: 'max' };
+  if (s.gems < B.incubatorGemCost) return { ok: false, reason: 'gems' };
+  s.gems -= B.incubatorGemCost;
+  s.incubatorSlots++;
+  while (s.incubators.length < effectiveSlots(s)) s.incubators.push(null);
+  return { ok: true };
+}
+
+export function expandRoster(s: GameState): Result {
+  if (s.rosterCap >= B.rosterMax) return { ok: false, reason: 'max' };
+  const cost = B.rosterGemCost(s.rosterCap);
+  if (s.gems < cost) return { ok: false, reason: 'gems' };
+  s.gems -= cost;
+  s.rosterCap += B.rosterStep;
+  return { ok: true };
+}
+
+export function applyProduct(s: GameState, id: string, now: number): Result {
+  const p = PRODUCTS.find((x) => x.id === id);
+  if (!p) return { ok: false, reason: 'unknown' };
+  if (p.kind === 'once') {
+    if (s.purchased[id]) return { ok: false, reason: 'owned' };
+    s.purchased[id] = now;
+  }
+  if (p.kind === 'subscription') { setVip(s, true, now); return { ok: true }; }
+  if (p.grant) grant(s, p.grant);
+  return { ok: true };
+}
+
+export function setVip(s: GameState, on: boolean, now: number) {
+  if (s.vip === on) return;
+  s.vip = on;
+  while (s.incubators.length < effectiveSlots(s)) s.incubators.push(null);
+  if (!on) {
+    // les œufs en cours dans l'incubateur VIP restent jusqu'à éclosion (on garde le tableau)
+    void now;
+  }
+}
+
+export function claimVipDaily(s: GameState): Result {
+  if (!s.vip) return { ok: false, reason: 'novip' };
+  if (s.daily.vipClaimed) return { ok: false, reason: 'claimed' };
+  s.daily.vipClaimed = true;
+  s.gems += B.vipDailyGems;
+  return { ok: true };
+}
+
+/* ------------------------------ Combat : récompenses & idle ------------------------------ */
+export interface BattleSummary {
+  win: boolean; berries: number; egg: boolean; firstClear: boolean; gems: number; shinyEgg: boolean; bossClear: boolean;
+}
+
+export function completeBattle(s: GameState, idx: number, win: boolean, now: number, rng: Rng, doubled: boolean): BattleSummary {
+  const sum: BattleSummary = { win, berries: 0, egg: false, firstClear: false, gems: 0, shinyEgg: false, bossClear: false };
+  if (!win) {
+    s.stats.losses++;
+    if (s.autoAdvance && s.farm > 0) s.farm = Math.max(0, Math.min(s.farm, s.cleared) - 1);
+    return sum;
+  }
+  track(s, 'wins', 1, now);
+  const boss = isBossStage(idx);
+  sum.berries = Math.round(B.stageBerries(idx) * berryMult(s, now) * (doubled ? B.adDouble : 1));
+  s.berries += sum.berries;
+  s.stats.berriesEarned += sum.berries;
+  if (rng() < B.eggDropChance) { s.eggs.plain++; sum.egg = true; }
+  if (idx === s.cleared && s.cleared < TOTAL_STAGES) {
+    s.cleared++;
+    sum.firstClear = true;
+    s.gems += B.firstClearGems; sum.gems += B.firstClearGems;
+    s.eggs.plain += B.firstClearEgg;
+    if (boss) {
+      s.gems += B.bossGems; sum.gems += B.bossGems;
+      s.eggs.shiny += B.bossShinyEggs; sum.shinyEgg = true; sum.bossClear = true;
+      track(s, 'bossKills', 1, now);
+    }
+  } else if (boss) track(s, 'bossKills', 1, now);
+  if (s.autoAdvance) s.farm = Math.min(s.cleared, TOTAL_STAGES - 1, idx + 1 <= s.cleared ? idx + 1 : s.cleared);
+  return sum;
+}
+
+export function idlePerMin(s: GameState, now: number): number {
+  return B.stageBerries(bestIdx(s)) * B.idleFactor * berryMult(s, now);
+}
+
+export function idlePreview(s: GameState, now: number): { berries: number; minutes: number; capped: boolean } {
+  const cap = (s.vip ? B.idleCapHoursVip : B.idleCapHours) * 60;
+  const raw = Math.max(0, (now - s.idleSince) / 60000);
+  const minutes = Math.min(cap, raw);
+  return { berries: Math.floor(minutes * idlePerMin(s, now)), minutes, capped: raw >= cap };
+}
+
+export function collectIdle(s: GameState, now: number, doubled: boolean): number {
+  const p = idlePreview(s, now);
+  const n = Math.round(p.berries * (doubled ? B.adDouble : 1));
+  s.berries += n; s.stats.berriesEarned += n;
+  s.idleSince = now;
+  track(s, 'idleCollects', 1, now);
+  return n;
+}
+
+/* ------------------------------ Réclamations ------------------------------ */
+export function claimMission(s: GameState, id: string): { ok: boolean; reward?: Reward } {
+  const m = s.daily.missions.find((x) => x.id === id);
+  const def = MISSION_POOL.find((x) => x.id === id);
+  if (!m || !def || m.claimed || m.progress < def.target) return { ok: false };
+  m.claimed = true;
+  return { ok: true, reward: grant(s, def.reward) };
+}
+
+export function chestReady(s: GameState) {
+  return !s.daily.chestClaimed && s.daily.missions.length > 0 && s.daily.missions.every((m) => m.claimed);
+}
+export function claimChest(s: GameState): { ok: boolean; reward?: Reward } {
+  if (!chestReady(s)) return { ok: false };
+  s.daily.chestClaimed = true;
+  return { ok: true, reward: grant(s, DAILY_CHEST) };
+}
+
+export function achTier(s: GameState, id: string) {
+  const def = ACHIEVEMENTS.find((a) => a.id === id)!;
+  const claimed = s.ach[id] ?? 0;
+  const value = achValue(s, def.stat);
+  const next = def.tiers[claimed];
+  return { def, claimed, value, next, ready: !!next && value >= next.target };
+}
+export function claimAch(s: GameState, id: string): { ok: boolean; gems?: number } {
+  const t = achTier(s, id);
+  if (!t.ready || !t.next) return { ok: false };
+  s.ach[id] = t.claimed + 1;
+  s.gems += t.next.gems;
+  return { ok: true, gems: t.next.gems };
+}
+
+export function loginReady(s: GameState) { return s.login.claimedDay !== s.daily.day; }
+export function claimLogin(s: GameState): { ok: boolean; reward?: Reward } {
+  if (!loginReady(s)) return { ok: false };
+  s.login.claimedDay = s.daily.day;
+  return { ok: true, reward: grant(s, LOGIN_REWARDS[(s.login.streak - 1) % LOGIN_REWARDS.length]) };
+}
+
+export function claimEvent(s: GameState, now: number): { ok: boolean; reward?: Reward } {
+  const ev = activeEvent(now);
+  const e = s.events[ev.instance];
+  if (!e || e.claimed || e.progress < ev.def.goal) return { ok: false };
+  e.claimed = true;
+  return { ok: true, reward: grant(s, ev.def.reward) };
+}
+
+export function dexSetComplete(s: GameState, species: string) {
+  return [0, 1, 2, 3, 4].every((r) => s.dex[`${species}:${r}`]);
+}
+export function claimDex(s: GameState, species: string): Result {
+  if (s.dexClaimed[species] || !dexSetComplete(s, species)) return { ok: false };
+  s.dexClaimed[species] = true;
+  grant(s, DEX_SET_REWARD);
+  return { ok: true };
+}
