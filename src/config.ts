@@ -11,7 +11,7 @@ export const CONFIG = {
   revenueCatAndroid: import.meta.env.VITE_RC_ANDROID_KEY ?? '',
   revenueCatIos: import.meta.env.VITE_RC_IOS_KEY ?? '',
   vipEntitlement: 'vip',
-  privacyUrl: 'https://norbeo.github.io/Hatchlet-Hollow/privacy.html',
+  privacyUrl: 'https://norbeo.github.io/Hatchlethollow/privacy.html',
 };
 
 export const isNative = () => Capacitor.isNativePlatform();
