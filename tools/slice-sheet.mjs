@@ -11,10 +11,16 @@ mkdirSync(outDir, { recursive: true });
 
 const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = info;
-// Chroma key : distance au magenta pur, avec bord adouci et suppression de la frange rose.
+// Couleur de fond : médiane des 4 coins (le générateur ne produit pas toujours du #FF00FF exact).
+const corner = (x, y) => { const o = (y * W + x) * 4; return [data[o], data[o + 1], data[o + 2]]; };
+const cs = [corner(2, 2), corner(W - 3, 2), corner(2, H - 3), corner(W - 3, H - 3)];
+const med = k => cs.map(c => c[k]).sort((a, b) => a - b)[1];
+const [KR, KG, KB] = [med(0), med(1), med(2)];
+console.log('fond détecté', KR, KG, KB);
+// Chroma key : distance à la couleur de fond, avec bord adouci et suppression de la frange.
 for (let i = 0; i < data.length; i += 4) {
   const r = data[i], g = data[i + 1], b = data[i + 2];
-  const d = Math.hypot(255 - r, g, 255 - b); // 0 = magenta pur
+  const d = Math.hypot(KR - r, KG - g, KB - b); // 0 = couleur de fond
   if (d < 90) data[i + 3] = 0;
   else if (d < 160) { data[i + 3] = Math.round(((d - 90) / 70) * 255); const k = 0.5 * (1 - (d - 90) / 70); data[i] = Math.round(r - (r - g) * k); data[i + 2] = Math.round(b - (b - g) * k); }
 }

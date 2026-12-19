@@ -13,3 +13,4 @@ ios/App/public
 .env
 *.keystore
 *.jks
+art-src/
