@@ -7,7 +7,7 @@ const cache = new Map<string, string>();
 type IconName = 'berry' | 'gem' | 'star' | 'paw' | 'bag' | 'scroll' | 'sword' | 'gear' | 'play' | 'lock' | 'crown' | 'bolt' | 'heart' | 'clock'
   | 'egg' | 'book' | 'chest' | 'calendar' | 'leaf' | 'flame' | 'wave' | 'spark' | 'shield' | 'claw' | 'wand' | 'heal';
 /** Icônes illustrées (Canva) disponibles dans public/art/icons/<nom>.png ; les autres restent dessinées en code. */
-const FILE_ICONS = new Set<string>(['berry', 'gem', 'star', 'heart', 'clock', 'lock', 'crown', 'bolt', 'play', 'sword', 'paw', 'egg', 'bag', 'scroll', 'gear', 'book', 'chest', 'calendar']);
+const FILE_ICONS = new Set<string>(['berry', 'gem', 'star', 'heart', 'clock', 'lock', 'crown', 'bolt', 'play', 'sword', 'paw', 'egg', 'bag', 'scroll', 'gear', 'book', 'chest', 'calendar', 'leaf', 'flame', 'wave', 'spark', 'shield', 'claw', 'wand', 'heal']);
 
 function draw(name: IconName, c: CanvasRenderingContext2D) {
   if (!['berry', 'gem', 'star', 'paw', 'bag', 'scroll', 'sword', 'gear', 'play', 'lock', 'crown', 'bolt', 'heart', 'clock'].includes(name)) return;
@@ -67,3 +67,5 @@ export function icon(name: IconName): string {
 
 export { eggImage };
 export type { IconName };
+
+export const ROLE_ICON: Record<string, IconName> = { guardian: 'shield', striker: 'claw', mage: 'wand', healer: 'heal' };

@@ -1,12 +1,12 @@
 import { B } from '../core/balance';
 import { achTier } from '../core/actions';
 import { levelCap } from '../core/creatures';
-import { ELEMENT_COLOR, RARITIES, SPECIES_BY_ID } from '../core/data';
+import { RARITIES, SPECIES_BY_ID } from '../core/data';
 import type { Creature, EggType, Reward } from '../core/types';
 import { creatureImage, eggImage } from '../render/art';
 import { t } from '../i18n';
 import { h, fmt } from './dom';
-import { icon, type IconName } from './icons';
+import { icon, ROLE_ICON, type IconName } from './icons';
 
 export const img = (src: string, cls = '', alt = '') => h('img', { src, class: cls, alt, draggable: 'false' });
 export const ic = (name: IconName, cls = 'ic') => img(icon(name), cls);
@@ -21,6 +21,7 @@ export function stars(n: number, max = B.maxStars) {
   return w;
 }
 
+export const roleIcon = (role: string) => ic(ROLE_ICON[role] ?? 'shield');
 export const EGG_LABEL: Record<EggType, string> = { plain: 'Plain Egg', shiny: 'Shiny Egg', starry: 'Starry Egg' };
 export const eggIcon = (type: EggType, cls = 'egg-ic') => img(eggImage(type), cls);
 
@@ -42,7 +43,7 @@ export function creatureCard(c: Creature, opts: { badge?: string; selected?: boo
   },
   opts.badge ? h('em', { class: 'badge' }, opts.badge) : null,
   img(creatureImage(c.species, c.rarity, c.stars), 'cimg'),
-  h('span', { class: 'cdot', style: `background:${ELEMENT_COLOR[sp.element]}` }),
+  h('span', { class: 'cdot' }, ic(sp.element as IconName)),
   stars(c.stars, B.maxStars),
   h('span', { class: 'clv' }, `Lv ${c.level}/${levelCap(c.stars)}`));
 }

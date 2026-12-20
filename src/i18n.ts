@@ -21,7 +21,7 @@ const FR: Record<string, string> = {
   'Go to Hatchery': 'Aller à l\'éclosion',
   'Your team was defeated. Feed, fuse or change your team!': 'Ton équipe a été vaincue. Nourris, fusionne ou change d\'équipe !',
   'Victory!': 'Victoire !', 'First clear!': 'Première victoire !', 'Zone cleared!': 'Zone terminée !',
-  'Wave': 'Vague', 'BOSS!': 'BOSS !',
+  'Wave': 'Vague', 'BOSS!': 'BOSS !', 'leaf': 'feuille', 'flame': 'flamme', 'wave': 'vague', 'spark': 'étincelle',
   'Locked': 'Verrouillé', 'Clear the boss of the previous zone': 'Bats le boss de la zone précédente',
   'Roster': 'Collection', 'Book': 'Livre', 'Auto-fuse all': 'Tout fusionner', 'Fuse': 'Fusionner',
   'Feed': 'Nourrir', 'Release': 'Relâcher', 'Add to team': 'Dans l\'équipe', 'Remove from team': 'Retirer de l\'équipe',

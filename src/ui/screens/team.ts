@@ -9,7 +9,8 @@ import { creatureImage, silhouetteImage } from '../../render/art';
 import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, h } from '../dom';
-import { button, chip, creatureCard, ic, img, stars } from '../widgets';
+import { button, chip, creatureCard, ic, img, roleIcon, stars } from '../widgets';
+import type { IconName } from '../icons';
 import { reveal } from '../reveal';
 
 export function teamScreen(ctx: Ctx): Screen {
@@ -40,8 +41,8 @@ export function teamScreen(ctx: Ctx): Screen {
               h('div', { class: 'rar', style: `color:${rar.color}` }, t(rar.name)),
               stars(c.stars),
               h('div', { class: 'tags' },
-                h('span', { class: 'tag', style: `background:${ELEMENT_COLOR[sp.element]}` }, sp.element),
-                h('span', { class: 'tag role' }, t(sp.role[0].toUpperCase() + sp.role.slice(1))),
+                h('span', { class: 'tag', style: `background:${ELEMENT_COLOR[sp.element]}` }, ic(sp.element as IconName), t(sp.element)),
+                h('span', { class: 'tag role' }, roleIcon(sp.role), t(sp.role[0].toUpperCase() + sp.role.slice(1))),
               ))),
           h('div', { class: 'stats' },
             h('div', null, h('small', null, t('Level')), h('b', null, `${c.level}/${cap}`)),

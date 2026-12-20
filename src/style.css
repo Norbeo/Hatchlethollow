@@ -30,7 +30,7 @@ small, .muted { color: var(--muted); } .small { font-size: 12px; }
 .card { background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 10px 12px; margin: 8px 0; box-shadow: 0 3px 0 var(--line); }
 .hint { background: #fff0c9; border-radius: 14px; padding: 8px 12px; margin: 8px 0; font-size: 13px; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .hint.warn { background: #ffe0e0; }
-.tag { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 11px; font-weight: 800; color: #fff; background: var(--muted); text-transform: capitalize; }
+.tag { display: inline-flex; align-items: center; gap: 3px; border-radius: 999px; padding: 1px 9px; font-size: 11px; font-weight: 800; color: #fff; background: var(--muted); text-transform: capitalize; }
 .tag.new { background: var(--danger); } .tag.lucky { background: #c77dff; } .tag.boss { background: var(--danger); margin-left: 6px; } .tag.role { background: #8d7a9c; }
 
 /* boutons */
@@ -68,7 +68,9 @@ small, .muted { color: var(--muted); } .small { font-size: 12px; }
 .ccard.sel { box-shadow: 0 0 0 3px #ffd23f; } .ccard.small { padding: 0 1px 2px; }
 .ccard.r3 { background: linear-gradient(#fff, #f3e5ff); } .ccard.r4 { background: linear-gradient(#fff, #fff1bd); }
 .cimg { width: 100%; max-width: 74px; aspect-ratio: 1; object-fit: contain; }
-.cdot { position: absolute; top: 4px; left: 4px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #fff; }
+.cdot { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; display: block; }
+.cdot .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgba(74,44,90,.4)); }
+.tag .ic { width: 16px; height: 16px; }
 .badge { position: absolute; top: -6px; right: -4px; font-style: normal; background: var(--gold); border: 2px solid var(--ink); border-radius: 999px; font-size: 11px; padding: 0 4px; }
 .clv { font-size: 10px; font-weight: 800; color: var(--muted); }
 .stars { display: inline-flex; gap: 0; font-size: 9px; letter-spacing: -1px; } .stars i { font-style: normal; color: #ddd0e6; } .stars i.on { color: #ffb400; }
