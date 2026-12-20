@@ -6,3 +6,5 @@ interface ImportMetaEnv {
   readonly VITE_RC_ANDROID_KEY?: string;
   readonly VITE_RC_IOS_KEY?: string;
 }
+
+declare const __BUILD_ID__: string;
