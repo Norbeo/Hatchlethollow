@@ -85,13 +85,13 @@ export function hatchScreen(ctx: Ctx): Screen {
           rem > 0
             ? h('div', { class: 'btn-row wrap' },
               button([ic('play'), t('Speed up (ad)')], async () => { if (await ctx.watchAd()) { speedUpAd(s, i, ctx.now()); ctx.save(); ctx.refresh(); } }, 'ad small'),
-              button([ic('gem'), String(gemSkipCost(rem))], () => { const r = speedUpGems(s, i, ctx.now()); if (r.ok) { ctx.sfx('coin'); bump = e; ctx.toast(`+1 ${t(EGG_LABEL[e])} → ×${s.eggs[e]}`); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); } }, 'small'))
+              button([ic('gem'), String(gemSkipCost(rem))], () => { const r = speedUpGems(s, i, ctx.now()); if (r.ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); } }, 'small'))
             : button(t('Tap to hatch'), () => void collect(i), 'primary pulse'));
       }
       root.append(card);
     }
     if (s.incubatorSlots < B.incubatorMax - B.incubatorVipBonus)
-      root.append(button([ic('lock'), `${t('Unlock incubator')} · ${B.incubatorGemCost}💎`], () => { const r = buyIncubator(s); if (r.ok) { ctx.sfx('coin'); bump = e; ctx.toast(`+1 ${t(EGG_LABEL[e])} → ×${s.eggs[e]}`); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); } }, 'ghost small'));
+      root.append(button([ic('lock'), `${t('Unlock incubator')} · ${B.incubatorGemCost}💎`], () => { const r = buyIncubator(s); if (r.ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); } }, 'ghost small'));
 
     // œufs
     root.append(h('div', { class: 'row-between' }, h('h3', null, t('Eggs')), button('% / ' + t('Pity'), () => oddsModal(ctx), 'small ghost')));
