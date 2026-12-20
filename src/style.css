@@ -128,3 +128,6 @@ small, .muted { color: var(--muted); } .small { font-size: 12px; }
 
 .h3i { display: flex; align-items: center; gap: 8px; }
 .h3i .ic { width: 28px; height: 28px; }
+
+.egg-card.bump { animation: eggbump 0.6s; } .egg-card.bump small { color: #e0557f; font-weight: 800; }
+@keyframes eggbump { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,120,170,0.8); } 35% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(255,120,170,0); } 100% { transform: scale(1); } }

@@ -9,6 +9,8 @@ import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, fmtTime, h } from '../dom';
 import { reveal } from '../reveal';
+
+let bump: EggType | null = null;
 import { button, chip, eggIcon, EGG_LABEL, ic, progressBar } from '../widgets';
 import { creatureImage } from '../../render/art';
 
@@ -83,23 +85,23 @@ export function hatchScreen(ctx: Ctx): Screen {
           rem > 0
             ? h('div', { class: 'btn-row wrap' },
               button([ic('play'), t('Speed up (ad)')], async () => { if (await ctx.watchAd()) { speedUpAd(s, i, ctx.now()); ctx.save(); ctx.refresh(); } }, 'ad small'),
-              button([ic('gem'), String(gemSkipCost(rem))], () => { const r = speedUpGems(s, i, ctx.now()); if (r.ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); } }, 'small'))
+              button([ic('gem'), String(gemSkipCost(rem))], () => { const r = speedUpGems(s, i, ctx.now()); if (r.ok) { ctx.sfx('coin'); bump = e; ctx.toast(`+1 ${t(EGG_LABEL[e])} → ×${s.eggs[e]}`); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); } }, 'small'))
             : button(t('Tap to hatch'), () => void collect(i), 'primary pulse'));
       }
       root.append(card);
     }
     if (s.incubatorSlots < B.incubatorMax - B.incubatorVipBonus)
-      root.append(button([ic('lock'), `${t('Unlock incubator')} · ${B.incubatorGemCost}💎`], () => { const r = buyIncubator(s); if (r.ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); } }, 'ghost small'));
+      root.append(button([ic('lock'), `${t('Unlock incubator')} · ${B.incubatorGemCost}💎`], () => { const r = buyIncubator(s); if (r.ok) { ctx.sfx('coin'); bump = e; ctx.toast(`+1 ${t(EGG_LABEL[e])} → ×${s.eggs[e]}`); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); } }, 'ghost small'));
 
     // œufs
     root.append(h('div', { class: 'row-between' }, h('h3', null, t('Eggs')), button('% / ' + t('Pity'), () => oddsModal(ctx), 'small ghost')));
     const eggs = h('div', { class: 'egg-shop' });
     for (const e of ['plain', 'shiny', 'starry'] as EggType[]) {
       const p = eggPrice(s, e);
-      eggs.append(h('div', { class: 'card egg-card' }, eggIcon(e, 'egg-big'), h('b', null, t(EGG_LABEL[e])), h('small', null, `×${s.eggs[e]}`),
+      eggs.append(h('div', { class: bump === e ? 'card egg-card bump' : 'card egg-card' }, eggIcon(e, 'egg-big'), h('b', null, t(EGG_LABEL[e])), h('small', null, `×${s.eggs[e]}`),
         button(p.gems ? [ic('gem'), String(p.gems)] : [ic('berry'), fmt(p.berries)], () => {
           const r = buyEgg(s, e, ctx.now());
-          if (r.ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } else { ctx.toast(r.reason === 'gems' ? t('Not enough Gems') : t('Not enough Berries')); ctx.sfx('error'); }
+          if (r.ok) { ctx.sfx('coin'); bump = e; ctx.toast(`+1 ${t(EGG_LABEL[e])} → ×${s.eggs[e]}`); ctx.save(); ctx.refresh(); } else { ctx.toast(r.reason === 'gems' ? t('Not enough Gems') : t('Not enough Berries')); ctx.sfx('error'); }
         }, 'small')));
     }
     root.append(eggs);
@@ -107,10 +109,10 @@ export function hatchScreen(ctx: Ctx): Screen {
     const elEggs = h('div', { class: 'egg-shop four' });
     for (const e of ['leaf', 'flame', 'wave', 'spark'] as EggType[]) {
       const p = eggPrice(s, e);
-      elEggs.append(h('div', { class: 'card egg-card' }, eggIcon(e, 'egg-big'), h('b', null, t(EGG_LABEL[e])), h('small', null, `×${s.eggs[e]}`),
+      elEggs.append(h('div', { class: bump === e ? 'card egg-card bump' : 'card egg-card' }, eggIcon(e, 'egg-big'), h('b', null, t(EGG_LABEL[e])), h('small', null, `×${s.eggs[e]}`),
         button([ic('gem'), String(p.gems)], () => {
           const r = buyEgg(s, e, ctx.now());
-          if (r.ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); }
+          if (r.ok) { ctx.sfx('coin'); bump = e; ctx.toast(`+1 ${t(EGG_LABEL[e])} → ×${s.eggs[e]}`); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); }
         }, 'small')));
     }
     root.append(elEggs);
