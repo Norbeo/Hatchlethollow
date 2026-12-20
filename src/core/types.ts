@@ -4,8 +4,10 @@ export type EggType = 'plain' | 'shiny' | 'starry' | 'leaf' | 'flame' | 'wave' |
 export type SpeciesId =
   | 'sproutle' | 'mossbun' | 'embit' | 'cinderpuff'
   | 'drippo' | 'bubblin' | 'zapkin' | 'glimmoth'
-  | 'sporlet' | 'cactot' | 'wispip' | 'dragnub' | 'finnlet' | 'axoloo' | 'hootzap' | 'pricklit';
-export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord';
+  | 'sporlet' | 'cactot' | 'wispip' | 'dragnub' | 'finnlet' | 'axoloo' | 'hootzap' | 'pricklit'
+  | 'petalpaw' | 'turtleaf' | 'magmole' | 'foxember' | 'jellyp' | 'shellbo' | 'staroo' | 'boltail';
+export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord'
+  | 'mossbat' | 'stonepup' | 'sludgey' | 'bonelet' | 'emberimp' | 'frostlump' | 'cloudling' | 'gloomcap';
 
 export interface Creature {
   id: number;

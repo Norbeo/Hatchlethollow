@@ -28,6 +28,14 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'finnlet', name: 'Finnlet', element: 'wave', role: 'striker', body: '#5fb0f0', belly: '#c9f0ff', accent: '#2f7fd1', shape: 'drop' },
   { id: 'axoloo', name: 'Axoloo', element: 'wave', role: 'healer', body: '#ffb3d1', belly: '#c9f5ee', accent: '#59c9c0', shape: 'bunny' },
   { id: 'hootzap', name: 'Hootzap', element: 'spark', role: 'mage', body: '#ffe66d', belly: '#fff8c9', accent: '#b794f6', shape: 'puff' },
+  { id: 'petalpaw', name: 'Petalpaw', element: 'leaf', role: 'healer', body: '#ffb3cf', belly: '#fff0f5', accent: '#ff7fae', shape: 'cub' },
+  { id: 'turtleaf', name: 'Turtleaf', element: 'leaf', role: 'guardian', body: '#8fd68a', belly: '#e8f8c8', accent: '#3f9a4f', shape: 'blob' },
+  { id: 'magmole', name: 'Magmole', element: 'flame', role: 'mage', body: '#e8873f', belly: '#ffd9a8', accent: '#ff5a3c', shape: 'blob' },
+  { id: 'foxember', name: 'Foxember', element: 'flame', role: 'striker', body: '#f26a3a', belly: '#fff0dc', accent: '#ffb02e', shape: 'pup' },
+  { id: 'jellyp', name: 'Jellyp', element: 'wave', role: 'mage', body: '#a8dcff', belly: '#e6f6ff', accent: '#5ab4f0', shape: 'bubble' },
+  { id: 'shellbo', name: 'Shellbo', element: 'wave', role: 'guardian', body: '#4a9be0', belly: '#ffe3cf', accent: '#f2a98c', shape: 'blob' },
+  { id: 'staroo', name: 'Staroo', element: 'spark', role: 'striker', body: '#ffe27a', belly: '#fff6cf', accent: '#a98be6', shape: 'moth' },
+  { id: 'boltail', name: 'Boltail', element: 'spark', role: 'striker', body: '#ffe58a', belly: '#fffbe8', accent: '#ffc61a', shape: 'pup' },
   { id: 'pricklit', name: 'Pricklit', element: 'spark', role: 'guardian', body: '#8d86a8', belly: '#ffe8cf', accent: '#ffd23f', shape: 'cub' },
 ];
 export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s])) as Record<SpeciesId, SpeciesDef>;
@@ -66,6 +74,7 @@ export const ZONE_DEFS: ZoneDef[] = [
 
 export const ENEMY_NAMES: Record<EnemyKind, string> = {
   grumblin: 'Grumblin', spitto: 'Spitto', rumblo: 'Rumblo', grumblord: 'Grumblord',
+  mossbat: 'Mossbat', stonepup: 'Stonepup', sludgey: 'Sludgey', bonelet: 'Bonelet', emberimp: 'Emberimp', frostlump: 'Frostlump', cloudling: 'Cloudling', gloomcap: 'Gloomcap',
 };
 
 /* ------------------------------ Missions ------------------------------ */

@@ -29,6 +29,18 @@ export interface Battle {
   time: number; over: boolean; win: boolean; events: BEvent[]; rng: Rng; nextUid: number; delay: number;
 }
 
+/** Sbires par zone : [frappeur, mage, gardien]. */
+const ZONE_MINIONS: EnemyKind[][] = [
+  ['grumblin', 'spitto', 'rumblo'],
+  ['gloomcap', 'sludgey', 'rumblo'],
+  ['mossbat', 'sludgey', 'stonepup'],
+  ['bonelet', 'emberimp', 'stonepup'],
+  ['mossbat', 'cloudling', 'frostlump'],
+  ['gloomcap', 'sludgey', 'frostlump'],
+  ['bonelet', 'emberimp', 'stonepup'],
+  ['mossbat', 'cloudling', 'frostlump'],
+];
+
 export function isBossStage(idx: number) { return idx % STAGES_PER_ZONE === STAGES_PER_ZONE - 1; }
 
 export function buildWaves(idx: number): EnemySpec[][] {
@@ -50,7 +62,8 @@ export function buildWaves(idx: number): EnemySpec[][] {
   };
   const minion = (): EnemySpec => {
     const x = r();
-    return mk(x < 0.5 ? 'grumblin' : x < 0.78 ? 'spitto' : 'rumblo');
+    const pool = ZONE_MINIONS[zone] ?? ZONE_MINIONS[0];
+    return mk(x < 0.5 ? pool[0] : x < 0.78 ? pool[1] : pool[2]);
   };
   const waves: EnemySpec[][] = [];
   for (let w = 0; w < 3; w++) {

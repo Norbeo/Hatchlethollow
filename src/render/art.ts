@@ -72,7 +72,11 @@ export const ASSET_KEYS = [
   'creatures/drippo', 'creatures/bubblin', 'creatures/zapkin', 'creatures/glimmoth',
   'creatures/sporlet', 'creatures/cactot', 'creatures/wispip', 'creatures/dragnub',
   'creatures/finnlet', 'creatures/axoloo', 'creatures/hootzap', 'creatures/pricklit',
+  'creatures/petalpaw', 'creatures/turtleaf', 'creatures/magmole', 'creatures/foxember',
+  'creatures/jellyp', 'creatures/shellbo', 'creatures/staroo', 'creatures/boltail',
   'enemies/grumblin', 'enemies/spitto', 'enemies/rumblo', 'enemies/grumblord',
+  'enemies/mossbat', 'enemies/stonepup', 'enemies/sludgey', 'enemies/bonelet',
+  'enemies/emberimp', 'enemies/frostlump', 'enemies/cloudling', 'enemies/gloomcap',
   'eggs/plain', 'eggs/shiny', 'eggs/starry', 'eggs/leaf', 'eggs/flame', 'eggs/wave', 'eggs/spark', 'bg', 'logo',
 ];
 
@@ -168,6 +172,8 @@ function drawProc(c: Ctx, id: SpeciesId, p: Pal) {
   }
 }
 
+const ENEMY_IDS: string[] = ['grumblin', 'spitto', 'rumblo', 'grumblord', 'mossbat', 'stonepup', 'sludgey', 'bonelet', 'emberimp', 'frostlump', 'cloudling', 'gloomcap'];
+
 /** Dessin d'un ennemi (boue) : teinte selon la zone. */
 function drawProcEnemy(c: Ctx, kind: EnemyKind, hue: number) {
   const body = hueHex('#8a6a55', hue, 1.1), dark = hueHex('#5e4538', hue, 1.1), light = hueHex('#b89a82', hue, 1);
@@ -180,16 +186,19 @@ function drawProcEnemy(c: Ctx, kind: EnemyKind, hue: number) {
     for (const sx of [-1, 1]) { ell(c, sx * sp, y, 13 * r, 15 * r, '#fff'); ell(c, sx * sp + sx * -2, y + 2, 6 * r, 8 * r, '#2b1b3a', false); }
   };
   switch (kind) {
+    case 'mossbat': case 'bonelet': case 'gloomcap':
     case 'grumblin':
       for (const sx of [-1, 1]) poly(c, [[sx * 36, -44], [sx * 52, -86], [sx * 62, -36]], light);
       ell(c, 0, 18, 76, 62, body); ell(c, 0, 40, 40, 26, light, false);
       eyes(0, 30); brows(0, 30);
       c.strokeStyle = OUTLINE; c.lineWidth = 5; c.beginPath(); c.arc(0, 40, 14, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke(); break;
+    case 'sludgey': case 'emberimp': case 'cloudling':
     case 'spitto':
       ell(c, 0, 8, 52, 82, body); ell(c, 0, 40, 30, 30, light, false);
       eyes(-22, 22, 0.9); brows(-22, 22);
       ell(c, 0, 24, 24, 20, '#2b1b3a'); ell(c, 0, 30, 14, 8, '#e06a8a', false);
       ell(c, 62, 14, 14, 14, dark); break;
+    case 'stonepup': case 'frostlump':
     case 'rumblo':
       ell(c, 0, 16, 92, 76, dark);
       for (const [x, y, r] of [[-56, -34, 18], [20, -64, 20], [60, -30, 16]]) ell(c, x, y, r, r, body);
@@ -271,7 +280,7 @@ export function baseSprite(id: string, rarity: number, enemyHue = 0): HTMLCanvas
   const key = `${id}:${rarity}:${enemyHue}`;
   const hit = baseCache.get(key);
   if (hit) return hit;
-  const isEnemy = ['grumblin', 'spitto', 'rumblo', 'grumblord'].includes(id);
+  const isEnemy = ENEMY_IDS.includes(id);
   const img = getImage(`${isEnemy ? 'enemies' : 'creatures'}/${id}`);
   let cv: HTMLCanvasElement;
   if (img) cv = recolorImage(img, isEnemy ? 0 : rarity);
@@ -292,7 +301,7 @@ export function baseSprite(id: string, rarity: number, enemyHue = 0): HTMLCanvas
 /* ---------------------------- Créature complète (formes d'évolution) ---------------------------- */
 export function drawCreature(c: Ctx, id: string, rarity: number, stars: number, cx: number, cy: number, size: number, time = 0, opts: { enemyHue?: number; flip?: boolean; alpha?: number } = {}) {
   const base = baseSprite(id, rarity, opts.enemyHue ?? 0);
-  const isEnemy = ['grumblin', 'spitto', 'rumblo', 'grumblord'].includes(id);
+  const isEnemy = ENEMY_IDS.includes(id);
   const k = (size / 200) * (isEnemy ? 1 : 0.84 + stars * 0.04);
   c.save();
   c.globalAlpha = opts.alpha ?? 1;
