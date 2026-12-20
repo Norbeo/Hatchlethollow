@@ -17,13 +17,51 @@ const cs = [corner(2, 2), corner(W - 3, 2), corner(2, H - 3), corner(W - 3, H - 
 const med = k => cs.map(c => c[k]).sort((a, b) => a - b)[1];
 const [KR, KG, KB] = [med(0), med(1), med(2)];
 console.log('fond détecté', KR, KG, KB);
-// Chroma key : distance à la couleur de fond, avec bord adouci et suppression de la frange.
-for (let i = 0; i < data.length; i += 4) {
-  const r = data[i], g = data[i + 1], b = data[i + 2];
-  const d = Math.hypot(KR - r, KG - g, KB - b); // 0 = couleur de fond
-  if (d < 90) data[i + 3] = 0;
-  else if (d < 160) { data[i + 3] = Math.round(((d - 90) / 70) * 255); const k = 0.5 * (1 - (d - 90) / 70); data[i] = Math.round(r - (r - g) * k); data[i + 2] = Math.round(b - (b - g) * k); }
+// Retrait du fond par propagation depuis les bords : seuls les pixels proches de la couleur de fond ET connectés
+// au bord de l'image sont supprimés, donc les zones pastel à l'intérieur d'un contour restent intactes.
+const N = W * H, dist = new Float32Array(N);
+for (let p = 0; p < N; p++) dist[p] = Math.hypot(KR - data[p * 4], KG - data[p * 4 + 1], KB - data[p * 4 + 2]);
+const TOL = 75, FEATHER = 125;
+const gone = new Uint8Array(N), stack = [];
+const push = p => { if (!gone[p] && dist[p] < TOL) { gone[p] = 1; stack.push(p); } };
+for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+while (stack.length) {
+  const p = stack.pop(), x = p % W, y = (p - x) / W;
+  if (x > 0) push(p - 1); if (x < W - 1) push(p + 1); if (y > 0) push(p - W); if (y < H - 1) push(p + W);
 }
+// Poches de fond enfermées (entre un bras et le corps…) : pixels quasi identiques au fond, plus strict.
+for (let p = 0; p < N; p++) if (!gone[p] && dist[p] < 28) gone[p] = 1;
+// Bord adouci : pixels voisins d'un pixel supprimé, encore teintés de fond -> alpha partiel + décontamination.
+const out = new Uint8Array(N);
+for (let p = 0; p < N; p++) if (gone[p]) out[p] = 1;
+for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+  const p = y * W + x; if (gone[p]) continue;
+  if (!(gone[p - 1] || gone[p + 1] || gone[p - W] || gone[p + W])) continue;
+  const d = dist[p]; if (d >= FEATHER) continue;
+  const a = Math.max(0.15, (d - TOL) / (FEATHER - TOL)), o = p * 4;
+  data[o + 3] = Math.round(a * 255);
+  for (let c = 0; c < 3; c++) { const k = [KR, KG, KB][c]; data[o + c] = Math.max(0, Math.min(255, Math.round((data[o + c] - (1 - a) * k) / a))); }
+}
+for (let p = 0; p < N; p++) if (gone[p]) data[p * 4 + 3] = 0;
+// Supprime les petits îlots (morceaux de sprites voisins coupés par la découpe en cellules).
+function cleanCell(x0, y0, w, h) {
+  const lab = new Int32Array(w * h), areas = [0];
+  for (let i = 0; i < w * h; i++) {
+    if (lab[i] || data[((y0 + ((i / w) | 0)) * W + x0 + (i % w)) * 4 + 3] === 0) continue;
+    const id = areas.length; areas.push(0); const st = [i]; lab[i] = id;
+    while (st.length) {
+      const q = st.pop(); areas[id]++; const qx = q % w, qy = (q - qx) / w;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = qx + dx, ny = qy + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const n = ny * w + nx; if (!lab[n] && data[((y0 + ny) * W + x0 + nx) * 4 + 3] > 0) { lab[n] = id; st.push(n); }
+      }
+    }
+  }
+  const max = Math.max(...areas);
+  for (let i = 0; i < w * h; i++) if (lab[i] && areas[lab[i]] < max * 0.04) data[((y0 + ((i / w) | 0)) * W + x0 + (i % w)) * 4 + 3] = 0;
+}
+for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cleanCell(c * Math.floor(W / cols), r * Math.floor(H / rows), Math.floor(W / cols), Math.floor(H / rows));
 const keyed = sharp(data, { raw: { width: W, height: H, channels: 4 } });
 const cw = Math.floor(W / cols), ch = Math.floor(H / rows);
 for (let n = 0; n < names.length; n++) {
