@@ -75,6 +75,8 @@ export const ASSET_KEYS = [
   'creatures/petalpaw', 'creatures/turtleaf', 'creatures/magmole', 'creatures/foxember',
   'creatures/jellyp', 'creatures/shellbo', 'creatures/staroo', 'creatures/boltail',
   'creatures/verdantis', 'creatures/pyrovia', 'creatures/aquoria', 'creatures/voltaris',
+  'creatures/snowpuff', 'creatures/candyfin', 'creatures/dunefox',
+  'creatures/crystalpaw', 'creatures/gloweel', 'creatures/bloomoth', 'creatures/ashcub',
   'creatures/honeybun', 'creatures/mistfin', 'creatures/cinderlamb', 'creatures/thunderhop',
   'creatures/mossling', 'creatures/pebblet', 'creatures/lunamew', 'creatures/sunpip',
   'enemies/grumblin', 'enemies/spitto', 'enemies/rumblo', 'enemies/grumblord',
