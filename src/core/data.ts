@@ -36,6 +36,14 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'shellbo', name: 'Shellbo', element: 'wave', role: 'guardian', body: '#4a9be0', belly: '#ffe3cf', accent: '#f2a98c', shape: 'blob' },
   { id: 'staroo', name: 'Staroo', element: 'spark', role: 'striker', body: '#ffe27a', belly: '#fff6cf', accent: '#a98be6', shape: 'moth' },
   { id: 'boltail', name: 'Boltail', element: 'spark', role: 'striker', body: '#ffe58a', belly: '#fffbe8', accent: '#ffc61a', shape: 'pup' },
+  { id: 'honeybun', name: 'Honeybun', element: 'leaf', role: 'healer', body: '#ffd54a', belly: '#fff3c4', accent: '#7a4a1e', shape: 'cub' },
+  { id: 'mossling', name: 'Mossling', element: 'leaf', role: 'guardian', body: '#d9a066', belly: '#f6e2c0', accent: '#6bbf59', shape: 'pup' },
+  { id: 'mistfin', name: 'Mistfin', element: 'wave', role: 'healer', body: '#8fd8d0', belly: '#e8fbf8', accent: '#5aa8c8', shape: 'cub' },
+  { id: 'pebblet', name: 'Pebblet', element: 'wave', role: 'guardian', body: '#9a8fb0', belly: '#e6dff0', accent: '#6fd4ff', shape: 'blob' },
+  { id: 'cinderlamb', name: 'Cinderlamb', element: 'flame', role: 'guardian', body: '#4a3b4f', belly: '#6b5570', accent: '#ff7a2e', shape: 'puff' },
+  { id: 'sunpip', name: 'Sunpip', element: 'flame', role: 'striker', body: '#ff9d3d', belly: '#ffe3a8', accent: '#ffd23f', shape: 'puff' },
+  { id: 'thunderhop', name: 'Thunderhop', element: 'spark', role: 'striker', body: '#ffe14d', belly: '#fff6b8', accent: '#b794f6', shape: 'bubble' },
+  { id: 'lunamew', name: 'Lunamew', element: 'spark', role: 'mage', body: '#c9a8ff', belly: '#f1e6ff', accent: '#ffd84d', shape: 'cub' },
   { id: 'pricklit', name: 'Pricklit', element: 'spark', role: 'guardian', body: '#8d86a8', belly: '#ffe8cf', accent: '#ffd23f', shape: 'cub' },
 ];
 export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s])) as Record<SpeciesId, SpeciesDef>;
