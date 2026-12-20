@@ -1,7 +1,7 @@
 import { createBattle, stepBattle, type BEvent, type Battle, type BUnit } from '../core/battle';
 import { ELEMENT_COLOR } from '../core/data';
 import type { Creature } from '../core/types';
-import { drawBackground, drawCreature } from './art';
+import { drawBackground, drawCreature, FACES_LEFT } from './art';
 
 const W = 360, H = 300;
 const POS = [{ x: 150, y: 214 }, { x: 102, y: 178 }, { x: 102, y: 252 }, { x: 54, y: 214 }];
@@ -170,7 +170,7 @@ export class BattleView {
     const x = v.x + lunge, y = v.y + bob - (v.dead > 0 ? v.dead * 14 : 0);
     // ombre
     c.fillStyle = 'rgba(40,20,60,0.22)'; c.beginPath(); c.ellipse(v.x, v.y + size * 0.3, size * 0.32, size * 0.1, 0, 0, 7); c.fill();
-    drawCreature(c, u.sprite, u.rarity, u.stars, x, y - size * 0.28, size, this.time, { enemyHue: u.hue, flip: u.side === 'enemy' && u.sprite !== 'rumblo' ? false : false, alpha });
+    drawCreature(c, u.sprite, u.rarity, u.stars, x, y - size * 0.28, size, this.time, { enemyHue: u.hue, flip: u.side === 'ally' && FACES_LEFT.has(u.sprite), alpha });
     if (v.flash > 0) {
       c.globalAlpha = v.flash * 0.55 * alpha; c.fillStyle = '#fff';
       c.beginPath(); c.ellipse(x, y - size * 0.25, size * 0.36, size * 0.34, 0, 0, 7); c.fill(); c.globalAlpha = 1;

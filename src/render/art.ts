@@ -312,6 +312,9 @@ export function baseSprite(id: string, rarity: number, enemyHue = 0): HTMLCanvas
 }
 
 /* ---------------------------- Créature complète (formes d'évolution) ---------------------------- */
+/** Sprites dessinés tournés vers la gauche : on les retourne au combat pour que les alliés regardent à droite. */
+export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'thunderhop']);
+
 export function drawCreature(c: Ctx, id: string, rarity: number, stars: number, cx: number, cy: number, size: number, time = 0, opts: { enemyHue?: number; flip?: boolean; alpha?: number } = {}) {
   const base = baseSprite(id, rarity, opts.enemyHue ?? 0);
   const isEnemy = ENEMY_IDS.includes(id);
