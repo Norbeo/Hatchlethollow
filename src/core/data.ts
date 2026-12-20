@@ -89,6 +89,7 @@ export const ZONE_DEFS: ZoneDef[] = [
 export const ENEMY_NAMES: Record<EnemyKind, string> = {
   grumblin: 'Grumblin', spitto: 'Spitto', rumblo: 'Rumblo', grumblord: 'Grumblord',
   meadowking: 'Meadowking', sporemother: 'Sporemother', tidecrab: 'Tidecrab', magmaw: 'Magmaw', frostbeard: 'Frostbeard', gummadrake: 'Gummadrake', dunescorpio: 'Dunescorpio', stormemperor: 'Storm Emperor',
+  snowgrub: 'Snowgrub', gumdrake: 'Gumdrake', sandsnap: 'Sandsnap', puffstorm: 'Puffstorm', icicrawler: 'Icicrawler', jellimimic: 'Jellimimic', dustwisp: 'Dustwisp', thundermite: 'Thundermite',
   mossbat: 'Mossbat', stonepup: 'Stonepup', sludgey: 'Sludgey', bonelet: 'Bonelet', emberimp: 'Emberimp', frostlump: 'Frostlump', cloudling: 'Cloudling', gloomcap: 'Gloomcap',
 };
 

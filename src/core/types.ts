@@ -10,6 +10,7 @@ export type SpeciesId =
   | 'honeybun' | 'mistfin' | 'cinderlamb' | 'thunderhop' | 'mossling' | 'pebblet' | 'lunamew' | 'sunpip';
 export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord'
    | 'meadowking' | 'sporemother' | 'tidecrab' | 'magmaw' | 'frostbeard' | 'gummadrake' | 'dunescorpio' | 'stormemperor'
+  | 'snowgrub' | 'gumdrake' | 'sandsnap' | 'puffstorm' | 'icicrawler' | 'jellimimic' | 'dustwisp' | 'thundermite'
   | 'mossbat' | 'stonepup' | 'sludgey' | 'bonelet' | 'emberimp' | 'frostlump' | 'cloudling' | 'gloomcap';
 
 export interface Creature {

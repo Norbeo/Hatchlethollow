@@ -86,6 +86,14 @@ export const ASSET_KEYS = [
   'enemies/gummadrake',
   'enemies/dunescorpio',
   'enemies/stormemperor',
+  'enemies/snowgrub',
+  'enemies/gumdrake',
+  'enemies/sandsnap',
+  'enemies/puffstorm',
+  'enemies/icicrawler',
+  'enemies/jellimimic',
+  'enemies/dustwisp',
+  'enemies/thundermite',
   'enemies/mossbat', 'enemies/stonepup', 'enemies/sludgey', 'enemies/bonelet',
   'enemies/emberimp', 'enemies/frostlump', 'enemies/cloudling', 'enemies/gloomcap',
   'eggs/plain', 'eggs/shiny', 'eggs/starry', 'eggs/leaf', 'eggs/flame', 'eggs/wave', 'eggs/spark', 'bg', 'logo',
@@ -183,7 +191,7 @@ function drawProc(c: Ctx, id: SpeciesId, p: Pal) {
   }
 }
 
-const ENEMY_IDS: string[] = ['meadowking', 'sporemother', 'tidecrab', 'magmaw', 'frostbeard', 'gummadrake', 'dunescorpio', 'stormemperor', 'grumblin', 'spitto', 'rumblo', 'grumblord', 'mossbat', 'stonepup', 'sludgey', 'bonelet', 'emberimp', 'frostlump', 'cloudling', 'gloomcap'];
+const ENEMY_IDS: string[] = ['snowgrub', 'gumdrake', 'sandsnap', 'puffstorm', 'icicrawler', 'jellimimic', 'dustwisp', 'thundermite', 'meadowking', 'sporemother', 'tidecrab', 'magmaw', 'frostbeard', 'gummadrake', 'dunescorpio', 'stormemperor', 'grumblin', 'spitto', 'rumblo', 'grumblord', 'mossbat', 'stonepup', 'sludgey', 'bonelet', 'emberimp', 'frostlump', 'cloudling', 'gloomcap'];
 
 /** Dessin d'un ennemi (boue) : teinte selon la zone. */
 function drawProcEnemy(c: Ctx, kind: EnemyKind, hue: number) {
@@ -197,18 +205,21 @@ function drawProcEnemy(c: Ctx, kind: EnemyKind, hue: number) {
     for (const sx of [-1, 1]) { ell(c, sx * sp, y, 13 * r, 15 * r, '#fff'); ell(c, sx * sp + sx * -2, y + 2, 6 * r, 8 * r, '#2b1b3a', false); }
   };
   switch (kind) {
+    case 'snowgrub': case 'gumdrake': case 'thundermite':
     case 'mossbat': case 'bonelet': case 'gloomcap':
     case 'grumblin':
       for (const sx of [-1, 1]) poly(c, [[sx * 36, -44], [sx * 52, -86], [sx * 62, -36]], light);
       ell(c, 0, 18, 76, 62, body); ell(c, 0, 40, 40, 26, light, false);
       eyes(0, 30); brows(0, 30);
       c.strokeStyle = OUTLINE; c.lineWidth = 5; c.beginPath(); c.arc(0, 40, 14, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke(); break;
+    case 'puffstorm': case 'icicrawler': case 'dustwisp':
     case 'sludgey': case 'emberimp': case 'cloudling':
     case 'spitto':
       ell(c, 0, 8, 52, 82, body); ell(c, 0, 40, 30, 30, light, false);
       eyes(-22, 22, 0.9); brows(-22, 22);
       ell(c, 0, 24, 24, 20, '#2b1b3a'); ell(c, 0, 30, 14, 8, '#e06a8a', false);
       ell(c, 62, 14, 14, 14, dark); break;
+    case 'sandsnap': case 'jellimimic':
     case 'stonepup': case 'frostlump':
     case 'rumblo':
       ell(c, 0, 16, 92, 76, dark);

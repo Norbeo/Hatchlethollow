@@ -37,10 +37,10 @@ const ZONE_MINIONS: EnemyKind[][] = [
   ['gloomcap', 'sludgey', 'rumblo'],
   ['mossbat', 'sludgey', 'stonepup'],
   ['bonelet', 'emberimp', 'stonepup'],
-  ['mossbat', 'cloudling', 'frostlump'],
-  ['gloomcap', 'sludgey', 'frostlump'],
-  ['bonelet', 'emberimp', 'stonepup'],
-  ['mossbat', 'cloudling', 'frostlump'],
+  ['snowgrub', 'icicrawler', 'frostlump'],
+  ['gumdrake', 'sludgey', 'jellimimic'],
+  ['bonelet', 'dustwisp', 'sandsnap'],
+  ['thundermite', 'puffstorm', 'frostlump'],
 ];
 
 export function isBossStage(idx: number) { return idx % STAGES_PER_ZONE === STAGES_PER_ZONE - 1; }
