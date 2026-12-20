@@ -109,7 +109,12 @@ export function rollEgg(s: GameState, type: EggType, rng: Rng): Creature {
     const next = r >= minR ? 0 : counter;
     if (type === 'shiny') s.pity.shiny = next; else s.pity.starry = next;
   }
-  const pool = ELEMENT_EGGS.includes(type) ? SPECIES.filter((sp) => sp.element === type) : SPECIES;
+  const normal = SPECIES.filter((sp) => !sp.legendary);
+  if (rng() < (B.legendaryChance[type] ?? 0)) {
+    const legs = SPECIES.filter((sp) => sp.legendary && (!ELEMENT_EGGS.includes(type) || sp.element === type));
+    return { id: s.nextId++, species: legs[Math.floor(rng() * legs.length)].id, rarity: Math.max(r, 3), stars: 1, level: 1 };
+  }
+  const pool = ELEMENT_EGGS.includes(type) ? normal.filter((sp) => sp.element === type) : normal;
   const species = pool[Math.floor(rng() * pool.length)].id;
   return { id: s.nextId++, species, rarity: r, stars: 1, level: 1 };
 }

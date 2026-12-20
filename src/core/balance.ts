@@ -31,6 +31,8 @@ export const B = {
   elementDis: 0.8,
   energyPerAttack: 25,
   energyPerHit: 8,
+  /** Chance qu'un œuf donne un légendaire (rareté ≥ Épique). */
+  legendaryChance: { starry: 0.03, leaf: 0.015, flame: 0.015, wave: 0.015, spark: 0.015 } as Record<string, number>,
   guardianTaunt: 3,
   maxBattleTime: 90,
   waveDelay: 0.8,

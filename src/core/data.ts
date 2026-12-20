@@ -1,6 +1,8 @@
 import type { Element, EggType, EnemyKind, Reward, Role, SpeciesId } from './types';
 
 export interface SpeciesDef {
+  /** Légendaire : jamais dans les œufs normaux, très rare dans l'œuf étoilé et les œufs d'élément. */
+  legendary?: boolean;
   id: SpeciesId;
   name: string;
   element: Element;
@@ -44,6 +46,10 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'sunpip', name: 'Sunpip', element: 'flame', role: 'striker', body: '#ff9d3d', belly: '#ffe3a8', accent: '#ffd23f', shape: 'puff' },
   { id: 'thunderhop', name: 'Thunderhop', element: 'spark', role: 'striker', body: '#ffe14d', belly: '#fff6b8', accent: '#b794f6', shape: 'bubble' },
   { id: 'lunamew', name: 'Lunamew', element: 'spark', role: 'mage', body: '#c9a8ff', belly: '#f1e6ff', accent: '#ffd84d', shape: 'cub' },
+  { id: 'verdantis', name: 'Verdantis', element: 'leaf', role: 'guardian', legendary: true, body: '#9bd66b', belly: '#f1ffd8', accent: '#3f8f3a', shape: 'pup' },
+  { id: 'pyrovia', name: 'Pyrovia', element: 'flame', role: 'mage', legendary: true, body: '#ff8a2e', belly: '#ffe08a', accent: '#e8342e', shape: 'moth' },
+  { id: 'aquoria', name: 'Aquoria', element: 'wave', role: 'healer', legendary: true, body: '#7fd8f0', belly: '#e6fbff', accent: '#2f9ad1', shape: 'drop' },
+  { id: 'voltaris', name: 'Voltaris', element: 'spark', role: 'striker', legendary: true, body: '#9a7be0', belly: '#efe6ff', accent: '#ffd84d', shape: 'pup' },
   { id: 'pricklit', name: 'Pricklit', element: 'spark', role: 'guardian', body: '#8d86a8', belly: '#ffe8cf', accent: '#ffd23f', shape: 'cub' },
 ];
 export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s])) as Record<SpeciesId, SpeciesDef>;

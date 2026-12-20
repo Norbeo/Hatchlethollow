@@ -74,6 +74,7 @@ export const ASSET_KEYS = [
   'creatures/finnlet', 'creatures/axoloo', 'creatures/hootzap', 'creatures/pricklit',
   'creatures/petalpaw', 'creatures/turtleaf', 'creatures/magmole', 'creatures/foxember',
   'creatures/jellyp', 'creatures/shellbo', 'creatures/staroo', 'creatures/boltail',
+  'creatures/verdantis', 'creatures/pyrovia', 'creatures/aquoria', 'creatures/voltaris',
   'creatures/honeybun', 'creatures/mistfin', 'creatures/cinderlamb', 'creatures/thunderhop',
   'creatures/mossling', 'creatures/pebblet', 'creatures/lunamew', 'creatures/sunpip',
   'enemies/grumblin', 'enemies/spitto', 'enemies/rumblo', 'enemies/grumblord',
@@ -396,8 +397,23 @@ export function silhouetteImage(id: string): string {
 }
 
 /* ---------------------------- Décors ---------------------------- */
+/** Fond propre à une zone (art/bg/z<N>.png), chargé à la demande ; absent = fond commun teinté. */
+const zoneBgs = new Map<number, HTMLImageElement | null>();
+function zoneBg(zone: number): HTMLImageElement | undefined {
+  const hit = zoneBgs.get(zone);
+  if (hit) return hit;
+  if (hit === undefined) {
+    zoneBgs.set(zone, null);
+    const img = new Image();
+    img.onload = () => zoneBgs.set(zone, img);
+    img.src = `${import.meta.env.BASE_URL}art/bg/z${zone}.png`;
+  }
+  return undefined;
+}
 export function drawBackground(c: Ctx, w: number, h: number, zone: number, t: number) {
   const z = ZONE_DEFS[zone];
+  const zbg = zoneBg(zone);
+  if (zbg) { c.drawImage(zbg, 0, 0, w, h); return; }
   const img = getImage('bg');
   if (img) {
     c.drawImage(img, 0, 0, w, h);
