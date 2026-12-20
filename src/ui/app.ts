@@ -7,7 +7,8 @@ import { setLang, t } from '../i18n';
 import { ASSET_KEYS, loadAssets } from '../render/art';
 import { BattleView } from '../render/battleView';
 import { ads } from '../services/ads';
-import { sfx, setSoundEnabled } from '../services/audio';
+import { sfx, setSoundEnabled, setMusicEnabled, startMusic } from '../services/audio';
+import { scheduleHatchNotifications, cancelHatchNotifications } from '../services/notify';
 import { buzz, setHaptics } from '../services/haptics';
 import { iap } from '../services/iap';
 import { loadGame, saveGame } from '../services/storage';
@@ -34,6 +35,7 @@ export async function startApp() {
   const s: GameState = loadGame(now());
   setLang(s.settings.lang);
   setSoundEnabled(s.settings.sound);
+  setMusicEnabled(s.settings.music);
   setHaptics(s.settings.haptics);
   ensureDay(s, now());
 
@@ -178,7 +180,12 @@ export async function startApp() {
   requestAnimationFrame(loop);
 
   setInterval(() => saveGame(s), 10000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(s); else { ensureDay(s, now()); ctx.refresh(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { saveGame(s); void scheduleHatchNotifications(s, now()); }
+    else { void cancelHatchNotifications(); ensureDay(s, now()); ctx.refresh(); }
+  });
+  const unlockMusic = () => { startMusic(); window.removeEventListener('pointerdown', unlockMusic); };
+  window.addEventListener('pointerdown', unlockMusic);
   window.addEventListener('pagehide', () => saveGame(s));
 
   if (debug) (window as unknown as { __hh: unknown }).__hh = { s, ctx, advance: (ms: number) => { timeOffset += ms; ctx.refresh(); }, switchTab };

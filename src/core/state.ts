@@ -38,7 +38,7 @@ export function newState(now: number): GameState {
     vip: false,
     boostUntil: 0,
     purchased: {},
-    settings: { sound: true, haptics: true, lang: 'auto' },
+    settings: { sound: true, music: true, haptics: true, lang: 'auto' },
     tutorial: 0,
     createdAt: now,
   };

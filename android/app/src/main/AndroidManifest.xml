@@ -46,6 +46,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- ID publicitaire (Android 13+) : requis par AdMob. À déclarer dans Play Console > Contenu de l'appli. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 </manifest>

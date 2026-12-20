@@ -7,6 +7,7 @@ export type SpeciesId =
   | 'sporlet' | 'cactot' | 'wispip' | 'dragnub' | 'finnlet' | 'axoloo' | 'hootzap' | 'pricklit'
   | 'petalpaw' | 'turtleaf' | 'magmole' | 'foxember' | 'jellyp' | 'shellbo' | 'staroo' | 'boltail';
 export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord'
+   | 'meadowking' | 'sporemother' | 'tidecrab' | 'magmaw' | 'frostbeard' | 'gummadrake' | 'dunescorpio' | 'stormemperor'
   | 'mossbat' | 'stonepup' | 'sludgey' | 'bonelet' | 'emberimp' | 'frostlump' | 'cloudling' | 'gloomcap';
 
 export interface Creature {
@@ -82,7 +83,7 @@ export interface GameState {
   vip: boolean;
   boostUntil: number;
   purchased: Record<string, number>;
-  settings: { sound: boolean; haptics: boolean; lang: 'auto' | 'en' | 'fr' };
+  settings: { sound: boolean; music: boolean; haptics: boolean; lang: 'auto' | 'en' | 'fr' };
   tutorial: number;
   createdAt: number;
 }

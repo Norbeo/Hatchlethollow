@@ -35,3 +35,42 @@ export function sfx(name: Sfx) {
     case 'error': tone(180, 0.15, 'square', 0.05); break;
   }
 }
+
+/* ---------------------------- Musique de fond synthétisée ---------------------------- */
+let musicOn = true;
+let musicTimer: number | null = null;
+let musicStarted = false;
+let step = 0;
+let musicGain: GainNode | null = null;
+
+/** Gamme pentatonique joyeuse (Do majeur) ; deux accords qui alternent. */
+const MELODY = [523, 659, 784, 880, 784, 659, 587, 659, 523, 587, 659, 784, 659, 587, 523, 392];
+const BASS = [131, 131, 196, 196, 220, 220, 196, 196];
+
+function note(freq: number, dur: number, type: OscillatorType, vol: number, t: number) {
+  const a = ac(); if (!a || !musicGain) return;
+  const o = a.createOscillator(); const g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + dur + 0.02);
+}
+
+function tick() {
+  const a = ac(); if (!a) return;
+  if (musicOn && enabled) {
+    const t = a.currentTime + 0.05;
+    const i = step % MELODY.length;
+    if (i % 2 === 0 || Math.random() < 0.7) note(MELODY[i], 0.32, 'triangle', 0.5, t);
+    if (i % 2 === 0) note(BASS[(step >> 1) % BASS.length], 0.55, 'sine', 0.7, t);
+    step++;
+  }
+}
+
+export function setMusicEnabled(on: boolean) { musicOn = on; if (on && musicStarted) startMusic(); }
+
+export function startMusic() {
+  const a = ac(); if (!a || !musicOn) return;
+  if (!musicGain) { musicGain = a.createGain(); musicGain.gain.value = 0.045; musicGain.connect(a.destination); }
+  musicStarted = true;
+  if (musicTimer === null) musicTimer = window.setInterval(tick, 330);
+}

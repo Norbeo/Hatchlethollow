@@ -1,7 +1,9 @@
 import { CONFIG } from '../config';
 import { setLang, t } from '../i18n';
 import { resetGame } from '../services/storage';
-import { setSoundEnabled } from '../services/audio';
+import { setSoundEnabled, setMusicEnabled, startMusic } from '../services/audio';
+import { migrate } from '../core/state';
+import { saveGame } from '../services/storage';
 import { setHaptics } from '../services/haptics';
 import type { Ctx } from './ctx';
 import { h } from './dom';
@@ -19,8 +21,21 @@ export function settingsModal(ctx: Ctx) {
     return h('div', { class: 'dlg' },
       h('h2', null, t('Settings')),
       toggle(t('Sound'), () => s.settings.sound, (v) => { s.settings.sound = v; setSoundEnabled(v); }),
+      toggle(t('Music'), () => s.settings.music, (v) => { s.settings.music = v; setMusicEnabled(v); if (v) startMusic(); }),
       toggle(t('Haptics'), () => s.settings.haptics, (v) => { s.settings.haptics = v; setHaptics(v); }),
       h('label', { class: 'row-between set-row' }, h('span', null, t('Language')), sel),
+      button(t('Copy save code'), async () => {
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(s))));
+        try { await navigator.clipboard.writeText(code); ctx.toast(t('Save code copied')); } catch { window.prompt(t('Copy your save code:'), code); }
+      }, 'ghost small'),
+      button(t('Load save code'), () => {
+        const code = window.prompt(t('Paste your save code:'));
+        if (!code) return;
+        try {
+          const data = migrate(JSON.parse(decodeURIComponent(escape(atob(code.trim())))), ctx.now());
+          if (window.confirm(t('Replace your current progress with this save?'))) { saveGame(data); location.reload(); }
+        } catch { ctx.toast(t('Invalid save code')); }
+      }, 'ghost small'),
       button(t('Egg odds & pity'), () => oddsModal(ctx), 'ghost small'),
       ctx.ads.privacyOptionsRequired() ? button(t('Privacy options'), () => void ctx.ads.showPrivacyOptions(), 'ghost small') : null,
       button(t('Restore purchases'), async () => { const v = await ctx.iap.restore(); if (v) { s.vip = true; ctx.save(); ctx.refresh(); } ctx.toast(v ? t('Purchase complete!') : t('Saved')); }, 'ghost small'),

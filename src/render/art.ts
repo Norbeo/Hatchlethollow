@@ -75,6 +75,14 @@ export const ASSET_KEYS = [
   'creatures/petalpaw', 'creatures/turtleaf', 'creatures/magmole', 'creatures/foxember',
   'creatures/jellyp', 'creatures/shellbo', 'creatures/staroo', 'creatures/boltail',
   'enemies/grumblin', 'enemies/spitto', 'enemies/rumblo', 'enemies/grumblord',
+  'enemies/meadowking',
+  'enemies/sporemother',
+  'enemies/tidecrab',
+  'enemies/magmaw',
+  'enemies/frostbeard',
+  'enemies/gummadrake',
+  'enemies/dunescorpio',
+  'enemies/stormemperor',
   'enemies/mossbat', 'enemies/stonepup', 'enemies/sludgey', 'enemies/bonelet',
   'enemies/emberimp', 'enemies/frostlump', 'enemies/cloudling', 'enemies/gloomcap',
   'eggs/plain', 'eggs/shiny', 'eggs/starry', 'eggs/leaf', 'eggs/flame', 'eggs/wave', 'eggs/spark', 'bg', 'logo',
@@ -172,7 +180,7 @@ function drawProc(c: Ctx, id: SpeciesId, p: Pal) {
   }
 }
 
-const ENEMY_IDS: string[] = ['grumblin', 'spitto', 'rumblo', 'grumblord', 'mossbat', 'stonepup', 'sludgey', 'bonelet', 'emberimp', 'frostlump', 'cloudling', 'gloomcap'];
+const ENEMY_IDS: string[] = ['meadowking', 'sporemother', 'tidecrab', 'magmaw', 'frostbeard', 'gummadrake', 'dunescorpio', 'stormemperor', 'grumblin', 'spitto', 'rumblo', 'grumblord', 'mossbat', 'stonepup', 'sludgey', 'bonelet', 'emberimp', 'frostlump', 'cloudling', 'gloomcap'];
 
 /** Dessin d'un ennemi (boue) : teinte selon la zone. */
 function drawProcEnemy(c: Ctx, kind: EnemyKind, hue: number) {
@@ -205,6 +213,8 @@ function drawProcEnemy(c: Ctx, kind: EnemyKind, hue: number) {
       ell(c, 0, 30, 52, 40, body, false);
       eyes(2, 34, 0.8); brows(2, 34);
       c.strokeStyle = OUTLINE; c.lineWidth = 5; c.beginPath(); c.moveTo(-18, 48); c.lineTo(18, 48); c.stroke(); break;
+    case 'meadowking': case 'sporemother': case 'tidecrab': case 'magmaw':
+    case 'frostbeard': case 'gummadrake': case 'dunescorpio': case 'stormemperor':
     case 'grumblord':
       ell(c, 0, 24, 84, 70, body); ell(c, 0, 46, 46, 30, light, false);
       poly(c, [[-48, -40], [-34, -92], [-14, -52], [0, -102], [14, -52], [34, -92], [48, -40]], '#ffcf45');

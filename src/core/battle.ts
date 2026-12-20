@@ -29,6 +29,8 @@ export interface Battle {
   time: number; over: boolean; win: boolean; events: BEvent[]; rng: Rng; nextUid: number; delay: number;
 }
 
+const ZONE_BOSSES: EnemyKind[] = ['meadowking', 'sporemother', 'tidecrab', 'magmaw', 'frostbeard', 'gummadrake', 'dunescorpio', 'stormemperor'];
+
 /** Sbires par zone : [frappeur, mage, gardien]. */
 const ZONE_MINIONS: EnemyKind[][] = [
   ['grumblin', 'spitto', 'rumblo'],
@@ -69,7 +71,7 @@ export function buildWaves(idx: number): EnemySpec[][] {
   for (let w = 0; w < 3; w++) {
     const n = Math.min(4, base + (w === 2 ? 1 : 0) - (boss && w === 2 ? 2 : 0));
     const list: EnemySpec[] = [];
-    if (boss && w === 2) list.push(mk('grumblord', true));
+    if (boss && w === 2) list.push(mk(ZONE_BOSSES[zone] ?? 'grumblord', true));
     for (let i = 0; i < n; i++) list.push(minion());
     waves.push(list);
   }
