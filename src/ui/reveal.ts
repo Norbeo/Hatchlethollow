@@ -45,10 +45,10 @@ export function reveal(ctx: Ctx, c: Creature, kind: EggType | 'fuse', opts: { is
       } else {
         if (!shown) { shown = true; ctx.sfx('hatch'); ctx.buzz(true); info.classList.remove('hidden'); }
         const p = Math.min(1, (t1 - 1.4) * 2.2);
-        const pop = p < 1 ? 1 + Math.sin(p * Math.PI) * 0.35 : 1;
+        const pop = p < 1 ? 1 + Math.sin(p * Math.PI) * 0.3 : 1.12;
         c2.fillStyle = g; c2.globalAlpha = Math.max(0, 1.2 - (t1 - 1.4)); c2.fillRect(0, 0, 320, 300); c2.globalAlpha = 1;
         for (let i = 0; i < 8; i++) { const a = i * 0.785 + t1; star(c2, 160 + Math.cos(a) * (60 + p * 70), 140 + Math.sin(a) * (50 + p * 50), 7 * (1 - p * 0.4), rar.color, true); }
-        drawCreature(c2, c.species, c.rarity, c.stars, 160, 150, 190 * pop * Math.min(1, p * 1.5 + 0.2), t1);
+        drawCreature(c2, c.species, c.rarity, c.stars, 160, 150, 150 * pop * Math.min(1, p * 1.5 + 0.2), t1);
       }
       raf = requestAnimationFrame(loop);
     };
