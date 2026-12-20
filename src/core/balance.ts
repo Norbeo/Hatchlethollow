@@ -42,8 +42,8 @@ export const B = {
   } as Record<string, { role: Role; hp: number; atk: number; interval: number }>,
   /** Les toutes premières étapes sont adoucies pour que le départ soit toujours gagnable. */
   enemyEase: (idx: number) => (idx < 6 ? 0.4 + 0.1 * idx : 1),
-  enemyScale: (idx: number) => Math.pow(1.075, idx),
-  enemyAtkScale: (idx: number) => Math.pow(1.075, idx),
+  enemyScale: (idx: number) => Math.pow(1.065, idx),
+  enemyAtkScale: (idx: number) => Math.pow(1.065, idx),
 
   // récompenses
   stageBerries: (idx: number) => Math.round(14 * Math.pow(1.09, idx)),
@@ -63,11 +63,20 @@ export const B = {
     plain: { seconds: 180, berryPrice: (best: number) => Math.round(4 * 14 * Math.pow(1.09, best)), gemPrice: 0 },
     shiny: { seconds: 1200, berryPrice: (_b: number) => 0, gemPrice: 40 },
     starry: { seconds: 7200, berryPrice: (_b: number) => 0, gemPrice: 220 },
+    leaf: { seconds: 600, berryPrice: (_b: number) => 0, gemPrice: 25 },
+    flame: { seconds: 600, berryPrice: (_b: number) => 0, gemPrice: 25 },
+    wave: { seconds: 600, berryPrice: (_b: number) => 0, gemPrice: 25 },
+    spark: { seconds: 600, berryPrice: (_b: number) => 0, gemPrice: 25 },
   } as Record<EggType, { seconds: number; berryPrice: (best: number) => number; gemPrice: number }>,
   odds: {
     plain: [0.68, 0.25, 0.065, 0.005, 0],
     shiny: [0.25, 0.4, 0.28, 0.065, 0.005],
     starry: [0, 0.2, 0.55, 0.22, 0.03],
+    // œufs d'élément : meilleurs que le plain, sans pitié, élément garanti
+    leaf: [0.42, 0.38, 0.17, 0.03, 0],
+    flame: [0.42, 0.38, 0.17, 0.03, 0],
+    wave: [0.42, 0.38, 0.17, 0.03, 0],
+    spark: [0.42, 0.38, 0.17, 0.03, 0],
   } as Record<EggType, number[]>,
   pityShiny: 12,  // ≥ Rare garanti
   pityStarry: 10, // ≥ Epic garanti

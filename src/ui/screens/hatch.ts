@@ -15,12 +15,13 @@ import { creatureImage } from '../../render/art';
 export function oddsModal(ctx: Ctx) {
   const { s } = ctx;
   ctx.modal((close) => {
-    const rows = (['plain', 'shiny', 'starry'] as EggType[]).map((e) =>
+    const rows = (['plain', 'shiny', 'starry', 'leaf', 'flame', 'wave', 'spark'] as EggType[]).map((e) =>
       h('div', { class: 'odds' },
         h('div', { class: 'row-between' }, h('b', null, t(EGG_LABEL[e])), eggIcon(e)),
         h('div', { class: 'odds-grid' }, ...B.odds[e].map((p, i) => h('span', { style: `color:${RARITIES[i].color}` }, `${t(RARITIES[i].name)} ${(p * 100).toFixed(p < 0.01 ? 1 : 1).replace(/\.0$/, '')}%`)))));
     return h('div', { class: 'dlg' }, h('h2', null, t('Egg odds & pity')), ...rows,
       h('p', { class: 'muted' }, `${t('Pity')}: ${t('Guaranteed Rare or better in')} ${B.pityShiny - s.pity.shiny} ${t('eggs')} (${t('Shiny Egg')}) · ${t('Guaranteed Epic or better in')} ${B.pityStarry - s.pity.starry} ${t('eggs')} (${t('Starry Egg')})`),
+      h('p', { class: 'muted' }, t('Element eggs only hatch Hatchlets of their element.')),
       h('p', { class: 'muted' }, `${t('Fusing two identical-rarity Hatchlets has a chance to raise rarity:')} ${Math.round(B.luckyMergeChance * 100)}%`),
       button(t('Close'), close, 'primary'));
   });
@@ -52,7 +53,7 @@ export function hatchScreen(ctx: Ctx): Screen {
   function pickEgg(slot: number) {
     ctx.modal((close) => {
       const list = h('div', { class: 'dlg' }, h('h3', null, t('Pick an egg to incubate')));
-      for (const e of ['starry', 'shiny', 'plain'] as EggType[]) {
+      for (const e of ['starry', 'shiny', 'leaf', 'flame', 'wave', 'spark', 'plain'] as EggType[]) {
         list.append(h('button', { class: 'egg-row', disabled: s.eggs[e] <= 0, onclick: () => { if (startHatch(s, slot, e, ctx.now()).ok) { ctx.sfx('tap'); ctx.save(); close(); ctx.refresh(); } } },
           eggIcon(e), h('div', null, h('b', null, t(EGG_LABEL[e])), h('small', null, fmtTime(B.eggs[e].seconds))), h('b', null, `×${s.eggs[e]}`)));
       }
@@ -102,6 +103,17 @@ export function hatchScreen(ctx: Ctx): Screen {
         }, 'small')));
     }
     root.append(eggs);
+    root.append(h('h3', null, t('Element eggs')));
+    const elEggs = h('div', { class: 'egg-shop four' });
+    for (const e of ['leaf', 'flame', 'wave', 'spark'] as EggType[]) {
+      const p = eggPrice(s, e);
+      elEggs.append(h('div', { class: 'card egg-card' }, eggIcon(e, 'egg-big'), h('b', null, t(EGG_LABEL[e])), h('small', null, `×${s.eggs[e]}`),
+        button([ic('gem'), String(p.gems)], () => {
+          const r = buyEgg(s, e, ctx.now());
+          if (r.ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } else { ctx.toast(t('Not enough Gems')); ctx.sfx('error'); }
+        }, 'small')));
+    }
+    root.append(elEggs);
 
     const ad = canAdEgg(s, now);
     root.append(button([ic('play'), ad.ok ? t('Free egg (ad)') : ad.waitSec < 0 ? t('Come back later') : `${t('Free egg (ad)')} · ${fmtTime(ad.waitSec)}`], async () => {

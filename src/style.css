@@ -88,7 +88,7 @@ small, .muted { color: var(--muted); } .small { font-size: 12px; }
 .rar { font-weight: 900; }
 
 /* éclosion */
-.egg-shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .egg-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; text-align: center; margin: 0; } .egg-card b { font-size: 12px; }
+.egg-shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .egg-shop.four { grid-template-columns: repeat(4, 1fr); } .egg-shop.four .egg-card b { font-size: 11px; } .egg-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; text-align: center; margin: 0; } .egg-card b { font-size: 12px; }
 .inc-row { display: flex; gap: 10px; align-items: center; } .inc .btn-row, .inc > .btn { margin-top: 8px; } .inc > .btn { width: 100%; }
 .inc-empty { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ready { color: #3aa655; font-weight: 800; }

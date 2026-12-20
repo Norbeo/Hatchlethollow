@@ -21,6 +21,8 @@ const FR: Record<string, string> = {
   'Go to Hatchery': 'Aller à l\'éclosion',
   'Your team was defeated. Feed, fuse or change your team!': 'Ton équipe a été vaincue. Nourris, fusionne ou change d\'équipe !',
   'Victory!': 'Victoire !', 'First clear!': 'Première victoire !', 'Zone cleared!': 'Zone terminée !',
+  'Leaf Egg': 'Œuf Feuille', 'Flame Egg': 'Œuf Flamme', 'Wave Egg': 'Œuf Vague', 'Spark Egg': 'Œuf Étincelle',
+  'Element eggs': 'Œufs d\'élément', 'Element eggs only hatch Hatchlets of their element.': 'Les œufs d\'élément ne font éclore que des Hatchlets de leur élément.',
   'Wave': 'Vague', 'BOSS!': 'BOSS !', 'leaf': 'feuille', 'flame': 'flamme', 'wave': 'vague', 'spark': 'étincelle',
   'Locked': 'Verrouillé', 'Clear the boss of the previous zone': 'Bats le boss de la zone précédente',
   'Roster': 'Collection', 'Book': 'Livre', 'Auto-fuse all': 'Tout fusionner', 'Fuse': 'Fusionner',

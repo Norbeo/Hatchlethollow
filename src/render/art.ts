@@ -70,8 +70,10 @@ export async function loadAssets(keys: string[]): Promise<void> {
 export const ASSET_KEYS = [
   'creatures/sproutle', 'creatures/mossbun', 'creatures/embit', 'creatures/cinderpuff',
   'creatures/drippo', 'creatures/bubblin', 'creatures/zapkin', 'creatures/glimmoth',
+  'creatures/sporlet', 'creatures/cactot', 'creatures/wispip', 'creatures/dragnub',
+  'creatures/finnlet', 'creatures/axoloo', 'creatures/hootzap', 'creatures/pricklit',
   'enemies/grumblin', 'enemies/spitto', 'enemies/rumblo', 'enemies/grumblord',
-  'eggs/plain', 'eggs/shiny', 'eggs/starry', 'bg', 'logo',
+  'eggs/plain', 'eggs/shiny', 'eggs/starry', 'eggs/leaf', 'eggs/flame', 'eggs/wave', 'eggs/spark', 'bg', 'logo',
 ];
 
 /* ---------------------------- Primitives de dessin ---------------------------- */
@@ -209,8 +211,11 @@ export function drawEgg(c: Ctx, type: EggType, wobble = 0) {
   const img = getImage(`eggs/${type}`);
   c.save(); c.rotate(wobble);
   if (img) { c.drawImage(img, -100, -110, 200, 220); c.restore(); return; }
-  const base = type === 'plain' ? '#fff3d6' : type === 'shiny' ? '#ffd1ec' : '#3d3a8c';
-  const spot = type === 'plain' ? '#9ad98f' : type === 'shiny' ? '#8fe3f2' : '#ffd84d';
+  const EGG_COL: Record<EggType, [string, string]> = {
+    plain: ['#fff3d6', '#9ad98f'], shiny: ['#ffd1ec', '#8fe3f2'], starry: ['#3d3a8c', '#ffd84d'],
+    leaf: ['#9be37a', '#ffffff'], flame: ['#ff8a4d', '#ffd84d'], wave: ['#7cc4ff', '#ffffff'], spark: ['#ffe45c', '#b794f6'],
+  };
+  const [base, spot] = EGG_COL[type];
   c.beginPath(); c.moveTo(0, -100); c.bezierCurveTo(70, -90, 86, 20, 70, 56); c.bezierCurveTo(56, 92, 20, 100, 0, 100); c.bezierCurveTo(-20, 100, -56, 92, -70, 56); c.bezierCurveTo(-86, 20, -70, -90, 0, -100); c.closePath();
   c.fillStyle = base; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 5; c.stroke();
   c.save(); c.clip();

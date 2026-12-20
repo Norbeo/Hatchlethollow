@@ -21,6 +21,14 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'bubblin', name: 'Bubblin', element: 'wave', role: 'mage', body: '#6fe3e0', belly: '#e0fffb', accent: '#2cb5b0', shape: 'bubble' },
   { id: 'zapkin', name: 'Zapkin', element: 'spark', role: 'striker', body: '#ffd84d', belly: '#fff4bd', accent: '#f2a900', shape: 'pup' },
   { id: 'glimmoth', name: 'Glimmoth', element: 'spark', role: 'healer', body: '#c7a6ff', belly: '#f1e6ff', accent: '#8c63e8', shape: 'moth' },
+  { id: 'sporlet', name: 'Sporlet', element: 'leaf', role: 'striker', body: '#ff9ec0', belly: '#fff0d6', accent: '#e0557f', shape: 'puff' },
+  { id: 'cactot', name: 'Cactot', element: 'leaf', role: 'mage', body: '#7fd69a', belly: '#e2f8d4', accent: '#e07a4f', shape: 'blob' },
+  { id: 'wispip', name: 'Wispip', element: 'flame', role: 'healer', body: '#fff0d0', belly: '#ffffff', accent: '#ffa63d', shape: 'drop' },
+  { id: 'dragnub', name: 'Dragnub', element: 'flame', role: 'guardian', body: '#ff7a5c', belly: '#ffe6b8', accent: '#ffb347', shape: 'cub' },
+  { id: 'finnlet', name: 'Finnlet', element: 'wave', role: 'striker', body: '#5fb0f0', belly: '#c9f0ff', accent: '#2f7fd1', shape: 'drop' },
+  { id: 'axoloo', name: 'Axoloo', element: 'wave', role: 'healer', body: '#ffb3d1', belly: '#c9f5ee', accent: '#59c9c0', shape: 'bunny' },
+  { id: 'hootzap', name: 'Hootzap', element: 'spark', role: 'mage', body: '#ffe66d', belly: '#fff8c9', accent: '#b794f6', shape: 'puff' },
+  { id: 'pricklit', name: 'Pricklit', element: 'spark', role: 'guardian', body: '#8d86a8', belly: '#ffe8cf', accent: '#ffd23f', shape: 'cub' },
 ];
 export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s])) as Record<SpeciesId, SpeciesDef>;
 
@@ -39,8 +47,10 @@ export const ELEMENT_COLOR: Record<Element, string> = {
 /** Qui bat qui : leaf > wave > flame > leaf. */
 export const ELEMENT_BEATS: Partial<Record<Element, Element>> = { leaf: 'wave', wave: 'flame', flame: 'leaf' };
 
-export const EGG_TYPES: EggType[] = ['plain', 'shiny', 'starry'];
-export const EGG_NAMES: Record<EggType, string> = { plain: 'Plain Egg', shiny: 'Shiny Egg', starry: 'Starry Egg' };
+export const EGG_TYPES: EggType[] = ['plain', 'shiny', 'starry', 'leaf', 'flame', 'wave', 'spark'];
+/** Œufs d'élément : ne donnent que des créatures de leur élément. */
+export const ELEMENT_EGGS: EggType[] = ['leaf', 'flame', 'wave', 'spark'];
+export const EGG_NAMES: Record<EggType, string> = { plain: 'Plain Egg', shiny: 'Shiny Egg', starry: 'Starry Egg', leaf: 'Leaf Egg', flame: 'Flame Egg', wave: 'Wave Egg', spark: 'Spark Egg' };
 
 export interface ZoneDef { id: string; name: string; element: Element; skyTop: string; skyBottom: string; ground: string; enemyHue: number }
 export const ZONE_DEFS: ZoneDef[] = [

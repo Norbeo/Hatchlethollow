@@ -1,9 +1,10 @@
 export type Element = 'leaf' | 'flame' | 'wave' | 'spark';
 export type Role = 'guardian' | 'striker' | 'mage' | 'healer';
-export type EggType = 'plain' | 'shiny' | 'starry';
+export type EggType = 'plain' | 'shiny' | 'starry' | 'leaf' | 'flame' | 'wave' | 'spark';
 export type SpeciesId =
   | 'sproutle' | 'mossbun' | 'embit' | 'cinderpuff'
-  | 'drippo' | 'bubblin' | 'zapkin' | 'glimmoth';
+  | 'drippo' | 'bubblin' | 'zapkin' | 'glimmoth'
+  | 'sporlet' | 'cactot' | 'wispip' | 'dragnub' | 'finnlet' | 'axoloo' | 'hootzap' | 'pricklit';
 export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord';
 
 export interface Creature {

@@ -22,7 +22,7 @@ export function stars(n: number, max = B.maxStars) {
 }
 
 export const roleIcon = (role: string) => ic(ROLE_ICON[role] ?? 'shield');
-export const EGG_LABEL: Record<EggType, string> = { plain: 'Plain Egg', shiny: 'Shiny Egg', starry: 'Starry Egg' };
+export const EGG_LABEL: Record<EggType, string> = { plain: 'Plain Egg', shiny: 'Shiny Egg', starry: 'Starry Egg', leaf: 'Leaf Egg', flame: 'Flame Egg', wave: 'Wave Egg', spark: 'Spark Egg' };
 export const eggIcon = (type: EggType, cls = 'egg-ic') => img(eggImage(type), cls);
 
 export function rewardLine(r: Reward, unit?: number) {

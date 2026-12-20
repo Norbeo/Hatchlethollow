@@ -13,7 +13,7 @@ export function newState(now: number): GameState {
     v: SAVE_VERSION,
     berries: 60,
     gems: 30,
-    eggs: { plain: 3, shiny: 0, starry: 0 },
+    eggs: { plain: 3, shiny: 0, starry: 0, leaf: 0, flame: 0, wave: 0, spark: 0 },
     creatures: [],
     nextId: 1,
     team: [null, null, null, null],

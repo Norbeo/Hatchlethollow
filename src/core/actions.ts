@@ -6,7 +6,7 @@ import { B, TOTAL_STAGES, STAGES_PER_ZONE } from './balance';
 import { isBossStage } from './battle';
 import { canFuse, creatureStats, feedCost, fusablePairs, levelCap, powerOf } from './creatures';
 import {
-  ACHIEVEMENTS, DAILY_CHEST, DEX_SET_REWARD, EVENT_DAYS, EVENTS, LOGIN_REWARDS, MISSION_POOL,
+  ACHIEVEMENTS, DAILY_CHEST, DEX_SET_REWARD, ELEMENT_EGGS, EVENT_DAYS, EVENTS, LOGIN_REWARDS, MISSION_POOL,
   MISSIONS_PER_DAY, PRODUCTS, SPECIES, type AchStat, type EventDef, type StatKey,
 } from './data';
 import { makeRng, pickWeighted, type Rng } from './rng';
@@ -101,7 +101,7 @@ function addDex(s: GameState, c: Creature) {
 export function rollEgg(s: GameState, type: EggType, rng: Rng): Creature {
   const odds = B.odds[type];
   let r = pickWeighted(rng, odds);
-  if (type !== 'plain') {
+  if (type === 'shiny' || type === 'starry') {
     const minR = type === 'shiny' ? 2 : 3;
     const limit = type === 'shiny' ? B.pityShiny : B.pityStarry;
     const counter = (type === 'shiny' ? s.pity.shiny : s.pity.starry) + 1;
@@ -109,7 +109,8 @@ export function rollEgg(s: GameState, type: EggType, rng: Rng): Creature {
     const next = r >= minR ? 0 : counter;
     if (type === 'shiny') s.pity.shiny = next; else s.pity.starry = next;
   }
-  const species = SPECIES[Math.floor(rng() * SPECIES.length)].id;
+  const pool = ELEMENT_EGGS.includes(type) ? SPECIES.filter((sp) => sp.element === type) : SPECIES;
+  const species = pool[Math.floor(rng() * pool.length)].id;
   return { id: s.nextId++, species, rarity: r, stars: 1, level: 1 };
 }
 

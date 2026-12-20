@@ -136,3 +136,16 @@ test('old or corrupt saves are migrated safely', () => {
   assert.equal(s.berries, 5); assert.equal(s.stats.wins, 3); assert.equal(s.stats.hatched, 0);
   assert.equal(migrate('garbage', T0).berries, 60);
 });
+
+test('element eggs only hatch their element and have no pity side effects', async () => {
+  const { rollEgg } = await import('../src/core/actions');
+  const { SPECIES_BY_ID } = await import('../src/core/data');
+  const { newState } = await import('../src/core/state');
+  const { makeRng } = await import('../src/core/rng');
+  const s = newState(1000);
+  const rng = makeRng(7);
+  for (const el of ['leaf', 'flame', 'wave', 'spark'] as const) {
+    for (let i = 0; i < 60; i++) assert.equal(SPECIES_BY_ID[rollEgg(s, el, rng).species].element, el);
+  }
+  assert.equal(s.pity.shiny, 0); assert.equal(s.pity.starry, 0);
+});
