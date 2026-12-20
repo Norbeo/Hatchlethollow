@@ -110,6 +110,7 @@ small, .muted { color: var(--muted); } .small { font-size: 12px; }
 .link { color: var(--pri-d); font-size: 13px; }
 .toasts { position: absolute; left: 0; right: 0; top: calc(60px + var(--safe-t)); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 60; } .toast { background: var(--ink); color: #fff; font-weight: 800; padding: 8px 16px; border-radius: 999px; animation: pop 0.2s; font-size: 14px; }
 .reveal { display: flex; flex-direction: column; align-items: center; } .reveal-canvas { width: 100%; max-width: 320px; aspect-ratio: 320 / 300; } .reveal-info { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; animation: pop 0.3s; } .reveal-info .btn { width: 100%; margin-top: 6px; } .hidden { display: none !important; }
+.welcome-logo { width: 78%; max-width: 280px; margin: -6px auto 2px; display: block; }
 .welcome-egg { width: 90px; animation: pulse 1.4s infinite; }
 .ad-sim { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; display: flex; align-items: center; justify-content: center; } .ad-box { background: #fff; border-radius: 20px; padding: 20px; text-align: center; max-width: 300px; display: flex; flex-direction: column; gap: 8px; align-items: center; } .ad-count { font-size: 48px; font-weight: 900; }
 

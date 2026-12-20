@@ -143,6 +143,7 @@ export async function startApp() {
     for (let i = 0; i < 2 && s.eggs.plain > 0; i++) { s.eggs.plain--; s.incubators[i] = { egg: 'plain', startedAt: now(), readyAt: now() + 4000 }; }
     saveGame(s);
     ctx.modal((close) => h('div', { class: 'dlg center' },
+      h('img', { class: 'welcome-logo', src: `${import.meta.env.BASE_URL}art/logo.png`, alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
       h('h2', null, t('Welcome, Warden!')),
       h('img', { class: 'welcome-egg', src: eggImage('shiny'), alt: '' }),
       h('p', null, t('Hatch eggs, feed your Hatchlets, fuse twins to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!')),
