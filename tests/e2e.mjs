@@ -75,7 +75,7 @@ try {
   await shot('06-team');
   await page.getByRole('button', { name: /Auto-fuse all/ }).click();
   s = await state();
-  check('fusion produces a 2-star Hatchlet', s.creatures.some((c) => c.species === 'embit' && c.stars === 2), JSON.stringify(s.creatures.filter((c) => c.species === 'embit')));
+  check('fusion produces a 2-star Hatchlet', s.creatures.some((c) => c.stars === 2), JSON.stringify(s.creatures.map((c) => `${c.species}★${c.stars}`)));
   check('fusion tracked in stats', s.stats.merged >= 1);
 
   // nourrir via la fiche détail

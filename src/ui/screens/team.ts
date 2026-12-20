@@ -19,7 +19,7 @@ export function teamScreen(ctx: Ctx): Screen {
   let sub: 'roster' | 'book' = 'roster';
 
   function partnerFor(c: Creature): Creature | undefined {
-    return s.creatures.filter((o) => canFuse(c, o)).sort((a, b) => a.rarity - b.rarity || a.level - b.level)[0];
+    return s.creatures.filter((o) => canFuse(c, o)).sort((a, b) => Number(b.species === c.species) - Number(a.species === c.species) || a.rarity - b.rarity || a.level - b.level)[0];
   }
 
   function detail(id: number) {

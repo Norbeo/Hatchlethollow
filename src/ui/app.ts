@@ -143,7 +143,7 @@ export async function startApp() {
     h('img', { class: 'welcome-logo', src: `${import.meta.env.BASE_URL}art/logo.png`, alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
     h('h2', null, t('Welcome, Warden!')),
     h('img', { class: 'welcome-egg', src: eggImage('shiny'), alt: '' }),
-    h('p', null, t('Hatch eggs, feed your Hatchlets, fuse twins to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!')),
+    h('p', null, t('Hatch eggs, feed your Hatchlets, fuse same-element pairs to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!')),
     h('button', { class: 'btn primary', onclick: () => { close(); switchTab('hatch'); } }, t("Let's go!"))), { dismissable: false });
   // Choix de la langue au tout premier lancement (modifiable ensuite dans les réglages).
   const askLanguage = (then: () => void) => ctx.modal((close) => {

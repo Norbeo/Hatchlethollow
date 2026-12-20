@@ -24,10 +24,12 @@ export function feedCost(c: Creature): number {
 }
 
 export function canFuse(a: Creature, b: Creature): boolean {
-  return a.id !== b.id && a.species === b.species && a.stars === b.stars && a.stars < B.maxStars;
+  return a.id !== b.id && elementOf(a) === elementOf(b) && a.stars === b.stars && a.stars < B.maxStars;
 }
 
-export function fusionKey(c: Creature): string { return `${c.species}:${c.stars}`; }
+/** Deux Hatchlets du même élément et du même nombre d'étoiles peuvent fusionner (le résultat garde l'espèce du premier). */
+export function fusionKey(c: Creature): string { return `${elementOf(c)}:${c.stars}`; }
+function elementOf(c: Creature): string { return SPECIES_BY_ID[c.species].element; }
 
 /** Groupes de créatures qui ont au moins une paire fusionnable. */
 export function fusablePairs(list: Creature[]): Map<string, Creature[]> {

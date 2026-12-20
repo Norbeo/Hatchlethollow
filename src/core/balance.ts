@@ -68,8 +68,8 @@ export const B = {
   } as Record<string, { role: Role; hp: number; atk: number; interval: number }>,
   /** Les toutes premières étapes sont adoucies pour que le départ soit toujours gagnable. */
   enemyEase: (idx: number) => (idx < 6 ? 0.4 + 0.1 * idx : 1),
-  enemyScale: (idx: number) => Math.pow(1.065, idx),
-  enemyAtkScale: (idx: number) => Math.pow(1.065, idx),
+  enemyScale: (idx: number) => Math.pow(1.08, idx),
+  enemyAtkScale: (idx: number) => Math.pow(1.08, idx),
 
   // récompenses
   stageBerries: (idx: number) => Math.round(14 * Math.pow(1.09, idx)),

@@ -263,7 +263,8 @@ export function autoFuseAll(s: GameState, now: number, rng: Rng): number {
     const groups = fusablePairs(s.creatures);
     if (!groups.size) break;
     const g = [...groups.values()][0].sort((a, b) => b.rarity - a.rarity || b.level - a.level);
-    if (!fuse(s, g[0].id, g[1].id, now, rng).ok) break;
+    const twin = g.slice(1).find((o) => o.species === g[0].species) ?? g[1];
+    if (!fuse(s, g[0].id, twin.id, now, rng).ok) break;
     n++;
   }
   if (n && s.team.some((t) => t == null)) autoTeamIfEmpty(s);

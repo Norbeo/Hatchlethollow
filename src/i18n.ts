@@ -11,7 +11,7 @@ const FR: Record<string, string> = {
   'Reset all progress? This cannot be undone.': 'Effacer toute la progression ? Action irréversible.',
   'Preview build: ads and purchases are simulated.': 'Version aperçu : pubs et achats simulés.',
   'Welcome, Warden!': 'Bienvenue, Gardien !',
-  'Hatch eggs, feed your Hatchlets, fuse twins to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!': 'Fais éclore des œufs, nourris tes Hatchlets, fusionne les jumeaux pour les faire évoluer et envoie ton équipe de 4 défendre le Hollow. Les combats sont automatiques !',
+  'Hatch eggs, feed your Hatchlets, fuse same-element pairs to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!': 'Fais éclore des œufs, nourris tes Hatchlets, fusionne deux Hatchlets du même élément pour les faire évoluer et envoie ton équipe de 4 défendre le Hollow. Les combats sont automatiques !',
   'Let\'s go!': 'C\'est parti !',
   'Auto-advance': 'Avance auto', 'Speed': 'Vitesse', 'Auto team': 'Équipe auto',
   'Wandering loot': 'Butin d\'exploration', 'Collect': 'Récolter', 'Collect ×2': 'Récolter ×2',

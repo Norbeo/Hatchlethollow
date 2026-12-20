@@ -3,10 +3,12 @@
 Tous les chiffres sont dans `src/core/balance.ts`. `npm run sim -- --days=90` fait jouer un bot (vraies fonctions du jeu,
 combats simulés) selon 5 profils, et `npx tsx tools/ftue.ts` vérifie que les premières étapes sont gagnables avec 2-3 Hatchlets de départ.
 
+## Règle de fusion
+Depuis les 39 espèces, deux Hatchlets fusionnent s'ils ont **le même élément et le même nombre d'étoiles** (le résultat garde l'espèce de celui qu'on choisit ; l'auto-fusion préfère les jumeaux). Exiger la même espèce rendait la progression beaucoup trop lente avec autant d'espèces.
+
 ## Intentions
 - Zones 1-2 dans la première journée, zone 3 en 1-2 jours, zone 5 en ~1 semaine (jeu occasionnel).
-- Zone 8 (boss final) en ~5 semaines pour un joueur occasionnel (3 sessions de 6 min par jour). Le boss final est un point de bascule :
-  selon l'équipe obtenue, l'écart peut atteindre plusieurs semaines (voir « Casual + ads » ci-dessous qui n'y arrive pas en 90 jours sur cette graine).
+- Zone 8 (boss final) en 2 à 6 semaines selon l'implication ; le boss de zone 8 est un point de bascule (le profil « Casual » sans pub ne le passe pas en 90 jours sur cette graine).
 - Les pubs et le VIP accélèrent, ils ne verrouillent aucun contenu. Les baies sont abondantes ; **le vrai rythme est donné par les œufs et leur temps d'incubation**,
   c'est donc là que portent l'œuf gratuit, l'accélération et le boost pub (baies ×2 et éclosion 1,5× plus rapide pendant 10 min).
 - 7 niveaux d'étoiles : il faut 2^(n-1) Hatchlets de base pour une créature ★n. La rareté (×1 à ×3) est le levier long terme.
@@ -17,20 +19,20 @@ Une seule graine aléatoire : les écarts de quelques jours entre profils sont d
 
 ```text
 === Light (1x5min/day, no ads) — 90 jours ===
-Zone cleared (jour):   1.3 |   3.3 |   5.3 |   8.3 |  17.3 |  31.3 |  46.3 |  78.3
-Total: 545 combats (325 victoires), éclos 342, fusions 316 (chanceuses 21), nourris 255, ★max 6, gemmes 25
+Zone cleared (jour):   1.3 |   2.3 |   2.3 |   6.3 |  12.3 |  22.3 |  38.3 |  --- 
+Total: 756 combats (417 victoires), éclos 350, fusions 333 (chanceuses 17), nourris 680, ★max 7, baies gagnées 38769162, gemmes 17
 === Casual (3x6min/day, no ads) — 90 jours ===
-Zone cleared (jour):   0.3 |   0.5 |   1.5 |   3.3 |   4.5 |   9.3 |  17.7 |  33.3
-Total: 2114 combats (1785 victoires), éclos 1506, fusions 1458 (chanceuses 108), nourris 314, ★max 7, gemmes 3
+Zone cleared (jour):   0.5 |   0.7 |   1.3 |   2.5 |   4.7 |  10.3 |  13.7 |  --- 
+Total: 1388 combats (732 victoires), éclos 1245, fusions 1215 (chanceuses 59), nourris 295, ★max 7, baies gagnées 99791764, gemmes 11
 === Casual + ads — 90 jours ===
-Zone cleared (jour):   0.3 |   0.5 |   1.5 |   2.7 |   3.3 |  10.3 |  16.7 |  --- 
-Total: 1570 combats (824 victoires), éclos 1613, fusions 1569 (chanceuses 104), nourris 285, ★max 7, gemmes 15
+Zone cleared (jour):   0.5 |   0.5 |   1.3 |   2.7 |   3.5 |   5.7 |   9.5 |  16.7
+Total: 1648 combats (1524 victoires), éclos 1740, fusions 1702 (chanceuses 107), nourris 276, ★max 7, baies gagnées 284623116, gemmes 0
 === Engaged (5x10min/day, ads) — 90 jours ===
-Zone cleared (jour):   0.3 |   0.4 |   0.7 |   0.8 |   1.7 |   3.8 |   7.5 |  12.8
-Total: 6032 combats (5736 victoires), éclos 4147, fusions 4061 (chanceuses 280), nourris 354, ★max 7, gemmes 0
+Zone cleared (jour):   0.3 |   0.4 |   0.4 |   0.8 |   1.3 |   3.3 |   4.5 |   8.7
+Total: 3724 combats (3527 victoires), éclos 3542, fusions 3474 (chanceuses 208), nourris 285, ★max 7, baies gagnées 356201612, gemmes 28
 === Casual + VIP — 90 jours ===
-Zone cleared (jour):   0.3 |   0.5 |   0.7 |   1.5 |   2.3 |   4.5 |   9.5 |  17.5
-Total: 2063 combats (1939 victoires), éclos 2673, fusions 2615 (chanceuses 167), nourris 392, ★max 7, gemmes 33
+Zone cleared (jour):   0.3 |   0.5 |   0.7 |   1.3 |   2.3 |   4.3 |   5.5 |  11.5
+Total: 2151 combats (2053 victoires), éclos 2679, fusions 2627 (chanceuses 195), nourris 362, ★max 7, baies gagnées 551442468, gemmes 30
 ```
 
 ## Démarrage (équipe de 2-3 Hatchlets Plain niveau 1, taux de victoire par étape)
