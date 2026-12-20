@@ -137,18 +137,31 @@ export async function startApp() {
   }
 
   /* ---------- démarrage ---------- */
-  if (!(s.tutorial & 1)) {
+  const showWelcome = () => ctx.modal((close) => h('div', { class: 'dlg center' },
+    h('img', { class: 'welcome-logo', src: `${import.meta.env.BASE_URL}art/logo.png`, alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
+    h('h2', null, t('Welcome, Warden!')),
+    h('img', { class: 'welcome-egg', src: eggImage('shiny'), alt: '' }),
+    h('p', null, t('Hatch eggs, feed your Hatchlets, fuse twins to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!')),
+    h('button', { class: 'btn primary', onclick: () => { close(); switchTab('hatch'); } }, t("Let's go!"))), { dismissable: false });
+  // Choix de la langue au tout premier lancement (modifiable ensuite dans les réglages).
+  const askLanguage = (then: () => void) => ctx.modal((close) => {
+    const pick = (l: 'en' | 'fr') => () => { s.settings.lang = l; setLang(l); s.tutorial |= 4; saveGame(s); close(); ctx.refresh(); then(); };
+    return h('div', { class: 'dlg center' },
+      h('img', { class: 'welcome-logo', src: `${import.meta.env.BASE_URL}art/logo.png`, alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
+      h('h2', null, 'Language · Langue'),
+      h('p', null, 'Choose your language / Choisis ta langue'),
+      h('button', { class: 'btn primary', onclick: pick('en') }, 'English'),
+      h('button', { class: 'btn primary', style: 'margin-top:8px', onclick: pick('fr') }, 'Français'));
+  }, { dismissable: false });
+  const firstRun = !(s.tutorial & 1);
+  if (firstRun) {
     s.tutorial |= 1;
     // deux œufs prêts presque immédiatement pour que la première éclosion arrive tout de suite
     for (let i = 0; i < 2 && s.eggs.plain > 0; i++) { s.eggs.plain--; s.incubators[i] = { egg: 'plain', startedAt: now(), readyAt: now() + 4000 }; }
     saveGame(s);
-    ctx.modal((close) => h('div', { class: 'dlg center' },
-      h('img', { class: 'welcome-logo', src: `${import.meta.env.BASE_URL}art/logo.png`, alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
-      h('h2', null, t('Welcome, Warden!')),
-      h('img', { class: 'welcome-egg', src: eggImage('shiny'), alt: '' }),
-      h('p', null, t('Hatch eggs, feed your Hatchlets, fuse twins to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!')),
-      h('button', { class: 'btn primary', onclick: () => { close(); switchTab('hatch'); } }, t("Let's go!"))), { dismissable: false });
   }
+  if (!(s.tutorial & 4)) askLanguage(() => { if (firstRun) showWelcome(); });
+  else if (firstRun) showWelcome();
   if (s.vip && !s.daily.vipClaimed) { /* réclamation manuelle dans la boutique */ void claimVipDaily; }
 
   renderTop(); renderTabs(); renderScreen();

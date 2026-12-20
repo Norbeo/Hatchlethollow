@@ -32,6 +32,9 @@ const state = () => S(() => JSON.parse(JSON.stringify(window.__hh.s)));
 try {
   await page.goto(base + '?debug=1');
   await page.waitForSelector('.tabbar .tab');
+  check('language picker shown first', (await page.locator('.modal h2').first().innerText()).includes('Language'));
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.waitForSelector('.modal h2:has-text("Welcome")');
   check('app boots, welcome modal shown', await page.locator('.modal h2').first().innerText() === 'Welcome, Warden!');
   await shot('01-welcome');
   await page.getByRole('button', { name: "Let's go!" }).click();
