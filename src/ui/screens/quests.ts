@@ -5,7 +5,7 @@ import { ACHIEVEMENTS, DAILY_CHEST, LOGIN_REWARDS, MISSION_POOL } from '../../co
 import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, h } from '../dom';
-import { button, chip, progressBar, rewardLine } from '../widgets';
+import { button, chip, ic, progressBar, rewardLine } from '../widgets';
 
 export function questsScreen(ctx: Ctx): Screen {
   const { s } = ctx;
@@ -16,7 +16,7 @@ export function questsScreen(ctx: Ctx): Screen {
       const now = ctx.now();
 
       // connexion 7 jours
-      r.append(h('h3', null, t('Daily login')));
+      r.append(h('h3', { class: 'h3i' }, ic('calendar'), t('Daily login')));
       const cal = h('div', { class: 'cal' });
       const cur = (s.login.streak - 1) % 7;
       LOGIN_REWARDS.forEach((rw, i) => {
@@ -43,7 +43,7 @@ export function questsScreen(ctx: Ctx): Screen {
           h('div', { class: 'col' }, rewardLine(def.reward, unit),
             button(m.claimed ? '✓' : t('Claim'), () => { if (claimMission(s, m.id).ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } }, 'primary small', m.claimed || m.progress < def.target))));
       }
-      r.append(h('div', { class: 'card chest' }, h('div', { class: 'grow' }, h('b', null, t('Daily chest')), h('small', null, t('Complete all missions to open the chest')), rewardLine(DAILY_CHEST, unit)),
+      r.append(h('div', { class: 'card chest' }, h('div', { class: 'grow' }, h('b', { class: 'h3i' }, ic('chest'), t('Daily chest')), h('small', null, t('Complete all missions to open the chest')), rewardLine(DAILY_CHEST, unit)),
         button(s.daily.chestClaimed ? '✓' : t('Claim'), () => { if (claimChest(s).ok) { ctx.sfx('hatch'); ctx.save(); ctx.refresh(); } }, 'accent small', !chestReady(s))));
 
       // succès

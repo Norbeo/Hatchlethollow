@@ -65,7 +65,7 @@ export function hatchScreen(ctx: Ctx): Screen {
     if (!root) return;
     clear(root);
     const now = ctx.now();
-    root.append(h('h3', null, t('Incubator')));
+    root.append(h('h3', { class: 'h3i' }, ic('egg'), t('Incubator')));
     const slots = effectiveSlots(s);
     for (let i = 0; i < slots; i++) {
       const inc = s.incubators[i];

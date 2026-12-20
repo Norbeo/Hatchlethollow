@@ -112,7 +112,7 @@ export async function startApp() {
   function renderTabs() {
     clear(tabbar);
     const b = badges();
-    const defs: [Tab, string, string][] = [['home', 'Battle', icon('sword')], ['team', 'Team', icon('paw')], ['hatch', 'Hatch', eggImage('plain')], ['shop', 'Shop', icon('bag')], ['quests', 'Quests', icon('scroll')]];
+    const defs: [Tab, string, string][] = [['home', 'Battle', icon('sword')], ['team', 'Team', icon('paw')], ['hatch', 'Hatch', icon('egg')], ['shop', 'Shop', icon('bag')], ['quests', 'Quests', icon('scroll')]];
     for (const [id, label, src] of defs) {
       tabbar.append(h('button', { class: `tab${tab === id ? ' on' : ''}`, 'data-tab': id, onclick: () => switchTab(id) },
         h('img', { src, alt: '' }), h('span', null, t(label)), b[id] ? h('i', { class: 'dot' }) : null));

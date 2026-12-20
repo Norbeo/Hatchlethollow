@@ -32,7 +32,7 @@ export function shopScreen(ctx: Ctx): Screen {
     render(r) {
       clear(r);
       const vip = PRODUCTS.find((p) => p.kind === 'subscription')!;
-      r.append(h('h3', null, t('VIP Pass')), productCard(vip));
+      r.append(h('h3', { class: 'h3i' }, ic('crown'), t('VIP Pass')), productCard(vip));
       if (s.vip) r.append(button([ic('gem'), `${t('Claim daily gems')} · ${B.vipDailyGems}`], () => { if (claimVipDaily(s).ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } }, 'accent', s.daily.vipClaimed));
       r.append(h('p', { class: 'muted small' }, t('Subscriptions renew automatically until cancelled in your store account settings.')));
 
@@ -40,7 +40,7 @@ export function shopScreen(ctx: Ctx): Screen {
       if (once.length) r.append(h('h3', null, t('Offers')), ...once.map(productCard));
       r.append(h('div', { class: 'row-between' }, h('h3', null, t('Egg packs')), button('% / ' + t('Pity'), () => oddsModal(ctx), 'small ghost')));
       r.append(...PRODUCTS.filter((p) => p.id.startsWith('egg_pack')).map(productCard));
-      r.append(h('h3', null, t('Gem packs')), ...PRODUCTS.filter((p) => p.id.startsWith('gems_')).map(productCard));
+      r.append(h('h3', { class: 'h3i' }, ic('gem'), t('Gem packs')), ...PRODUCTS.filter((p) => p.id.startsWith('gems_')).map(productCard));
       r.append(button(t('Restore purchases'), async () => {
         const v = await ctx.iap.restore();
         if (v) { s.vip = true; ctx.save(); ctx.refresh(); }

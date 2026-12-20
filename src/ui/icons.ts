@@ -4,9 +4,13 @@ import { eggImage, star } from '../render/art';
 const OUT = '#4a2c5a';
 const cache = new Map<string, string>();
 
-type IconName = 'berry' | 'gem' | 'star' | 'paw' | 'bag' | 'scroll' | 'sword' | 'gear' | 'play' | 'lock' | 'crown' | 'bolt' | 'heart' | 'clock';
+type IconName = 'berry' | 'gem' | 'star' | 'paw' | 'bag' | 'scroll' | 'sword' | 'gear' | 'play' | 'lock' | 'crown' | 'bolt' | 'heart' | 'clock'
+  | 'egg' | 'book' | 'chest' | 'calendar' | 'leaf' | 'flame' | 'wave' | 'spark' | 'shield' | 'claw' | 'wand' | 'heal';
+/** Icônes illustrées (Canva) disponibles dans public/art/icons/<nom>.png ; les autres restent dessinées en code. */
+const FILE_ICONS = new Set<string>(['berry', 'gem', 'star', 'heart', 'clock', 'lock', 'crown', 'bolt', 'play', 'sword', 'paw', 'egg', 'bag', 'scroll', 'gear', 'book', 'chest', 'calendar']);
 
 function draw(name: IconName, c: CanvasRenderingContext2D) {
+  if (!['berry', 'gem', 'star', 'paw', 'bag', 'scroll', 'sword', 'gear', 'play', 'lock', 'crown', 'bolt', 'heart', 'clock'].includes(name)) return;
   c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = OUT; c.lineWidth = 4;
   const fs = (fill: string) => { c.fillStyle = fill; c.fill(); c.stroke(); };
   switch (name) {
@@ -51,6 +55,7 @@ function draw(name: IconName, c: CanvasRenderingContext2D) {
 }
 
 export function icon(name: IconName): string {
+  if (FILE_ICONS.has(name)) return `${import.meta.env.BASE_URL}art/icons/${name}.png`;
   const hit = cache.get(name);
   if (hit) return hit;
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;

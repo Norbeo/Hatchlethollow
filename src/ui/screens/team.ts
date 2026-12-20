@@ -9,7 +9,7 @@ import { creatureImage, silhouetteImage } from '../../render/art';
 import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, h } from '../dom';
-import { button, chip, creatureCard, img, stars } from '../widgets';
+import { button, chip, creatureCard, ic, img, stars } from '../widgets';
 import { reveal } from '../reveal';
 
 export function teamScreen(ctx: Ctx): Screen {
@@ -96,7 +96,7 @@ export function teamScreen(ctx: Ctx): Screen {
       const c = byId(s, s.team[i]);
       slots.append(c ? creatureCard(c, { onclick: () => detail(c.id) }) : h('div', { class: 'ccard empty' }, h('span', null, i + 1)));
     }
-    root!.append(h('h3', null, t('Team')), slots,
+    root!.append(h('h3', { class: 'h3i' }, ic('paw'), t('Team')), slots,
       h('div', { class: 'btn-row wrap' },
         button(t('Auto team'), () => { autoTeam(s); ctx.save(); ctx.refresh(); }, 'small'),
         button([t('Auto-fuse all'), pairs.size ? ` (${[...pairs.values()].reduce((a, g) => a + Math.floor(g.length / 2), 0)})` : ''], async () => {
