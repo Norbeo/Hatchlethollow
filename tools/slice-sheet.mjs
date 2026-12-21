@@ -1,40 +1,74 @@
-// Découpe une feuille de sprites générée sur fond magenta #FF00FF en PNG transparents individuels.
-// Usage : node tools/slice-sheet.mjs <feuille.png> <dossier-sortie> <colonnes> <lignes> <nom1,nom2,...> [taille=512]
-// Exemple : node tools/slice-sheet.mjs creatures_a.png public/art/creatures 2 2 sproutle,mossbun,embit,cinderpuff
+// Découpe une planche de sprites sur fond uni (magenta ou rose foncé) en PNG transparents individuels.
+// V2 : découpe par COMPOSANTES CONNEXES (et non plus par cases fixes) -> un sprite dont une aile ou une queue déborde
+// de sa case n'est plus jamais coupé. Les petits éléments détachés (étoiles, bulles, étincelles) sont rattachés au sprite le plus proche.
+// Usage : node tools/slice-sheet.mjs <planche> <dossier-sortie> <colonnes> <lignes> <nom1,nom2,...> [taille=512]
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 
 const [, , input, outDir, colsS, rowsS, namesS, sizeS] = process.argv;
-if (!input || !outDir || !colsS || !rowsS || !namesS) { console.error('Usage: node tools/slice-sheet.mjs <sheet.png> <outDir> <cols> <rows> <name1,name2,..> [size]'); process.exit(1); }
+if (!input || !outDir || !colsS || !rowsS || !namesS) { console.error('Usage: node tools/slice-sheet.mjs <sheet> <outDir> <cols> <rows> <name1,name2,..> [size]'); process.exit(1); }
 const cols = +colsS, rows = +rowsS, names = namesS.split(','), size = +(sizeS ?? 512);
 mkdirSync(outDir, { recursive: true });
 
 const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = info;
-// Couleur de fond : médiane des 4 coins (le générateur ne produit pas toujours du #FF00FF exact).
 const corner = (x, y) => { const o = (y * W + x) * 4; return [data[o], data[o + 1], data[o + 2]]; };
 const cs = [corner(2, 2), corner(W - 3, 2), corner(2, H - 3), corner(W - 3, H - 3)];
-const med = k => cs.map(c => c[k]).sort((a, b) => a - b)[1];
+const med = (k) => cs.map((c) => c[k]).sort((a, b) => a - b)[1];
 const [KR, KG, KB] = [med(0), med(1), med(2)];
 console.log('fond détecté', KR, KG, KB);
-// Retrait du fond par propagation depuis les bords : seuls les pixels proches de la couleur de fond ET connectés
-// au bord de l'image sont supprimés, donc les zones pastel à l'intérieur d'un contour restent intactes.
+
+// 1) Retrait du fond : propagation depuis les bords + poches enfermées très proches du fond.
 const N = W * H, dist = new Float32Array(N);
 for (let p = 0; p < N; p++) dist[p] = Math.hypot(KR - data[p * 4], KG - data[p * 4 + 1], KB - data[p * 4 + 2]);
 const TOL = 75, FEATHER = 125;
 const gone = new Uint8Array(N), stack = [];
-const push = p => { if (!gone[p] && dist[p] < TOL) { gone[p] = 1; stack.push(p); } };
+const push = (p) => { if (!gone[p] && dist[p] < TOL) { gone[p] = 1; stack.push(p); } };
 for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
 for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
 while (stack.length) {
   const p = stack.pop(), x = p % W, y = (p - x) / W;
   if (x > 0) push(p - 1); if (x < W - 1) push(p + 1); if (y > 0) push(p - W); if (y < H - 1) push(p + W);
 }
-// Poches de fond enfermées (entre un bras et le corps…) : pixels quasi identiques au fond, plus strict.
 for (let p = 0; p < N; p++) if (!gone[p] && dist[p] < 28) gone[p] = 1;
-// Bord adouci : pixels voisins d'un pixel supprimé, encore teintés de fond -> alpha partiel + décontamination.
-const out = new Uint8Array(N);
-for (let p = 0; p < N; p++) if (gone[p]) out[p] = 1;
+// 2) Ombre portée posée au sol par le générateur : ellipse violet/magenta sombre sous le sprite. On ne la retire QUE dans le
+//    bas (20 % inférieurs) de chaque sprite, jamais ailleurs, pour ne pas manger un monstre violet.
+const bgMax = Math.max(KR, KG, KB);
+const isShadow = (p) => {
+  const r = data[p * 4], g = data[p * 4 + 1], b = data[p * 4 + 2];
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mx < 60) return false;
+  const sat = (mx - mn) / mx;
+  return sat > 0.45 && mx < bgMax * 0.92 && Math.abs(r - b) < 70 && g < Math.min(r, b) * 0.62 && r > 60 && b > 60;
+};
+{
+  // boîtes englobantes des sprites (avant retrait de l'ombre)
+  const l0 = new Int32Array(N), boxes = [null];
+  for (let s0 = 0; s0 < N; s0++) {
+    if (l0[s0] || gone[s0]) continue;
+    const id = boxes.length, bx = { y0: H, y1: 0, x0: W, x1: 0, area: 0 }; boxes.push(bx);
+    const st = [s0]; l0[s0] = id;
+    while (st.length) {
+      const q = st.pop(), x = q % W, y = (q - x) / W; bx.area++;
+      if (y < bx.y0) bx.y0 = y; if (y > bx.y1) bx.y1 = y; if (x < bx.x0) bx.x0 = x; if (x > bx.x1) bx.x1 = x;
+      if (x > 0 && !l0[q - 1] && !gone[q - 1]) { l0[q - 1] = id; st.push(q - 1); }
+      if (x < W - 1 && !l0[q + 1] && !gone[q + 1]) { l0[q + 1] = id; st.push(q + 1); }
+      if (y > 0 && !l0[q - W] && !gone[q - W]) { l0[q - W] = id; st.push(q - W); }
+      if (y < H - 1 && !l0[q + W] && !gone[q + W]) { l0[q + W] = id; st.push(q + W); }
+    }
+  }
+  const lowZone = (p) => { const b = boxes[l0[p]]; if (!b || b.area < 2000) return false; const y = ((p / W) | 0); return y > b.y0 + (b.y1 - b.y0) * 0.8; };
+  const mark = new Uint8Array(N), st = [];
+  const cand = (q) => q >= 0 && q < N && !gone[q] && !mark[q] && isShadow(q) && lowZone(q);
+  for (let p = 0; p < N; p++) if (gone[p]) { const x = p % W; for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (cand(q)) { mark[q] = 1; st.push(q); } }
+  while (st.length) {
+    const p = st.pop(), x = p % W;
+    for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (cand(q)) { mark[q] = 1; st.push(q); }
+  }
+  let n = 0; for (let p = 0; p < N; p++) if (mark[p]) { gone[p] = 1; n++; }
+  if (n) console.log('ombre au sol retirée :', n, 'px');
+}
+// 3) Bord adouci + décontamination de la couleur de fond.
 for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
   const p = y * W + x; if (gone[p]) continue;
   if (!(gone[p - 1] || gone[p + 1] || gone[p - W] || gone[p + W])) continue;
@@ -44,35 +78,57 @@ for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
   for (let c = 0; c < 3; c++) { const k = [KR, KG, KB][c]; data[o + c] = Math.max(0, Math.min(255, Math.round((data[o + c] - (1 - a) * k) / a))); }
 }
 for (let p = 0; p < N; p++) if (gone[p]) data[p * 4 + 3] = 0;
-// Supprime les petits îlots (morceaux de sprites voisins coupés par la découpe en cellules).
-function cleanCell(x0, y0, w, h) {
-  const lab = new Int32Array(w * h), areas = [0];
-  for (let i = 0; i < w * h; i++) {
-    if (lab[i] || data[((y0 + ((i / w) | 0)) * W + x0 + (i % w)) * 4 + 3] === 0) continue;
-    const id = areas.length; areas.push(0); const st = [i]; lab[i] = id;
-    while (st.length) {
-      const q = st.pop(); areas[id]++; const qx = q % w, qy = (q - qx) / w;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = qx + dx, ny = qy + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-        const n = ny * w + nx; if (!lab[n] && data[((y0 + ny) * W + x0 + nx) * 4 + 3] > 0) { lab[n] = id; st.push(n); }
-      }
+
+// 4) Composantes connexes (8 voisins) sur toute la planche.
+const lab = new Int32Array(N), comps = [null];
+for (let s = 0; s < N; s++) {
+  if (lab[s] || data[s * 4 + 3] === 0) continue;
+  const id = comps.length; const c = { id, area: 0, x0: W, y0: H, x1: 0, y1: 0, sx: 0, sy: 0 }; comps.push(c);
+  const st = [s]; lab[s] = id;
+  while (st.length) {
+    const p = st.pop(), x = p % W, y = (p - x) / W;
+    c.area++; c.sx += x; c.sy += y; if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const q = ny * W + nx; if (!lab[q] && data[q * 4 + 3] > 0) { lab[q] = id; st.push(q); }
     }
   }
-  const max = Math.max(...areas);
-  for (let i = 0; i < w * h; i++) if (lab[i] && areas[lab[i]] < max * 0.04) data[((y0 + ((i / w) | 0)) * W + x0 + (i % w)) * 4 + 3] = 0;
 }
-for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cleanCell(c * Math.floor(W / cols), r * Math.floor(H / rows), Math.floor(W / cols), Math.floor(H / rows));
-const keyed = sharp(data, { raw: { width: W, height: H, channels: 4 } });
-const cw = Math.floor(W / cols), ch = Math.floor(H / rows);
-for (let n = 0; n < names.length; n++) {
-  const c = n % cols, r = Math.floor(n / cols);
-  const cell = await keyed.clone().extract({ left: c * cw, top: r * ch, width: cw, height: ch }).png().toBuffer();
-  const trimmed = await sharp(cell).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 }).toBuffer({ resolveWithObject: true });
-  const side = Math.max(trimmed.info.width, trimmed.info.height);
-  const pad = Math.round(side * 0.06);
-  await sharp(trimmed.data).resize(size - 2 * Math.round(size * 0.06), size - 2 * Math.round(size * 0.06), { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .extend({ top: Math.round(size * 0.06), bottom: Math.round(size * 0.06), left: Math.round(size * 0.06), right: Math.round(size * 0.06), background: { r: 0, g: 0, b: 0, alpha: 0 } })
+const real = comps.filter(Boolean).sort((a, b) => b.area - a.area);
+const mains = real.filter((c) => c.area >= real[0].area * 0.12).slice(0, names.length + 4);
+if (mains.length !== names.length) console.warn(`ATTENTION : ${mains.length} sprites détectés pour ${names.length} noms (deux sprites collés ou un sprite éclaté ?)`);
+// Ordre de lecture : par ligne de la grille puis par colonne.
+const cw = W / cols, ch = H / rows;
+mains.forEach((m) => { m.cx = m.sx / m.area; m.cy = m.sy / m.area; m.cell = Math.min(rows - 1, Math.floor(m.cy / ch)) * cols + Math.min(cols - 1, Math.floor(m.cx / cw)); });
+mains.sort((a, b) => a.cell - b.cell || a.cx - b.cx);
+// Les cellules qui contiennent exactement un sprite : ordre naturel ; sinon tri géométrique ligne puis colonne.
+if (new Set(mains.map((m) => m.cell)).size !== mains.length) mains.sort((a, b) => (Math.round(a.cy / ch) - Math.round(b.cy / ch)) || a.cx - b.cx);
+// Éléments détachés : rattachés au sprite le plus proche (distance entre boîtes), sinon abandonnés (poussière).
+const owner = new Map();
+mains.forEach((m, i) => owner.set(m.id, i));
+for (const c of real) {
+  if (owner.has(c.id) || c.area < 30) continue;
+  let best = -1, bd = Infinity;
+  mains.forEach((m, i) => {
+    const dx = Math.max(m.x0 - c.x1, c.x0 - m.x1, 0), dy = Math.max(m.y0 - c.y1, c.y0 - m.y1, 0), d = Math.hypot(dx, dy);
+    if (d < bd) { bd = d; best = i; }
+  });
+  const m = mains[best];
+  if (best >= 0 && bd < Math.max(m.x1 - m.x0, m.y1 - m.y0) * 0.22) owner.set(c.id, best);
+}
+for (let n = 0; n < Math.min(names.length, mains.length); n++) {
+  const ids = new Set([...owner].filter(([, v]) => v === n).map(([k]) => k));
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (const id of ids) { const c = comps[id]; x0 = Math.min(x0, c.x0); y0 = Math.min(y0, c.y0); x1 = Math.max(x1, c.x1); y1 = Math.max(y1, c.y1); }
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, buf = Buffer.alloc(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = (y0 + y) * W + x0 + x; if (!ids.has(lab[p])) continue;
+    const o = (y * w + x) * 4; buf[o] = data[p * 4]; buf[o + 1] = data[p * 4 + 1]; buf[o + 2] = data[p * 4 + 2]; buf[o + 3] = data[p * 4 + 3];
+  }
+  const m = Math.round(size * 0.06), inner = size - 2 * m;
+  await sharp(buf, { raw: { width: w, height: h, channels: 4 } })
+    .resize(inner, inner, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .extend({ top: m, bottom: m, left: m, right: m, background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png().toFile(`${outDir}/${names[n]}.png`);
-  void pad;
-  console.log('wrote', `${outDir}/${names[n]}.png`);
+  console.log('wrote', `${outDir}/${names[n]}.png`, `${w}x${h}`);
 }

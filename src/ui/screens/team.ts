@@ -144,7 +144,7 @@ export function teamScreen(ctx: Ctx): Screen {
       clear(r);
       r.append(h('div', { class: 'subtabs' },
         h('button', { class: sub === 'roster' ? 'on' : '', onclick: () => { sub = 'roster'; ctx.refresh(); } }, t('Roster')),
-        h('button', { class: sub === 'book' ? 'on' : '', onclick: () => { sub = 'book'; ctx.refresh(); } }, `${t('Book')} ${Object.keys(s.dex).length}/40`)));
+        h('button', { class: sub === 'book' ? 'on' : '', onclick: () => { sub = 'book'; ctx.refresh(); } }, `${t('Book')} ${Object.keys(s.dex).length}/${SPECIES.length * 5}`)));
       if (sub === 'roster') renderRoster(); else renderBook();
     },
   };
