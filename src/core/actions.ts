@@ -83,7 +83,7 @@ export function ensureDay(s: GameState, now: number): boolean {
 
 export function achValue(s: GameState, stat: AchStat): number {
   switch (stat) {
-    case 'dex': return Object.keys(s.dex).length;
+    case 'dex': return dexCount(s);
     case 'zones': return Math.floor(s.cleared / STAGES_PER_ZONE);
     case 'loginStreak': return s.login.streak;
     case 'maxStars': return s.stats.maxStars;
@@ -445,6 +445,10 @@ export function claimEvent(s: GameState, now: number): { ok: boolean; reward?: R
   return { ok: true, reward: grant(s, ev.def.reward) };
 }
 
+/** Nombre d'espèces différentes découvertes (le Livre a une case par espèce, toutes raretés confondues). */
+export function dexCount(s: GameState): number {
+  return SPECIES.filter((sp) => [0, 1, 2, 3, 4].some((r) => s.dex[`${sp.id}:${r}`])).length;
+}
 export function dexSetComplete(s: GameState, species: string) {
   return [0, 1, 2, 3, 4].every((r) => s.dex[`${species}:${r}`]);
 }

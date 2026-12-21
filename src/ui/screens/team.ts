@@ -1,9 +1,9 @@
 import { B } from '../../core/balance';
 import {
-  autoFuseAll, autoTeam, claimDex, dexSetComplete, expandRoster, feed, fuse, release, setTeamSlot, byId,
+  autoFuseAll, autoTeam, claimDex, dexCount, dexSetComplete, expandRoster, feed, fuse, release, setTeamSlot, byId,
 } from '../../core/actions';
 import { canFuse, creatureStats, feedCost, fusablePairs, levelCap, powerOf } from '../../core/creatures';
-import { ELEMENT_COLOR, RARITIES, SPECIES, SPECIES_BY_ID } from '../../core/data';
+import { DEX_SET_REWARD, ELEMENT_COLOR, RARITIES, SPECIES, SPECIES_BY_ID } from '../../core/data';
 import type { Creature } from '../../core/types';
 import { creatureImage, silhouetteImage } from '../../render/art';
 import { t } from '../../i18n';
@@ -53,7 +53,7 @@ export function teamScreen(ctx: Ctx): Screen {
             c.level >= cap
               ? h('div', { class: 'hint' }, t('MAX LEVEL'), ' · ', t('Fuse to raise the cap'))
               : button([t('Feed'), ' ', chip('berry', cost)], () => feedOnce(c), 'primary', false),
-            button([t('Fuse'), partner ? ` (${t(RARITIES[partner.rarity].name)} Lv${partner.level})` : ''], async () => {
+            button([t('Fuse'), partner ? ` (${t(RARITIES[partner.rarity].name)} ${t('Lv')} ${partner.level})` : ''], async () => {
               if (!partner) { ctx.toast(t('No pair to fuse')); ctx.sfx('error'); return; }
               const r = fuse(s, c.id, partner.id, ctx.now(), ctx.rng);
               if (!r.ok || !r.creature) return;
@@ -84,7 +84,7 @@ export function teamScreen(ctx: Ctx): Screen {
       h('h3', null, t('Release this Hatchlet?')),
       img(creatureImage(c.species, c.rarity, c.stars), 'big'),
       h('div', { class: 'btn-row' }, button(t('Cancel'), close, 'ghost'),
-        button(t('Release'), () => { const r = release(s, c.id); if (r.ok) ctx.toast(`+${fmt(r.berries ?? 0)} 🍓`); close(); closeParent(); ctx.save(); ctx.refresh(); }, 'danger'))));
+        button(t('Release'), () => { const r = release(s, c.id); if (r.ok) ctx.toast(chip('berry', `+${fmt(r.berries ?? 0)}`)); close(); closeParent(); ctx.save(); ctx.refresh(); }, 'danger'))));
   }
 
   function renderRoster() {
@@ -108,33 +108,38 @@ export function teamScreen(ctx: Ctx): Screen {
         }, 'accent small', !pairs.size)));
 
     root!.append(h('div', { class: 'row-between' }, h('h3', null, `${t('Roster')} ${s.creatures.length}/${s.rosterCap}`),
-      button(`+${B.rosterStep}  ${B.rosterGemCost(s.rosterCap)}💎`, () => {
+      button([`+${B.rosterStep} · ${B.rosterGemCost(s.rosterCap)}`, ic('gem')], () => {
         const r = expandRoster(s);
         if (r.ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } else ctx.toast(r.reason === 'gems' ? t('Not enough Gems') : t('Locked'));
       }, 'small ghost', s.rosterCap >= B.rosterMax)));
 
     const grid = h('div', { class: 'grid' });
     const sorted = [...s.creatures].sort((a, b) => powerOf(b) - powerOf(a));
-    for (const c of sorted) grid.append(creatureCard(c, { selected: s.team.includes(c.id), badge: fusable.has(c.id) ? '⚡' : undefined, onclick: () => detail(c.id) }));
+    for (const c of sorted) grid.append(creatureCard(c, { selected: s.team.includes(c.id), fusable: fusable.has(c.id), onclick: () => detail(c.id) }));
     if (!sorted.length) grid.append(h('p', { class: 'muted' }, t('Hatch your first Hatchlet to start fighting!')));
     root!.append(grid);
   }
 
   function renderBook() {
-    for (const sp of SPECIES) {
-      const complete = dexSetComplete(s, sp.id);
-      const row = h('div', { class: 'book-row' },
-        h('div', { class: 'row-between' }, h('b', null, sp.name),
-          complete ? (s.dexClaimed[sp.id] ? h('small', { class: 'muted' }, t('Claimed')) : button([t('Claim'), ' ', chip('gem', 25)], () => { if (claimDex(s, sp.id).ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } }, 'primary small')) : null));
+    root!.append(h('p', { class: 'muted small' }, t('Find a species in all 5 rarities to earn Gems.')));
+    for (const el of ['leaf', 'flame', 'wave', 'spark'] as const) {
+      const list = SPECIES.filter((sp) => sp.element === el);
+      const bestOf = (id: string) => [4, 3, 2, 1, 0].find((r) => s.dex[`${id}:${r}`]);
+      const found = list.filter((sp) => bestOf(sp.id) !== undefined).length;
       const cells = h('div', { class: 'book-cells' });
-      for (let r = 0; r < 5; r++) {
-        const best = s.dex[`${sp.id}:${r}`];
-        cells.append(h('div', { class: `bcell${best ? '' : ' unk'}`, style: `--rc:${RARITIES[r].color}` },
-          img(best ? creatureImage(sp.id, r, Math.min(best, 5)) : silhouetteImage(sp.id), 'cimg'),
-          best ? h('small', null, `★${best}`) : h('small', null, '?')));
+      for (const sp of list) {
+        const top = bestOf(sp.id);
+        const known = top !== undefined;
+        const claimable = !s.dexClaimed[sp.id] && dexSetComplete(s, sp.id);
+        const pips = h('span', { class: 'pips' }, ...RARITIES.map((rar, r) => h('i', { style: s.dex[`${sp.id}:${r}`] ? `background:${rar.color}` : '' })));
+        cells.append(h('div', { class: `bcell${known ? '' : ' unk'}`, style: known ? `--rc:${RARITIES[top].color}` : '' },
+          img(known ? creatureImage(sp.id, top, 1) : silhouetteImage(sp.id), 'cimg'),
+          h('small', null, known ? sp.name : '???'),
+          claimable
+            ? button(chip('gem', DEX_SET_REWARD.gems ?? 0), () => { if (claimDex(s, sp.id).ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } }, 'primary small')
+            : pips));
       }
-      row.append(cells);
-      root!.append(row);
+      root!.append(h('div', { class: 'row-between' }, h('h3', { class: 'h3i' }, ic(el), t(el[0].toUpperCase() + el.slice(1))), h('b', { class: 'muted' }, `${found}/${list.length}`)), cells);
     }
   }
 
@@ -144,7 +149,7 @@ export function teamScreen(ctx: Ctx): Screen {
       clear(r);
       r.append(h('div', { class: 'subtabs' },
         h('button', { class: sub === 'roster' ? 'on' : '', onclick: () => { sub = 'roster'; ctx.refresh(); } }, t('Roster')),
-        h('button', { class: sub === 'book' ? 'on' : '', onclick: () => { sub = 'book'; ctx.refresh(); } }, `${t('Book')} ${Object.keys(s.dex).length}/${SPECIES.length * 5}`)));
+        h('button', { class: sub === 'book' ? 'on' : '', onclick: () => { sub = 'book'; ctx.refresh(); } }, `${t('Book')} ${dexCount(s)}/${SPECIES.length}`)));
       if (sub === 'roster') renderRoster(); else renderBook();
     },
   };

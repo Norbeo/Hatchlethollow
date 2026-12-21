@@ -17,7 +17,7 @@ export interface Ctx {
   save(): void;
   /** Redessine la barre du haut + l'écran actif. */
   refresh(): void;
-  toast(msg: string): void;
+  toast(msg: string | Node): void;
   modal(build: (close: () => void) => HTMLElement, opts?: { dismissable?: boolean }): { close: () => void };
   goto(tab: Tab): void;
   sfx(name: Sfx): void;

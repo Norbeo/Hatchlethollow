@@ -38,7 +38,7 @@ export function shopScreen(ctx: Ctx): Screen {
 
       const once = PRODUCTS.filter((p) => p.kind === 'once');
       if (once.length) r.append(h('h3', null, t('Offers')), ...once.map(productCard));
-      r.append(h('div', { class: 'row-between' }, h('h3', null, t('Egg packs')), button('% / ' + t('Pity'), () => oddsModal(ctx), 'small ghost')));
+      r.append(h('div', { class: 'row-between' }, h('h3', null, t('Egg packs')), button(t('Odds'), () => oddsModal(ctx), 'small ghost')));
       r.append(...PRODUCTS.filter((p) => p.id.startsWith('egg_pack')).map(productCard));
       r.append(h('h3', { class: 'h3i' }, ic('gem'), t('Gem packs')), ...PRODUCTS.filter((p) => p.id.startsWith('gems_')).map(productCard));
       r.append(button(t('Restore purchases'), async () => {

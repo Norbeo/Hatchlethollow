@@ -34,18 +34,18 @@ export function rewardLine(r: Reward, unit?: number) {
   return w;
 }
 
-export function creatureCard(c: Creature, opts: { badge?: string; selected?: boolean; onclick?: () => void; small?: boolean } = {}) {
+export function creatureCard(c: Creature, opts: { fusable?: boolean; selected?: boolean; onclick?: () => void; small?: boolean } = {}) {
   const sp = SPECIES_BY_ID[c.species];
   const rar = RARITIES[c.rarity];
   return h('button', {
-    class: `ccard r${c.rarity}${opts.selected ? ' sel' : ''}${opts.small ? ' small' : ''}`,
+    class: `ccard r${c.rarity}${opts.selected ? ' sel' : ''}${opts.small ? ' small' : ''}${opts.fusable ? ' fus' : ''}`,
     style: `--rc:${rar.color}`, onclick: opts.onclick,
   },
-  opts.badge ? h('em', { class: 'badge' }, opts.badge) : null,
+  opts.fusable ? h('em', { class: 'badge' }, ic('bolt')) : null,
   img(creatureImage(c.species, c.rarity, c.stars), 'cimg'),
   h('span', { class: 'cdot' }, ic(sp.element as IconName)),
   stars(c.stars, B.maxStars),
-  h('span', { class: 'clv' }, `Lv ${c.level}/${levelCap(c.stars)}`));
+  h('span', { class: 'clv' }, `${t('Lv')} ${c.level}/${levelCap(c.stars)}`));
 }
 
 export function progressBar(frac: number, cls = '') {

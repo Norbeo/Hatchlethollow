@@ -123,10 +123,25 @@ export function baseSprite(id: string, _rarity = 0, _enemyHue = 0): HTMLCanvasEl
 /** Sprites dessinés tournés vers la gauche : on les retourne au combat pour que les alliés regardent à droite. */
 export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'thunderhop', 'mistfin', 'fernfawn', 'starfin', 'peachpup', 'lanternail', 'kelpkit', 'cometkit', 'sparkpig', 'auroraeon']);
 
+const creatureScale = (id: string, size: number, stars: number) => (size / 200) * (ENEMY_IDS.includes(id) ? 1 : 0.84 + stars * 0.04);
+
+const topCache = new Map<string, number>();
+/** Position (relative au centre de drawCreature) du premier pixel opaque du sprite : sert à poser la barre de vie juste au-dessus de la tête. */
+export function spriteTop(id: string, size: number, stars: number): number {
+  let row = topCache.get(id);
+  if (row === undefined) {
+    const px = baseSprite(id).getContext('2d')!.getImageData(0, 0, S, S).data;
+    row = 0;
+    for (let i = 3; i < px.length; i += 4) if (px[i] > 60) { row = Math.floor(i / 4 / S) / S; break; }
+    if (artReady(id)) topCache.set(id, row);
+  }
+  return (row * 256 - 134) * creatureScale(id, size, stars);
+}
+
 export function drawCreature(c: Ctx, id: string, rarity: number, stars: number, cx: number, cy: number, size: number, time = 0, opts: { enemyHue?: number; flip?: boolean; alpha?: number } = {}) {
   const base = baseSprite(id, rarity, opts.enemyHue ?? 0);
   const isEnemy = ENEMY_IDS.includes(id);
-  const k = (size / 200) * (isEnemy ? 1 : 0.84 + stars * 0.04);
+  const k = creatureScale(id, size, stars);
   c.save();
   c.globalAlpha = opts.alpha ?? 1;
   c.translate(cx, cy); c.scale(opts.flip ? -k : k, k);

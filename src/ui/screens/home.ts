@@ -15,7 +15,7 @@ import { creatureImage } from '../../render/art';
 export function homeScreen(ctx: Ctx): Screen {
   const { s, view } = ctx;
   let root: HTMLElement | null = null;
-  let flash = '';
+  let flash: Node[] = [];
   let flashT = 0;
   let lostHint = false;
   let idleEl: HTMLElement | null = null;
@@ -39,12 +39,12 @@ export function homeScreen(ctx: Ctx): Screen {
     const sum = completeBattle(s, stage, win, ctx.now(), ctx.rng, boostActive(s, ctx.now()));
     lostHint = !win;
     if (win) {
-      const bits = [`+${fmt(sum.berries)} 🍓`];
-      if (sum.egg) bits.push('🥚');
-      if (sum.gems) bits.push(`+${sum.gems} 💎`);
-      flash = bits.join('  '); flashT = 2.2;
+      const bits: Node[] = [chip('berry', `+${fmt(sum.berries)}`)];
+      if (sum.egg) bits.push(h('span', { class: 'chip' }, ic('egg'), h('b', null, '+1')));
+      if (sum.gems) bits.push(chip('gem', `+${sum.gems}`));
+      flash = bits; flashT = 2.2;
       if (sum.bossClear && s.cleared > before) zoneModal(Math.floor((s.cleared - 1) / STAGES_PER_ZONE), sum.gems);
-    } else { flash = ''; }
+    } else { flash = []; flashT = 0; }
     ctx.save();
     ctx.refresh();
     startNext();
@@ -54,15 +54,15 @@ export function homeScreen(ctx: Ctx): Screen {
     const next = ZONE_DEFS[zone + 1];
     ctx.modal((close) => h('div', { class: 'dlg center' },
       h('h2', null, t('Zone cleared!')),
-      h('p', null, ZONE_DEFS[zone].name),
+      h('p', null, t(ZONE_DEFS[zone].name)),
       rewardLine({ gems, eggs: { shiny: 1 } }),
-      next ? h('p', { class: 'muted' }, `→ ${next.name}`) : null,
+      next ? h('p', { class: 'muted' }, `→ ${t(next.name)}`) : null,
       button(t('OK'), close, 'primary')));
   }
 
   function stageLabel() {
     const z = Math.floor(idx() / STAGES_PER_ZONE), st = (idx() % STAGES_PER_ZONE) + 1;
-    return { z, text: `${ZONE_DEFS[z].name} ${z + 1}-${st}`, boss: isBossStage(idx()) };
+    return { z, text: `${t(ZONE_DEFS[z].name)} ${z + 1}-${st}`, boss: isBossStage(idx()) };
   }
 
   function changeStage(d: number) {
@@ -139,13 +139,13 @@ export function homeScreen(ctx: Ctx): Screen {
           button([ic('play'), t('Collect ×2')], async () => { if (await ctx.watchAd()) doCollect(true); }, 'ad small', p.berries <= 0)));
       void berryUnit;
     }
-    if (flashEl) { flashEl.textContent = flashT > 0 ? flash : ''; flashEl.classList.toggle('show', flashT > 0); }
+    if (flashEl) { flashEl.replaceChildren(...(flashT > 0 ? flash : [])); flashEl.classList.toggle('show', flashT > 0); }
   }
 
   function doCollect(double: boolean) {
     const n = collectIdle(s, ctx.now(), double);
     ctx.sfx('coin'); ctx.save(); ctx.refresh();
-    ctx.toast(`+${fmt(n)} 🍓`);
+    ctx.toast(chip('berry', `+${fmt(n)}`));
   }
 
   return {
@@ -157,7 +157,7 @@ export function homeScreen(ctx: Ctx): Screen {
     },
     frame(dt) {
       view.update(dt); view.draw();
-      if (flashT > 0) { flashT -= dt; if (flashT <= 0 && flashEl) { flashEl.textContent = ''; flashEl.classList.remove('show'); } else if (flashEl && flashEl.textContent !== flash) { flashEl.textContent = flash; flashEl.classList.add('show'); } }
+      if (flashT > 0) { flashT -= dt; if (flashT <= 0 && flashEl) { flashEl.replaceChildren(); flashEl.classList.remove('show'); } else if (flashEl && flashEl.firstChild !== flash[0]) { flashEl.replaceChildren(...flash); flashEl.classList.add('show'); } }
     },
     tick() { updateDynamic(); },
     leave() { view.paused = true; },

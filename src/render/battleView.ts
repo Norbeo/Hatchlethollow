@@ -1,10 +1,13 @@
 import { createBattle, stepBattle, type BEvent, type Battle, type BUnit } from '../core/battle';
 import { ELEMENT_COLOR } from '../core/data';
 import type { Creature } from '../core/types';
-import { drawBackground, drawCreature, FACES_LEFT } from './art';
+import { t } from '../i18n';
+import { drawBackground, drawCreature, FACES_LEFT, spriteTop } from './art';
 
 const W = 360, H = 300;
-const POS = [{ x: 150, y: 214 }, { x: 102, y: 178 }, { x: 102, y: 252 }, { x: 54, y: 214 }];
+/** Formation 2×2 en quinconce : chaque place laisse la largeur d'un sprite, et ~85 px séparent les deux premières lignes. */
+const POS = [{ x: 132, y: 190 }, { x: 50, y: 176 }, { x: 118, y: 268 }, { x: 38, y: 254 }];
+const UNIT = 60, BOSS = 116;
 
 interface VUnit { x: number; y: number; lunge: number; flash: number; dead: number; phase: number }
 interface Float { x: number; y: number; text: string; color: string; life: number; size: number }
@@ -53,7 +56,12 @@ export class BattleView {
     for (const u of [...b.allies, ...b.enemies]) {
       if (this.vu.has(u.uid)) continue;
       const slot = u.side === 'ally' ? POS[u.slot] : { x: W - POS[u.slot].x, y: POS[u.slot].y };
-      const boost = u.boss ? { x: W - 118, y: 214 } : slot;
+      let boost = slot;
+      if (u.boss) boost = { x: W - 86, y: 198 };
+      else if (u.side === 'enemy' && b.enemies.some((e) => e.boss)) { // sbires devant leur boss, jamais cachés derrière lui
+        const n = b.enemies.filter((e) => !e.boss).indexOf(u);
+        boost = [{ x: W - 44, y: 270 }, { x: W - 124, y: 274 }, { x: W - 84, y: 284 }][n] ?? slot;
+      }
       this.vu.set(u.uid, { x: boost.x, y: boost.y, lunge: 0, flash: 0, dead: 0, phase: (u.uid * 1.7) % 6 });
     }
   }
@@ -67,7 +75,7 @@ export class BattleView {
     const b = this.battle!;
     if (e.t === 'wave') {
       this.register();
-      this.banner = { text: e.n === b.waves.length - 1 && b.waves[e.n].some((x) => x.boss) ? 'BOSS!' : `Wave ${e.n + 1}/${b.waves.length}`, t: 1.4 };
+      this.banner = { text: e.n === b.waves.length - 1 && b.waves[e.n].some((x) => x.boss) ? t('BOSS!') : `${t('Wave')} ${e.n + 1}/${b.waves.length}`, t: 1.4 };
       this.onWave(e.n + 1, b.waves.length);
     } else if (e.t === 'hit') {
       const from = this.find(e.from), to = this.find(e.to);
@@ -75,19 +83,19 @@ export class BattleView {
       const vf = this.vu.get(from.uid)!, vt = this.vu.get(to.uid)!;
       vf.lunge = 1; vt.flash = 1;
       if (from.role === 'mage' || (from.side === 'enemy' && from.sprite === 'spitto')) this.projs.push({ x0: vf.x, y0: vf.y - 20, x1: vt.x, y1: vt.y - 20, t: 0, color: ELEMENT_COLOR[from.element] });
-      this.floats.push({ x: vt.x + (Math.random() - 0.5) * 16, y: vt.y - 40, text: String(e.dmg), color: e.mult > 1 ? '#ffd23f' : e.mult < 1 ? '#c9c2d6' : '#ffffff', life: 0.8, size: e.mult > 1 ? 17 : 13 });
+      this.floats.push({ x: vt.x + (Math.random() - 0.5) * 16, y: this.barY(to) - 4, text: String(e.dmg), color: e.mult > 1 ? '#ffd23f' : e.mult < 1 ? '#c9c2d6' : '#ffffff', life: 0.8, size: e.mult > 1 ? 17 : 13 });
       this.onSfx('hit');
     } else if (e.t === 'heal') {
       const to = this.find(e.to); if (!to) return;
       const vt = this.vu.get(to.uid)!;
-      this.floats.push({ x: vt.x, y: vt.y - 44, text: `+${e.amt}`, color: '#7dff9a', life: 0.8, size: 13 });
+      this.floats.push({ x: vt.x, y: this.barY(to) - 4, text: `+${e.amt}`, color: '#7dff9a', life: 0.8, size: 13 });
     } else if (e.t === 'special') {
       const u = this.find(e.from); if (!u) return;
       const v = this.vu.get(u.uid)!;
       v.lunge = 1;
       this.rings.push({ x: v.x, y: v.y, t: 0, color: ELEMENT_COLOR[u.element] });
       const names = { guardian: 'Bulwark!', striker: 'Frenzy!', mage: 'Nova!', healer: 'Bloom!' } as const;
-      this.floats.push({ x: v.x, y: v.y - 62, text: names[e.role], color: '#fff2a8', life: 1, size: 14 });
+      this.floats.push({ x: v.x, y: this.barY(u) - 18, text: t(names[e.role]), color: '#fff2a8', life: 1, size: 14 });
     } else if (e.t === 'die') {
       const v = this.vu.get(e.uid); if (v) v.dead = 0.001;
     } else if (e.t === 'end') {
@@ -136,6 +144,7 @@ export class BattleView {
     if (!b) return;
     const all = [...b.allies, ...b.enemies].filter((u) => this.vu.has(u.uid)).sort((a, z) => this.vu.get(a.uid)!.y - this.vu.get(z.uid)!.y);
     for (const u of all) this.drawUnit(c, u);
+    for (const u of all) this.drawBars(c, u); // après tous les sprites, pour rester lisibles
     for (const r of this.rings) {
       c.strokeStyle = r.color; c.globalAlpha = 1 - r.t; c.lineWidth = 4;
       c.beginPath(); c.ellipse(r.x, r.y + 6, 20 + r.t * 70, 8 + r.t * 26, 0, 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1;
@@ -164,7 +173,7 @@ export class BattleView {
     const dir = u.side === 'ally' ? 1 : -1;
     const bob = Math.sin(this.time * 4 + v.phase) * 2.5;
     const lunge = Math.sin(v.lunge * Math.PI) * 16 * dir;
-    const size = u.boss ? 120 : 70;
+    const size = u.boss ? BOSS : UNIT;
     const alpha = v.dead > 0 ? 1 - v.dead : 1;
     if (alpha <= 0) return;
     const x = v.x + lunge, y = v.y + bob - (v.dead > 0 ? v.dead * 14 : 0);
@@ -175,8 +184,19 @@ export class BattleView {
       c.globalAlpha = v.flash * 0.55 * alpha; c.fillStyle = '#fff';
       c.beginPath(); c.ellipse(x, y - size * 0.25, size * 0.36, size * 0.34, 0, 0, 7); c.fill(); c.globalAlpha = 1;
     }
+  }
+
+  /** Hauteur de la barre de vie : juste au-dessus de la tête réelle du sprite. */
+  private barY(u: BUnit) {
+    const size = u.boss ? BOSS : UNIT;
+    return this.vu.get(u.uid)!.y - size * 0.28 + spriteTop(u.sprite, size, u.stars) - 13;
+  }
+
+  private drawBars(c: CanvasRenderingContext2D, u: BUnit) {
+    const v = this.vu.get(u.uid)!;
     if (v.dead === 0 && u.alive) {
-      const bw = u.boss ? 64 : 40, bx = x - bw / 2, by = y - size * 0.62;
+      const x = v.x + Math.sin(v.lunge * Math.PI) * 16 * (u.side === 'ally' ? 1 : -1);
+      const bw = u.boss ? 64 : 40, bx = x - bw / 2, by = this.barY(u);
       c.fillStyle = 'rgba(40,20,60,0.55)'; c.fillRect(bx - 1, by - 1, bw + 2, 7);
       c.fillStyle = u.side === 'ally' ? '#6be28a' : '#ff6b6b'; c.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 5);
       if (u.shield > 0) { c.fillStyle = '#7ec8ff'; c.fillRect(bx, by - 3, bw * Math.min(1, u.shield / u.maxHp), 3); }
