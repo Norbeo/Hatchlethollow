@@ -9,7 +9,8 @@ export type SpeciesId =
   | 'verdantis' | 'pyrovia' | 'aquoria' | 'voltaris'
   | 'snowpuff' | 'candyfin' | 'dunefox' | 'crystalpaw' | 'gloweel' | 'bloomoth' | 'ashcub'
   | 'acornub' | 'lilypod' | 'berrybee' | 'fernfawn' | 'sunflowl' | 'vinewyrm' | 'pumpkit' | 'bamboop'
-  | 'honeybun' | 'mistfin' | 'cinderlamb' | 'thunderhop' | 'mossling' | 'pebblet' | 'lunamew' | 'sunpip';
+  | 'honeybun' | 'mistfin' | 'cinderlamb' | 'thunderhop' | 'mossling' | 'pebblet' | 'lunamew' | 'sunpip'
+  | 'cloudlamb' | 'magmaduck' | 'reefray' | 'gemlynx' | 'icepeng' | 'torchmouse' | 'dewdrop' | 'starfin' | 'cottonbat' | 'peachpup' | 'lanternail' | 'kelpkit' | 'quartzbug' | 'cometkit' | 'sparkpig' | 'blazefinch';
 export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord'
    | 'meadowking' | 'sporemother' | 'tidecrab' | 'magmaw' | 'frostbeard' | 'gummadrake' | 'dunescorpio' | 'stormemperor'
   | 'snowgrub' | 'gumdrake' | 'sandsnap' | 'puffstorm' | 'icicrawler' | 'jellimimic' | 'dustwisp' | 'thundermite'

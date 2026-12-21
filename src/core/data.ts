@@ -66,6 +66,22 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'pumpkit', name: 'Pumpkit', element: 'leaf', role: 'mage', body: '#ff9a2e', belly: '#ffd9a8', accent: '#4aa83a', shape: 'cub' },
   { id: 'bamboop', name: 'Bamboop', element: 'leaf', role: 'guardian', body: '#f4f6d8', belly: '#ffffff', accent: '#3a3a3a', shape: 'cub' },
   { id: 'pricklit', name: 'Pricklit', element: 'spark', role: 'guardian', body: '#8d86a8', belly: '#ffe8cf', accent: '#ffd23f', shape: 'cub' },
+  { id: 'cloudlamb', name: 'Cloudlamb', element: 'spark', role: 'mage', body: '#f4f8ff', belly: '#ffffff', accent: '#ffd23f', shape: 'puff' },
+  { id: 'magmaduck', name: 'Magmaduck', element: 'flame', role: 'striker', body: '#e8433e', belly: '#ff9a5a', accent: '#3a2f3a', shape: 'bubble' },
+  { id: 'reefray', name: 'Reefray', element: 'wave', role: 'healer', body: '#4fd6c8', belly: '#c8f7f0', accent: '#ff9fb8', shape: 'drop' },
+  { id: 'gemlynx', name: 'Gemlynx', element: 'spark', role: 'striker', body: '#b79cf0', belly: '#efe6ff', accent: '#8a5cd8', shape: 'pup' },
+  { id: 'icepeng', name: 'Icepeng', element: 'wave', role: 'guardian', body: '#bfe4ff', belly: '#f4fbff', accent: '#6fb8ff', shape: 'bubble' },
+  { id: 'torchmouse', name: 'Torchmouse', element: 'flame', role: 'striker', body: '#ff9a3d', belly: '#ffe0b8', accent: '#ff4d2e', shape: 'cub' },
+  { id: 'dewdrop', name: 'Dewdrop', element: 'wave', role: 'healer', body: '#7fd8ff', belly: '#d8f4ff', accent: '#6ccf7a', shape: 'drop' },
+  { id: 'starfin', name: 'Starfin', element: 'spark', role: 'mage', body: '#ffd84d', belly: '#fff3c4', accent: '#ff9d2e', shape: 'drop' },
+  { id: 'cottonbat', name: 'Cottonbat', element: 'leaf', role: 'healer', body: '#ffd1e6', belly: '#ffffff', accent: '#d9a3f0', shape: 'moth' },
+  { id: 'peachpup', name: 'Peachpup', element: 'leaf', role: 'striker', body: '#ffc7a0', belly: '#fff0e0', accent: '#6ccf7a', shape: 'pup' },
+  { id: 'lanternail', name: 'Lanternail', element: 'flame', role: 'guardian', body: '#ff9d3d', belly: '#ffe3b8', accent: '#fff0c8', shape: 'blob' },
+  { id: 'kelpkit', name: 'Kelpkit', element: 'wave', role: 'mage', body: '#4fc08a', belly: '#c8f2dc', accent: '#f6e8d8', shape: 'pup' },
+  { id: 'quartzbug', name: 'Quartzbug', element: 'spark', role: 'guardian', body: '#9a95b8', belly: '#d8d4ee', accent: '#bfe9ff', shape: 'blob' },
+  { id: 'cometkit', name: 'Cometkit', element: 'spark', role: 'mage', body: '#2f4aa0', belly: '#6f8be0', accent: '#7fd8ff', shape: 'pup' },
+  { id: 'sparkpig', name: 'Sparkpig', element: 'leaf', role: 'striker', body: '#ff9fc0', belly: '#ffd9e6', accent: '#ffe14d', shape: 'cub' },
+  { id: 'blazefinch', name: 'Blazefinch', element: 'flame', role: 'striker', body: '#ff5a2e', belly: '#ffd23f', accent: '#ff9a2e', shape: 'puff' },
 ];
 export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s])) as Record<SpeciesId, SpeciesDef>;
 
