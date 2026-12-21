@@ -1114,7 +1114,7 @@
   },
   {
    "sheet": 4,
-   "status": "todo",
+   "status": "generated",
    "aspectRatio": "LANDSCAPE_2_1",
    "slice": "4x2",
    "slots": [
@@ -1127,7 +1127,8 @@
     "kettlerock",
     "hotspring"
    ],
-   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Sparkvine, a vine-snake with crackling electric thorns; (2) Lumishroom, a glowing mushroom wizard with electric spore sparks; (3) Thundertrunk, a tiny elephant with a bark trunk and lightning tusks; (4) Fireflora, a firefly-winged flower sprite with a gentle glow. Row 2: (5) Steamjet, a seahorse-like dragon pup venting jets of steam; (6) Geysermage, a cloud-cat wizard riding a small geyser spout; (7) Kettlerock, a stone kettle-shaped golem with steam rising from its lid; (8) Hotspring, a capybara-like creature relaxing in a glowing hot spring. Original designs, no existing characters."
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Sparkvine, a vine-snake with crackling electric thorns; (2) Lumishroom, a glowing mushroom wizard with electric spore sparks; (3) Thundertrunk, a tiny elephant with a bark trunk and lightning tusks; (4) Fireflora, a firefly-winged flower sprite with a gentle glow. Row 2: (5) Steamjet, a seahorse-like dragon pup venting jets of steam; (6) Geysermage, a cloud-cat wizard riding a small geyser spout; (7) Kettlerock, a stone kettle-shaped golem with steam rising from its lid; (8) Hotspring, a capybara-like creature relaxing in a glowing hot spring. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeZbkidQU?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
   },
   {
    "sheet": 5,
