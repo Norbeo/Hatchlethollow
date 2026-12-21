@@ -10,6 +10,7 @@ import { ads } from '../services/ads';
 import { sfx, setSoundEnabled, setMusicEnabled, startMusic } from '../services/audio';
 import { scheduleHatchNotifications, cancelHatchNotifications } from '../services/notify';
 import { buzz, setHaptics } from '../services/haptics';
+import { reveal } from './reveal';
 import { iap } from '../services/iap';
 import { loadGame, saveGame } from '../services/storage';
 import type { Ctx, Screen, Tab } from './ctx';
@@ -32,6 +33,7 @@ export async function startApp() {
 
   await Promise.race([loadAssets(ASSET_KEYS), new Promise((r) => setTimeout(r, 2500))]);
 
+  window.addEventListener('art-ready', () => { try { ctx.refresh(); } catch { /* écran pas encore prêt */ } });
   const s: GameState = loadGame(now());
   setLang(s.settings.lang);
   setSoundEnabled(s.settings.sound);
@@ -188,5 +190,5 @@ export async function startApp() {
   window.addEventListener('pointerdown', unlockMusic);
   window.addEventListener('pagehide', () => saveGame(s));
 
-  if (debug) (window as unknown as { __hh: unknown }).__hh = { s, ctx, advance: (ms: number) => { timeOffset += ms; ctx.refresh(); }, switchTab };
+  if (debug) (window as unknown as { __hh: unknown }).__hh = { s, ctx, reveal, advance: (ms: number) => { timeOffset += ms; ctx.refresh(); }, switchTab };
 }

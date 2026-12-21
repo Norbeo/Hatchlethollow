@@ -64,8 +64,22 @@ export async function loadAssets(keys: string[]): Promise<void> {
     const img = new Image();
     img.onload = () => { images.set(k, img); res(); };
     img.onerror = () => res();
-    img.src = `${import.meta.env.BASE_URL}art/${k}.png`;
+    img.src = `${import.meta.env.BASE_URL}art/${k}.${/^(creatures|enemies)\//.test(k) ? 'webp' : 'png'}`;
   })));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('art-ready'));
+}
+let assetSet: Set<string> | null = null;
+/** Vrai si le sprite de cet id est prêt (ou n'a pas d'illustration prévue) : on peut alors mettre son rendu en cache. */
+export function artReady(id: string): boolean {
+  assetSet ??= new Set(ASSET_KEYS);
+  const key = `${ENEMY_IDS.includes(id) ? 'enemies' : 'creatures'}/${id}`;
+  return images.has(key) || !assetSet.has(key);
+}
+const lazyStarted = new Set<string>();
+function lazyLoad(key: string) {
+  if (lazyStarted.has(key) || images.has(key)) return;
+  lazyStarted.add(key);
+  void loadAssets([key]);
 }
 export const ASSET_KEYS = [
   'creatures/sproutle', 'creatures/mossbun', 'creatures/embit', 'creatures/cinderpuff',
@@ -282,12 +296,13 @@ export function star(c: Ctx, x: number, y: number, r: number, fill: string, stro
 
 /* ---------------------------- Sprites de base mis en cache ---------------------------- */
 const baseCache = new Map<string, HTMLCanvasElement>();
-const S = 256;
+const S = 384;
 
 function recolorImage(img: HTMLImageElement, rarity: number): HTMLCanvasElement {
   const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
   const c = cv.getContext('2d')!;
   const k = Math.min(S / img.width, S / img.height);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(img, (S - img.width * k) / 2, (S - img.height * k) / 2, img.width * k, img.height * k);
   if (rarity === 0) return cv;
   const d = RARITIES[rarity];
@@ -324,6 +339,7 @@ export function baseSprite(id: string, rarity: number, enemyHue = 0): HTMLCanvas
       drawProc(c, sp.id, { body: shiftHex(sp.body, rarity), belly: shiftHex(sp.belly, rarity), accent: shiftHex(sp.accent, rarity) });
     }
   }
+  if (!img && !artReady(id)) { lazyLoad(`${isEnemy ? 'enemies' : 'creatures'}/${id}`); return cv; } // illustration pas encore chargée : on ne garde pas le dessin de secours
   baseCache.set(key, cv);
   return cv;
 }
@@ -390,7 +406,7 @@ export function creatureImage(id: string, rarity: number, stars: number): string
   const cv = document.createElement('canvas'); cv.width = 192; cv.height = 192;
   drawCreature(cv.getContext('2d')!, id, rarity, stars, 96, 104, 112, 0.3);
   const url = cv.toDataURL('image/png');
-  dataCache.set(key, url);
+  if (artReady(id)) dataCache.set(key, url);
   return url;
 }
 export function eggImage(type: EggType): string {
@@ -412,7 +428,7 @@ export function silhouetteImage(id: string): string {
   const c = cv.getContext('2d')!; c.drawImage(src, 0, 0, 128, 128);
   c.globalCompositeOperation = 'source-in'; c.fillStyle = '#c9bfd9'; c.fillRect(0, 0, 128, 128);
   const url = cv.toDataURL('image/png');
-  dataCache.set(key, url);
+  if (artReady(id)) dataCache.set(key, url);
   return url;
 }
 
