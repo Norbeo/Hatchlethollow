@@ -131,3 +131,12 @@ small, .muted { color: var(--muted); } .small { font-size: 12px; }
 
 .egg-card.bump { animation: eggbump 0.6s; } .egg-card.bump small { color: #e0557f; font-weight: 800; }
 @keyframes eggbump { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,120,170,0.8); } 35% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(255,120,170,0); } 100% { transform: scale(1); } }
+
+/* Cadres de rareté dessinés en CSS */
+.ccard.r1 { box-shadow: 0 0 0 1px #fff inset, 0 0 6px -1px var(--rc); }
+.ccard.r2 { box-shadow: 0 0 0 2px #fff inset, 0 0 9px 0 var(--rc); }
+.ccard.r3 { box-shadow: 0 0 0 2px #fff inset, 0 0 12px 1px var(--rc); border-style: double; border-width: 4px; }
+.ccard.r4 { box-shadow: 0 0 0 2px #fff6c8 inset, 0 0 14px 2px var(--rc); border-style: double; border-width: 4px; overflow: hidden; }
+.ccard.r4::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.65) 50%, transparent 65%); transform: translateX(-120%); animation: gshine 3.2s infinite; }
+@keyframes gshine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.ccard.r3::before, .ccard.r4::before { content: '◆'; position: absolute; top: -2px; right: 3px; font-size: 11px; color: var(--rc); text-shadow: 0 0 4px #fff; z-index: 2; }
