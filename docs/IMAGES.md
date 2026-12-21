@@ -12,7 +12,7 @@ Icône du jeu (V28) : web, iPhone, Android. 8 légendaires (V29).
 | L | Cocoapup, Cinderbee, Pyrogecko, Coralfin, Tidepup, Zapcrab, Prismoose, Ionbun | https://www.canva.com/M/MAHeYTqEtjw | générée, à télécharger |
 | E1 | Thornfang, Petalune, Barkguard, Dewbloom, Blazefang, Cindermage, Forgeguard, Hearthling | https://www.canva.com/M/MAHeYVHlzCs?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
 | E2 | Riptide, Moonwave, Shellguard, Brookling, Thunderpaw, Staticat, Ionshell, Auraling | https://www.canva.com/M/MAHeYzeaZnA?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
-| E3 | Pyreleaf, Cinderbloom, Charbark, Warmsprout, Reedsnap, Lotusage, Mangroot, Mistbloom | — | à générer (tâche planifiée) |
+| E3 | Pyreleaf, Cinderbloom, Charbark, Warmsprout, Reedsnap, Lotusage, Mangroot, Mistbloom | https://www.canva.com/M/MAHeZBh0gpw?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
 | E4 | Sparkvine, Lumishroom, Thundertrunk, Fireflora, Steamjet, Geysermage, Kettlerock, Hotspring | — | à générer (tâche planifiée) |
 | E5 | Plasmaw, Solarflare, Furnacore, Sunspark, Stormray, Squallmage, Buoyvolt, Rainglow | — | à générer (tâche planifiée) |
 | E6 | Sproutflare, Fumewisp, Stormdrop, Voltsprout, Smokebun, Prismbubble, Moonmoth, Twinfox | — | à générer (tâche planifiée) |

@@ -1096,7 +1096,7 @@
   },
   {
    "sheet": 3,
-   "status": "todo",
+   "status": "generated",
    "aspectRatio": "LANDSCAPE_2_1",
    "slice": "4x2",
    "slots": [
@@ -1109,7 +1109,8 @@
     "mangroot",
     "mistbloom"
    ],
-   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Pyreleaf, a fox with a tail made of burning leaves; (2) Cinderbloom, a flower fairy with smoldering petals and ember pollen; (3) Charbark, a charred tree-stump golem with glowing ember cracks; (4) Warmsprout, a sprout creature with a little flame bud warming its leaves. Row 2: (5) Reedsnap, a baby crocodile with reed-leaf spikes and a wet shine; (6) Lotusage, a frog sage sitting on a glowing lotus flower; (7) Mangroot, a mangrove turtle with roots like armor around its shell; (8) Mistbloom, a soft misty deer calf with water lilies on its antlers. Original designs, no existing characters."
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Pyreleaf, a fox with a tail made of burning leaves; (2) Cinderbloom, a flower fairy with smoldering petals and ember pollen; (3) Charbark, a charred tree-stump golem with glowing ember cracks; (4) Warmsprout, a sprout creature with a little flame bud warming its leaves. Row 2: (5) Reedsnap, a baby crocodile with reed-leaf spikes and a wet shine; (6) Lotusage, a frog sage sitting on a glowing lotus flower; (7) Mangroot, a mangrove turtle with roots like armor around its shell; (8) Mistbloom, a soft misty deer calf with water lilies on its antlers. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeZBh0gpw?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
   },
   {
    "sheet": 4,
