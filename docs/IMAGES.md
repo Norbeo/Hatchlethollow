@@ -4,7 +4,7 @@ Originaux Canva à télécharger dans `C:\Users\PC_Gamer\Downloads\RPG\HatchletH
 
 ## Déjà intégrées au jeu
 V1–V27 : fonds, icônes, œufs, ennemis, 75 espèces, logo, effets.
-Icône du jeu (V28) : web, iPhone, Android. 8 légendaires (V30).
+Icône du jeu (V28) : web, iPhone, Android. 8 légendaires (V29).
 
 ## À télécharger
 | Planche | Contenu | Lien Canva | Statut |
