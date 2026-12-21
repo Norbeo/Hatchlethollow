@@ -2,38 +2,10 @@
  * Art : uniquement les illustrations Canva de public/art (créatures et ennemis en WebP, œufs, fonds, icônes),
  * avec variantes de couleur par rareté. Plus aucun dessin de secours dessiné en code.
  */
-import { ELEMENT_COLOR, RARITIES, ZONE_DEFS } from '../core/data';
+import { ELEMENT_COLOR, ZONE_DEFS } from '../core/data';
 import type { EggType } from '../core/types';
 
 const OUTLINE = '#4a2c5a';
-
-/* ---------------------------- Couleurs ---------------------------- */
-function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
-  r /= 255; g /= 255; b /= 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-  let h = 0, s = 0;
-  const l = (mx + mn) / 2;
-  if (mx !== mn) {
-    const d = mx - mn;
-    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    h *= 60;
-  }
-  return [h, s, l];
-}
-function hslToRgb(h: number, s: number, l: number): [number, number, number] {
-  h = ((h % 360) + 360) % 360 / 360;
-  if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
-  const f = (t: number) => {
-    if (t < 0) t += 1; if (t > 1) t -= 1;
-    if (t < 1 / 6) return p + (q - p) * 6 * t;
-    if (t < 1 / 2) return q;
-    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-    return p;
-  };
-  return [Math.round(f(h + 1 / 3) * 255), Math.round(f(h) * 255), Math.round(f(h - 1 / 3) * 255)];
-}
 
 /* ---------------------------- Assets optionnels ---------------------------- */
 const images = new Map<string, HTMLImageElement>();
@@ -123,37 +95,24 @@ export function star(c: Ctx, x: number, y: number, r: number, fill: string, stro
 const baseCache = new Map<string, HTMLCanvasElement>();
 const S = 384;
 
-function recolorImage(img: HTMLImageElement, rarity: number): HTMLCanvasElement {
+/** Sprite mis à l'échelle de son cache, sans aucune recoloration : la rareté se voit au cadre et à l'aura, pas à la couleur. */
+function scaleImage(img: HTMLImageElement): HTMLCanvasElement {
   const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
   const c = cv.getContext('2d')!;
   const k = Math.min(S / img.width, S / img.height);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(img, (S - img.width * k) / 2, (S - img.height * k) / 2, img.width * k, img.height * k);
-  if (rarity === 0) return cv;
-  const d = RARITIES[rarity];
-  const data = c.getImageData(0, 0, S, S);
-  const px = data.data;
-  for (let i = 0; i < px.length; i += 4) {
-    if (px[i + 3] < 8) continue;
-    let [h, s, l] = rgbToHsl(px[i], px[i + 1], px[i + 2]);
-    if (l < 0.22) continue; // garde les contours sombres
-    if (d.gold) { h = 38 + (h % 40) * 0.25; } else { h += d.hue; }
-    s = Math.min(1, s * d.sat); l = Math.min(0.97, l + d.light);
-    const [r, g, b] = hslToRgb(h, s, l);
-    px[i] = r; px[i + 1] = g; px[i + 2] = b;
-  }
-  c.putImageData(data, 0, 0);
   return cv;
 }
 
-export function baseSprite(id: string, rarity: number, enemyHue = 0): HTMLCanvasElement {
-  const key = `${id}:${rarity}:${enemyHue}`;
+export function baseSprite(id: string, _rarity = 0, _enemyHue = 0): HTMLCanvasElement {
+  const key = id;
   const hit = baseCache.get(key);
   if (hit) return hit;
   const isEnemy = ENEMY_IDS.includes(id);
   const img = getImage(`${isEnemy ? 'enemies' : 'creatures'}/${id}`);
   let cv: HTMLCanvasElement;
-  if (img) cv = recolorImage(img, isEnemy ? 0 : rarity);
+  if (img) cv = scaleImage(img);
   else { cv = document.createElement('canvas'); cv.width = S; cv.height = S; }
   if (!img && !artReady(id)) { lazyLoad(`${isEnemy ? 'enemies' : 'creatures'}/${id}`); return cv; } // illustration pas encore chargée : on ne garde pas le dessin de secours
   baseCache.set(key, cv);
