@@ -6,6 +6,7 @@ import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, h } from '../dom';
 import { button, chip, ic, progressBar, rewardLine } from '../widgets';
+import type { IconName } from '../icons';
 
 export function questsScreen(ctx: Ctx): Screen {
   const { s } = ctx;
@@ -28,8 +29,9 @@ export function questsScreen(ctx: Ctx): Screen {
       // événement
       const ev = activeEvent(now);
       const prog = s.events[ev.instance] ?? { progress: 0, claimed: false };
-      r.append(h('h3', null, t('Event')), h('div', { class: 'card event' },
-        h('div', { class: 'row-between' }, h('b', null, t(ev.def.name)), h('small', null, `${ev.daysLeft} ${ev.daysLeft > 1 ? t('days left') : t('day left')}`)),
+      r.append(h('h3', null, t('Event')), h('div', { class: `card event ev-${ev.def.id}` },
+        h('div', { class: 'ev-banner' }, ic(({ berry: 'berry', frenzy: 'egg', fever: 'star' } as Record<string, IconName>)[ev.def.id] ?? 'star'), h('span', { class: 'ev-title' }, t(ev.def.name)), ic(({ berry: 'berry', frenzy: 'egg', fever: 'star' } as Record<string, IconName>)[ev.def.id] ?? 'star')),
+        h('div', { class: 'row-between' }, h('b', null, ''), h('small', null, `${ev.daysLeft} ${ev.daysLeft > 1 ? t('days left') : t('day left')}`)),
         h('small', null, t(ev.def.desc)),
         progressBar(prog.progress / ev.def.goal), h('div', { class: 'row-between' }, h('small', null, `${prog.progress}/${ev.def.goal}`), rewardLine(ev.def.reward, unit)),
         button(prog.claimed ? t('Claimed') : t('Claim'), () => { if (claimEvent(s, ctx.now()).ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } }, 'primary small', prog.claimed || prog.progress < ev.def.goal)));

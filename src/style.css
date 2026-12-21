@@ -140,3 +140,13 @@ small, .muted { color: var(--muted); } .small { font-size: 12px; }
 .ccard.r4::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.65) 50%, transparent 65%); transform: translateX(-120%); animation: gshine 3.2s infinite; }
 @keyframes gshine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 .ccard.r3::before, .ccard.r4::before { content: '◆'; position: absolute; top: -2px; right: 3px; font-size: 11px; color: var(--rc); text-shadow: 0 0 4px #fff; z-index: 2; }
+
+/* Bannières d'événement */
+.card.event { overflow: hidden; padding-top: 0; }
+.ev-banner { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 -12px 8px; padding: 10px 12px; background: linear-gradient(110deg, #ff8fb1, #ffb86b); position: relative; overflow: hidden; }
+.ev-banner::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,0.18) 0 14px, transparent 14px 28px); }
+.ev-banner .ic { width: 30px; height: 30px; position: relative; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.18)); animation: evbob 2.2s ease-in-out infinite; }
+.ev-title { position: relative; font-weight: 900; font-size: 18px; color: #fff; text-shadow: 0 2px 0 rgba(74,44,90,0.45); letter-spacing: 0.3px; }
+.ev-frenzy .ev-banner { background: linear-gradient(110deg, #6ed4c0, #6aa8ff); }
+.ev-fever .ev-banner { background: linear-gradient(110deg, #b794f6, #ff8fd0); }
+@keyframes evbob { 50% { transform: translateY(-3px) rotate(6deg); } }
