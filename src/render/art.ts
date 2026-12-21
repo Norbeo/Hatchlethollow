@@ -82,7 +82,7 @@ export const ASSET_KEYS = [
   'creatures/sunflowl', 'creatures/vinewyrm', 'creatures/pumpkit', 'creatures/bamboop',
   'creatures/honeybun', 'creatures/mistfin', 'creatures/cinderlamb', 'creatures/thunderhop',
   'creatures/mossling', 'creatures/pebblet', 'creatures/lunamew', 'creatures/sunpip',
-  'creatures/cloudlamb', 'creatures/magmaduck', 'creatures/reefray', 'creatures/gemlynx', 'creatures/icepeng', 'creatures/torchmouse', 'creatures/dewdrop', 'creatures/starfin', 'creatures/cottonbat', 'creatures/peachpup', 'creatures/lanternail', 'creatures/kelpkit', 'creatures/quartzbug', 'creatures/cometkit', 'creatures/sparkpig', 'creatures/blazefinch',
+  'creatures/cloudlamb', 'creatures/magmaduck', 'creatures/reefray', 'creatures/gemlynx', 'creatures/icepeng', 'creatures/torchmouse', 'creatures/dewdrop', 'creatures/starfin', 'creatures/cottonbat', 'creatures/peachpup', 'creatures/lanternail', 'creatures/kelpkit', 'creatures/quartzbug', 'creatures/cometkit', 'creatures/sparkpig', 'creatures/blazefinch', 'creatures/kindlefawn', 'creatures/toastlet', 'creatures/wickowl', 'creatures/bubbleseal', 'creatures/pearloyster', 'creatures/mintotter', 'creatures/halobun', 'creatures/lumifrog',
   'enemies/grumblin', 'enemies/spitto', 'enemies/rumblo', 'enemies/grumblord',
   'enemies/meadowking',
   'enemies/sporemother',
