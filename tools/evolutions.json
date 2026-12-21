@@ -1060,7 +1060,7 @@
  "sheets": [
   {
    "sheet": 1,
-   "status": "todo",
+   "status": "generated",
    "aspectRatio": "LANDSCAPE_2_1",
    "slice": "4x2",
    "slots": [
@@ -1073,7 +1073,8 @@
     "forgeguard",
     "hearthling"
    ],
-   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Thornfang, a green wolf cub with thorny vine fangs and a leafy mane; (2) Petalune, a pink fox mage with a swirling petal cloak and a flower tail; (3) Barkguard, a stocky bear cub in bark armor with mossy shoulders; (4) Dewbloom, a gentle doe with dew-covered flowers blooming on her back. Row 2: (5) Blazefang, a lava wolf pup with glowing magma stripes and a flaming tail; (6) Cindermage, a small fox wizard with an ember hat and floating fire orbs; (7) Forgeguard, a stout salamander in dark obsidian plates with glowing seams; (8) Hearthling, a cozy cat curled around a warm glowing hearth flame. Original designs, no existing characters."
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Thornfang, a green wolf cub with thorny vine fangs and a leafy mane; (2) Petalune, a pink fox mage with a swirling petal cloak and a flower tail; (3) Barkguard, a stocky bear cub in bark armor with mossy shoulders; (4) Dewbloom, a gentle doe with dew-covered flowers blooming on her back. Row 2: (5) Blazefang, a lava wolf pup with glowing magma stripes and a flaming tail; (6) Cindermage, a small fox wizard with an ember hat and floating fire orbs; (7) Forgeguard, a stout salamander in dark obsidian plates with glowing seams; (8) Hearthling, a cozy cat curled around a warm glowing hearth flame. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeYVHlzCs?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
   },
   {
    "sheet": 2,

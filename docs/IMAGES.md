@@ -1,31 +1,26 @@
-# Listing des images à fournir / intégrer (tenu à jour)
+# Listing des images (tenu à jour)
 
-Les originaux Canva sont téléchargés dans `C:\Users\PC_Gamer\Downloads\RPG\HatchletHollow` (V<n>.jpg).
+Originaux Canva à télécharger dans `C:\Users\PC_Gamer\Downloads\RPG\HatchletHollow` (nommés V<n>.jpg dans l'ordre de téléchargement).
 
-## Déjà intégrées
-V1–V27 : fonds, icônes, œufs, ennemis, 75 espèces (sheets A–K), logo, effets.
+## Déjà intégrées au jeu
+V1–V27 : fonds, icônes, œufs, ennemis, 75 espèces, logo, effets.
+Icône du jeu (V28) : web, iPhone, Android. 8 légendaires (V30).
 
-## En attente de téléchargement / intégration
-| Planche | Contenu | Fichier attendu | Statut |
+## À télécharger
+| Planche | Contenu | Lien Canva | Statut |
 |---|---|---|---|
-| L | Cocoapup, Cinderbee, Pyrogecko, Coralfin, Tidepup, Zapcrab, Prismoose, Ionbun | V28 | générée, à télécharger |
-| M | 8 légendaires (Sylvanthos, Gaiaroot, Solarion, Ashenphoenix, Tidalune, Coralisse, Stormaris, Auroraeon) | V29 | générée, à télécharger |
-| Icône | Icône d'application 1024×1024 (bébé monstre qui éclot) | à numéroter | à générer |
-
-## Évolutions (88 monstres, 11 planches)
-| Planche | Contenus | Statut |
-|---|---|---|
-| E1 | Thornfang, Petalune, Barkguard, Dewbloom, Blazefang, Cindermage, Forgeguard, Hearthling | todo |
-| E2 | Riptide, Moonwave, Shellguard, Brookling, Thunderpaw, Staticat, Ionshell, Auraling | todo |
-| E3 | Pyreleaf, Cinderbloom, Charbark, Warmsprout, Reedsnap, Lotusage, Mangroot, Mistbloom | todo |
-| E4 | Sparkvine, Lumishroom, Thundertrunk, Fireflora, Steamjet, Geysermage, Kettlerock, Hotspring | todo |
-| E5 | Plasmaw, Solarflare, Furnacore, Sunspark, Stormray, Squallmage, Buoyvolt, Rainglow | todo |
-| E6 | Sproutflare, Fumewisp, Stormdrop, Voltsprout, Smokebun, Prismbubble, Moonmoth, Twinfox | todo |
-| E7 | Blizzardpuff, Isleturtle, Lightowl, Honeyberry, Cosmochick, Abyssray, Desertling, Ampelope | todo |
-| E8 | Harvestling, Lumijelly, Geodemole, Fluffcloud, Stargem, Kelpseal, Angelbun, Pondprince | todo |
-| E9 | Hearthfawn, Brookotter, Prismbug, Peachpig, Thornlord, Worldoak, Infernyx, Emberglow | todo |
-| E10 | Leviatide, Aquahaven, Tempestor, Lumiara, Wildfirex, Autumnara, Bayoukrak, Lilyveil | todo |
-| E11 | Voltgrove, Glowstag, Steamlord, Geyserine, Solarcrown, Heliabell, Cyclonar, Rainbowa | todo |
+| L | Cocoapup, Cinderbee, Pyrogecko, Coralfin, Tidepup, Zapcrab, Prismoose, Ionbun | https://www.canva.com/M/MAHeYTqEtjw | générée, à télécharger |
+| E1 | Thornfang, Petalune, Barkguard, Dewbloom, Blazefang, Cindermage, Forgeguard, Hearthling | https://www.canva.com/M/MAHeYVHlzCs?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
+| E2 | Riptide, Moonwave, Shellguard, Brookling, Thunderpaw, Staticat, Ionshell, Auraling | — | à générer (tâche planifiée) |
+| E3 | Pyreleaf, Cinderbloom, Charbark, Warmsprout, Reedsnap, Lotusage, Mangroot, Mistbloom | — | à générer (tâche planifiée) |
+| E4 | Sparkvine, Lumishroom, Thundertrunk, Fireflora, Steamjet, Geysermage, Kettlerock, Hotspring | — | à générer (tâche planifiée) |
+| E5 | Plasmaw, Solarflare, Furnacore, Sunspark, Stormray, Squallmage, Buoyvolt, Rainglow | — | à générer (tâche planifiée) |
+| E6 | Sproutflare, Fumewisp, Stormdrop, Voltsprout, Smokebun, Prismbubble, Moonmoth, Twinfox | — | à générer (tâche planifiée) |
+| E7 | Blizzardpuff, Isleturtle, Lightowl, Honeyberry, Cosmochick, Abyssray, Desertling, Ampelope | — | à générer (tâche planifiée) |
+| E8 | Harvestling, Lumijelly, Geodemole, Fluffcloud, Stargem, Kelpseal, Angelbun, Pondprince | — | à générer (tâche planifiée) |
+| E9 | Hearthfawn, Brookotter, Prismbug, Peachpig, Thornlord, Worldoak, Infernyx, Emberglow | — | à générer (tâche planifiée) |
+| E10 | Leviatide, Aquahaven, Tempestor, Lumiara, Wildfirex, Autumnara, Bayoukrak, Lilyveil | — | à générer (tâche planifiée) |
+| E11 | Voltgrove, Glowstag, Steamlord, Geyserine, Solarcrown, Heliabell, Cyclonar, Rainbowa | — | à générer (tâche planifiée) |
 
 ## Visuels boutique (après l'APK)
-- Bannière 1024×500, 2 à 4 captures retouchées, icône 512×512 (dérivée de l'icône).
+- Bannière 1024×500, 2 à 4 captures retouchées, icône 512×512 (déjà prête : public/icon-512.png).
