@@ -11,7 +11,8 @@ export type SpeciesId =
   | 'acornub' | 'lilypod' | 'berrybee' | 'fernfawn' | 'sunflowl' | 'vinewyrm' | 'pumpkit' | 'bamboop'
   | 'honeybun' | 'mistfin' | 'cinderlamb' | 'thunderhop' | 'mossling' | 'pebblet' | 'lunamew' | 'sunpip'
   | 'cloudlamb' | 'magmaduck' | 'reefray' | 'gemlynx' | 'icepeng' | 'torchmouse' | 'dewdrop' | 'starfin' | 'cottonbat' | 'peachpup' | 'lanternail' | 'kelpkit' | 'quartzbug' | 'cometkit' | 'sparkpig' | 'blazefinch'
-  | 'kindlefawn' | 'toastlet' | 'wickowl' | 'bubbleseal' | 'pearloyster' | 'mintotter' | 'halobun' | 'lumifrog';
+  | 'kindlefawn' | 'toastlet' | 'wickowl' | 'bubbleseal' | 'pearloyster' | 'mintotter' | 'halobun' | 'lumifrog'
+  | 'sylvanthos' | 'gaiaroot' | 'solarion' | 'ashenphoenix' | 'tidalune' | 'coralisse' | 'stormaris' | 'auroraeon';
 export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord'
    | 'meadowking' | 'sporemother' | 'tidecrab' | 'magmaw' | 'frostbeard' | 'gummadrake' | 'dunescorpio' | 'stormemperor'
   | 'snowgrub' | 'gumdrake' | 'sandsnap' | 'puffstorm' | 'icicrawler' | 'jellimimic' | 'dustwisp' | 'thundermite'

@@ -90,6 +90,14 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'mintotter', name: 'Mintotter', element: 'wave', role: 'striker', body: '#9be0b8', belly: '#e8f8e8', accent: '#6ccfd8', shape: 'cub' },
   { id: 'halobun', name: 'Halobun', element: 'spark', role: 'healer', body: '#fff0d6', belly: '#ffffff', accent: '#ffd23f', shape: 'cub' },
   { id: 'lumifrog', name: 'Lumifrog', element: 'spark', role: 'striker', body: '#b8e84a', belly: '#f4ffb8', accent: '#ffd23f', shape: 'blob' },
+  { id: 'sylvanthos', name: 'Sylvanthos', element: 'leaf', role: 'striker', legendary: true, body: '#8fd67a', belly: '#f1ffd8', accent: '#ff8fb1', shape: 'pup' },
+  { id: 'gaiaroot', name: 'Gaiaroot', element: 'leaf', role: 'guardian', legendary: true, body: '#6aa84f', belly: '#cfe8b0', accent: '#8a6a3a', shape: 'blob' },
+  { id: 'solarion', name: 'Solarion', element: 'flame', role: 'striker', legendary: true, body: '#ffc83a', belly: '#fff0b0', accent: '#ff7a1e', shape: 'pup' },
+  { id: 'ashenphoenix', name: 'Ashenphoenix', element: 'flame', role: 'mage', legendary: true, body: '#3a2f3a', belly: '#8a2f3a', accent: '#ff7a2e', shape: 'puff' },
+  { id: 'tidalune', name: 'Tidalune', element: 'wave', role: 'healer', legendary: true, body: '#3a3f9a', belly: '#bcd0ff', accent: '#ffe14d', shape: 'drop' },
+  { id: 'coralisse', name: 'Coralisse', element: 'wave', role: 'mage', legendary: true, body: '#4fd6c8', belly: '#f0e6ff', accent: '#ff9fb8', shape: 'drop' },
+  { id: 'stormaris', name: 'Stormaris', element: 'spark', role: 'mage', legendary: true, body: '#7a6fd0', belly: '#d8d0ff', accent: '#ffd84d', shape: 'puff' },
+  { id: 'auroraeon', name: 'Auroraeon', element: 'spark', role: 'healer', legendary: true, body: '#ffffff', belly: '#e8f4ff', accent: '#7fe0c8', shape: 'pup' },
 ];
 export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s])) as Record<SpeciesId, SpeciesDef>;
 
