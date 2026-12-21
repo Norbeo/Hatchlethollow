@@ -8,6 +8,7 @@ export type SpeciesId =
   | 'petalpaw' | 'turtleaf' | 'magmole' | 'foxember' | 'jellyp' | 'shellbo' | 'staroo' | 'boltail'
   | 'verdantis' | 'pyrovia' | 'aquoria' | 'voltaris'
   | 'snowpuff' | 'candyfin' | 'dunefox' | 'crystalpaw' | 'gloweel' | 'bloomoth' | 'ashcub'
+  | 'acornub' | 'lilypod' | 'berrybee' | 'fernfawn' | 'sunflowl' | 'vinewyrm' | 'pumpkit' | 'bamboop'
   | 'honeybun' | 'mistfin' | 'cinderlamb' | 'thunderhop' | 'mossling' | 'pebblet' | 'lunamew' | 'sunpip';
 export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord'
    | 'meadowking' | 'sporemother' | 'tidecrab' | 'magmaw' | 'frostbeard' | 'gummadrake' | 'dunescorpio' | 'stormemperor'

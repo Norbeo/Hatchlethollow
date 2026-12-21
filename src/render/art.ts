@@ -78,6 +78,8 @@ export const ASSET_KEYS = [
   'creatures/verdantis', 'creatures/pyrovia', 'creatures/aquoria', 'creatures/voltaris',
   'creatures/snowpuff', 'creatures/candyfin', 'creatures/dunefox',
   'creatures/crystalpaw', 'creatures/gloweel', 'creatures/bloomoth', 'creatures/ashcub',
+  'creatures/acornub', 'creatures/lilypod', 'creatures/berrybee', 'creatures/fernfawn',
+  'creatures/sunflowl', 'creatures/vinewyrm', 'creatures/pumpkit', 'creatures/bamboop',
   'creatures/honeybun', 'creatures/mistfin', 'creatures/cinderlamb', 'creatures/thunderhop',
   'creatures/mossling', 'creatures/pebblet', 'creatures/lunamew', 'creatures/sunpip',
   'enemies/grumblin', 'enemies/spitto', 'enemies/rumblo', 'enemies/grumblord',
@@ -327,7 +329,7 @@ export function baseSprite(id: string, rarity: number, enemyHue = 0): HTMLCanvas
 
 /* ---------------------------- Créature complète (formes d'évolution) ---------------------------- */
 /** Sprites dessinés tournés vers la gauche : on les retourne au combat pour que les alliés regardent à droite. */
-export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'thunderhop', 'mistfin']);
+export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'thunderhop', 'mistfin', 'fernfawn']);
 
 export function drawCreature(c: Ctx, id: string, rarity: number, stars: number, cx: number, cy: number, size: number, time = 0, opts: { enemyHue?: number; flip?: boolean; alpha?: number } = {}) {
   const base = baseSprite(id, rarity, opts.enemyHue ?? 0);
