@@ -13,3 +13,5 @@ Règles :
 - Découper avec `node tools/slice-sheet.mjs <planche> <dossier> <cols> <lignes> <noms>` (V2 : par composantes connexes, ne coupe plus rien et retire l'ombre au sol).
 - Il avertit « ATTENTION : n sprites détectés pour m noms » si deux sprites se touchent : vérifier visuellement dans ce cas.
 - Puis `node tools/optimize-art.mjs` (PNG -> WebP) avant de commiter.
+- Sens en combat : contrôler chaque sprite et ajouter à `FACES_LEFT` (src/render/art.ts) toute créature tournée vers la gauche ; un ennemi tourné vers la droite va dans `FACES_RIGHT`. Les deux camps doivent se faire face.
+- Découpe : 7e argument = noms sans violet à nettoyer à fond, `=nom` = monstre de la couleur du fond dont on rebouche les trous. Toujours contrôler sur fond vert.

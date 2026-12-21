@@ -2,7 +2,7 @@ import { createBattle, stepBattle, type BEvent, type Battle, type BUnit } from '
 import { ELEMENT_COLOR } from '../core/data';
 import type { Creature } from '../core/types';
 import { t } from '../i18n';
-import { drawBackground, drawCreature, FACES_LEFT, spriteTop } from './art';
+import { drawBackground, drawCreature, FACES_LEFT, FACES_RIGHT, spriteTop } from './art';
 
 const W = 360, H = 300;
 /** Formation 2×2 en quinconce : chaque place laisse la largeur d'un sprite, et ~85 px séparent les deux premières lignes. */
@@ -179,7 +179,7 @@ export class BattleView {
     const x = v.x + lunge, y = v.y + bob - (v.dead > 0 ? v.dead * 14 : 0);
     // ombre
     c.fillStyle = 'rgba(40,20,60,0.22)'; c.beginPath(); c.ellipse(v.x, v.y + size * 0.3, size * 0.32, size * 0.1, 0, 0, 7); c.fill();
-    drawCreature(c, u.sprite, u.rarity, u.stars, x, y - size * 0.28, size, this.time, { enemyHue: u.hue, flip: u.side === 'ally' && FACES_LEFT.has(u.sprite), alpha });
+    drawCreature(c, u.sprite, u.rarity, u.stars, x, y - size * 0.28, size, this.time, { enemyHue: u.hue, flip: (u.side === 'ally' ? FACES_LEFT : FACES_RIGHT).has(u.sprite), alpha });
     if (v.flash > 0) {
       c.globalAlpha = v.flash * 0.55 * alpha; c.fillStyle = '#fff';
       c.beginPath(); c.ellipse(x, y - size * 0.25, size * 0.36, size * 0.34, 0, 0, 7); c.fill(); c.globalAlpha = 1;

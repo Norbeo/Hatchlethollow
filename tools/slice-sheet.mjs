@@ -1,17 +1,20 @@
 // Découpe une planche de sprites sur fond uni (magenta ou rose foncé) en PNG transparents individuels.
 // V2 : découpe par COMPOSANTES CONNEXES (et non plus par cases fixes) -> un sprite dont une aile ou une queue déborde
 // de sa case n'est plus jamais coupé. Les petits éléments détachés (étoiles, bulles, étincelles) sont rattachés au sprite le plus proche.
-// Usage : node tools/slice-sheet.mjs <planche> <dossier-sortie> <colonnes> <lignes> <nom1,nom2,...> [taille=512]
+// Usage : node tools/slice-sheet.mjs <planche> <dossier-sortie> <colonnes> <lignes> <nom1,nom2,...> [taille=512] [noms à nettoyer à fond]
+// Dernier argument : sprites SANS violet/rose dans leur dessin, dont on efface toute trace magenta dans le tiers bas (ombre entre les pattes).
+// Un nom précédé de « = » : sprite plein de la même couleur que le fond, on rebouche tous les trous enfermés dans son contour.
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 
-const [, , input, outDir, colsS, rowsS, namesS, sizeS] = process.argv;
+const [, , input, outDir, colsS, rowsS, namesS, sizeS, deepS] = process.argv;
 if (!input || !outDir || !colsS || !rowsS || !namesS) { console.error('Usage: node tools/slice-sheet.mjs <sheet> <outDir> <cols> <rows> <name1,name2,..> [size]'); process.exit(1); }
-const cols = +colsS, rows = +rowsS, names = namesS.split(','), size = +(sizeS ?? 512);
+const cols = +colsS, rows = +rowsS, names = namesS.split(','), size = +(sizeS ?? 512), deep = new Set((deepS ?? '').split(','));
 mkdirSync(outDir, { recursive: true });
 
 const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = info;
+const orig = Buffer.from(data);
 const corner = (x, y) => { const o = (y * W + x) * 4; return [data[o], data[o + 1], data[o + 2]]; };
 const cs = [corner(2, 2), corner(W - 3, 2), corner(2, H - 3), corner(W - 3, H - 3)];
 const med = (k) => cs.map((c) => c[k]).sort((a, b) => a - b)[1];
@@ -33,13 +36,12 @@ while (stack.length) {
 for (let p = 0; p < N; p++) if (!gone[p] && dist[p] < 28) gone[p] = 1;
 // 2) Ombre portée posée au sol par le générateur : ellipse violet/magenta sombre sous le sprite. On ne la retire QUE dans le
 //    bas (20 % inférieurs) de chaque sprite, jamais ailleurs, pour ne pas manger un monstre violet.
-const bgMax = Math.max(KR, KG, KB);
+//    Ombre = la couleur du fond, simplement assombrie (même teinte) : une patte violette n'y ressemble pas.
+const BG2 = KR * KR + KG * KG + KB * KB;
 const isShadow = (p) => {
   const r = data[p * 4], g = data[p * 4 + 1], b = data[p * 4 + 2];
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-  if (mx < 60) return false;
-  const sat = (mx - mn) / mx;
-  return sat > 0.45 && mx < bgMax * 0.92 && Math.abs(r - b) < 70 && g < Math.min(r, b) * 0.62 && r > 60 && b > 60;
+  const k = (r * KR + g * KG + b * KB) / BG2;
+  return k > 0.7 && k < 1.05 && Math.hypot(r - k * KR, g - k * KG, b - k * KB) < 20;
 };
 {
   // boîtes englobantes des sprites (avant retrait de l'ombre)
@@ -124,6 +126,27 @@ for (let n = 0; n < Math.min(names.length, mains.length); n++) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const p = (y0 + y) * W + x0 + x; if (!ids.has(lab[p])) continue;
     const o = (y * w + x) * 4; buf[o] = data[p * 4]; buf[o + 1] = data[p * 4 + 1]; buf[o + 2] = data[p * 4 + 2]; buf[o + 3] = data[p * 4 + 3];
+  }
+  if (deep.has(names[n])) for (let o = Math.floor(h * 0.66) * w * 4; o < buf.length; o += 4) {
+    const r = buf[o], g = buf[o + 1], b = buf[o + 2];
+    if (buf[o + 3] && r > 55 && b > 60 && b > g * 1.35 && r > g * 1.3) buf[o + 3] = 0;
+  }
+  if (deep.has(names[n])) { // poussières semi-transparentes laissées par le contour de l'ombre
+    const al = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : buf[(y * w + x) * 4 + 3]);
+    const kill = [];
+    for (let y = Math.floor(h * 0.66); y < h; y++) for (let x = 0; x < w; x++) {
+      const v = al(x, y); if (!v) continue;
+      let solid = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (al(x + dx, y + dy) > 200) solid++;
+      if (solid < 6) kill.push((y * w + x) * 4 + 3);
+    }
+    for (const o of kill) buf[o] = 0;
+  }
+  if (deep.has('=' + names[n])) {
+    const out = new Uint8Array(w * h), st = [];
+    const go = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const q = y * w + x; if (!out[q] && buf[q * 4 + 3] < 128) { out[q] = 1; st.push(q); } };
+    for (let x = 0; x < w; x++) { go(x, 0); go(x, h - 1); } for (let y = 0; y < h; y++) { go(0, y); go(w - 1, y); }
+    while (st.length) { const q = st.pop(), x = q % w, y = (q - x) / w; go(x - 1, y); go(x + 1, y); go(x, y - 1); go(x, y + 1); }
+    for (let q = 0; q < w * h; q++) if (!out[q] && buf[q * 4 + 3] < 255) { const P = (y0 + ((q / w) | 0)) * W + x0 + (q % w); for (let c = 0; c < 3; c++) buf[q * 4 + c] = orig[P * 4 + c]; buf[q * 4 + 3] = 255; }
   }
   const m = Math.round(size * 0.06), inner = size - 2 * m;
   await sharp(buf, { raw: { width: w, height: h, channels: 4 } })

@@ -121,7 +121,9 @@ export function baseSprite(id: string, _rarity = 0, _enemyHue = 0): HTMLCanvasEl
 
 /* ---------------------------- Créature complète (formes d'évolution) ---------------------------- */
 /** Sprites dessinés tournés vers la gauche : on les retourne au combat pour que les alliés regardent à droite. */
-export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'thunderhop', 'mistfin', 'fernfawn', 'starfin', 'peachpup', 'lanternail', 'kelpkit', 'cometkit', 'sparkpig', 'auroraeon']);
+export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'fernfawn', 'starfin', 'peachpup', 'lanternail', 'kelpkit', 'cometkit', 'sparkpig', 'auroraeon', 'gemlynx', 'voltaris', 'ashenphoenix', 'solarion', 'ashcub', 'dunefox', 'blazefinch', 'stormaris', 'glimmoth']);
+/** Ennemis dessinés tournés vers la droite : retournés au combat pour faire face à l'équipe. */
+export const FACES_RIGHT = new Set(['meadowking', 'frostbeard', 'emberimp', 'mossbat', 'stonepup', 'spitto', 'frostlump']);
 
 const creatureScale = (id: string, size: number, stars: number) => (size / 200) * (ENEMY_IDS.includes(id) ? 1 : 0.84 + stars * 0.04);
 
