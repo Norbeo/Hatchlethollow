@@ -1,1 +1,1256 @@
-{"items": [{"id": "thornfang", "name": "Thornfang", "tier": 2, "elements": ["leaf", "leaf"], "role": "striker", "desc": "a green wolf cub with thorny vine fangs and a leafy mane", "recipe": "element pair + role of the first parent"}, {"id": "petalune", "name": "Petalune", "tier": 2, "elements": ["leaf", "leaf"], "role": "mage", "desc": "a pink fox mage with a swirling petal cloak and a flower tail", "recipe": "element pair + role of the first parent"}, {"id": "barkguard", "name": "Barkguard", "tier": 2, "elements": ["leaf", "leaf"], "role": "guardian", "desc": "a stocky bear cub in bark armor with mossy shoulders", "recipe": "element pair + role of the first parent"}, {"id": "dewbloom", "name": "Dewbloom", "tier": 2, "elements": ["leaf", "leaf"], "role": "healer", "desc": "a gentle doe with dew-covered flowers blooming on her back", "recipe": "element pair + role of the first parent"}, {"id": "blazefang", "name": "Blazefang", "tier": 2, "elements": ["flame", "flame"], "role": "striker", "desc": "a lava wolf pup with glowing magma stripes and a flaming tail", "recipe": "element pair + role of the first parent"}, {"id": "cindermage", "name": "Cindermage", "tier": 2, "elements": ["flame", "flame"], "role": "mage", "desc": "a small fox wizard with an ember hat and floating fire orbs", "recipe": "element pair + role of the first parent"}, {"id": "forgeguard", "name": "Forgeguard", "tier": 2, "elements": ["flame", "flame"], "role": "guardian", "desc": "a stout salamander in dark obsidian plates with glowing seams", "recipe": "element pair + role of the first parent"}, {"id": "hearthling", "name": "Hearthling", "tier": 2, "elements": ["flame", "flame"], "role": "healer", "desc": "a cozy cat curled around a warm glowing hearth flame", "recipe": "element pair + role of the first parent"}, {"id": "riptide", "name": "Riptide", "tier": 2, "elements": ["wave", "wave"], "role": "striker", "desc": "a sleek blue shark pup with a fin shaped like a wave crest", "recipe": "element pair + role of the first parent"}, {"id": "moonwave", "name": "Moonwave", "tier": 2, "elements": ["wave", "wave"], "role": "mage", "desc": "a jellyfish wizard with a crescent-moon bell and starry tentacles", "recipe": "element pair + role of the first parent"}, {"id": "shellguard", "name": "Shellguard", "tier": 2, "elements": ["wave", "wave"], "role": "guardian", "desc": "a round crab-turtle with a thick coral-and-pearl shell", "recipe": "element pair + role of the first parent"}, {"id": "brookling", "name": "Brookling", "tier": 2, "elements": ["wave", "wave"], "role": "healer", "desc": "a calm water-spirit otter with a stream flowing around its tail", "recipe": "element pair + role of the first parent"}, {"id": "thunderpaw", "name": "Thunderpaw", "tier": 2, "elements": ["spark", "spark"], "role": "striker", "desc": "a lightning wolf pup with bolt-shaped stripes and crackling paws", "recipe": "element pair + role of the first parent"}, {"id": "staticat", "name": "Staticat", "tier": 2, "elements": ["spark", "spark"], "role": "mage", "desc": "a fluffy cat with static-raised fur and floating electric sparks", "recipe": "element pair + role of the first parent"}, {"id": "ionshell", "name": "Ionshell", "tier": 2, "elements": ["spark", "spark"], "role": "guardian", "desc": "an armadillo with glowing plasma plates", "recipe": "element pair + role of the first parent"}, {"id": "auraling", "name": "Auraling", "tier": 2, "elements": ["spark", "spark"], "role": "healer", "desc": "a tiny glowing bunny sprite with a soft golden halo of light", "recipe": "element pair + role of the first parent"}, {"id": "pyreleaf", "name": "Pyreleaf", "tier": 2, "elements": ["leaf", "flame"], "role": "striker", "desc": "a fox with a tail made of burning leaves", "recipe": "element pair + role of the first parent"}, {"id": "cinderbloom", "name": "Cinderbloom", "tier": 2, "elements": ["leaf", "flame"], "role": "mage", "desc": "a flower fairy with smoldering petals and ember pollen", "recipe": "element pair + role of the first parent"}, {"id": "charbark", "name": "Charbark", "tier": 2, "elements": ["leaf", "flame"], "role": "guardian", "desc": "a charred tree-stump golem with glowing ember cracks", "recipe": "element pair + role of the first parent"}, {"id": "warmsprout", "name": "Warmsprout", "tier": 2, "elements": ["leaf", "flame"], "role": "healer", "desc": "a sprout creature with a little flame bud warming its leaves", "recipe": "element pair + role of the first parent"}, {"id": "reedsnap", "name": "Reedsnap", "tier": 2, "elements": ["leaf", "wave"], "role": "striker", "desc": "a baby crocodile with reed-leaf spikes and a wet shine", "recipe": "element pair + role of the first parent"}, {"id": "lotusage", "name": "Lotusage", "tier": 2, "elements": ["leaf", "wave"], "role": "mage", "desc": "a frog sage sitting on a glowing lotus flower", "recipe": "element pair + role of the first parent"}, {"id": "mangroot", "name": "Mangroot", "tier": 2, "elements": ["leaf", "wave"], "role": "guardian", "desc": "a mangrove turtle with roots like armor around its shell", "recipe": "element pair + role of the first parent"}, {"id": "mistbloom", "name": "Mistbloom", "tier": 2, "elements": ["leaf", "wave"], "role": "healer", "desc": "a soft misty deer calf with water lilies on its antlers", "recipe": "element pair + role of the first parent"}, {"id": "sparkvine", "name": "Sparkvine", "tier": 2, "elements": ["leaf", "spark"], "role": "striker", "desc": "a vine-snake with crackling electric thorns", "recipe": "element pair + role of the first parent"}, {"id": "lumishroom", "name": "Lumishroom", "tier": 2, "elements": ["leaf", "spark"], "role": "mage", "desc": "a glowing mushroom wizard with electric spore sparks", "recipe": "element pair + role of the first parent"}, {"id": "thundertrunk", "name": "Thundertrunk", "tier": 2, "elements": ["leaf", "spark"], "role": "guardian", "desc": "a tiny elephant with a bark trunk and lightning tusks", "recipe": "element pair + role of the first parent"}, {"id": "fireflora", "name": "Fireflora", "tier": 2, "elements": ["leaf", "spark"], "role": "healer", "desc": "a firefly-winged flower sprite with a gentle glow", "recipe": "element pair + role of the first parent"}, {"id": "steamjet", "name": "Steamjet", "tier": 2, "elements": ["flame", "wave"], "role": "striker", "desc": "a seahorse-like dragon pup venting jets of steam", "recipe": "element pair + role of the first parent"}, {"id": "geysermage", "name": "Geysermage", "tier": 2, "elements": ["flame", "wave"], "role": "mage", "desc": "a cloud-cat wizard riding a small geyser spout", "recipe": "element pair + role of the first parent"}, {"id": "kettlerock", "name": "Kettlerock", "tier": 2, "elements": ["flame", "wave"], "role": "guardian", "desc": "a stone kettle-shaped golem with steam rising from its lid", "recipe": "element pair + role of the first parent"}, {"id": "hotspring", "name": "Hotspring", "tier": 2, "elements": ["flame", "wave"], "role": "healer", "desc": "a capybara-like creature relaxing in a glowing hot spring", "recipe": "element pair + role of the first parent"}, {"id": "plasmaw", "name": "Plasmaw", "tier": 2, "elements": ["flame", "spark"], "role": "striker", "desc": "a fiery-electric lizard pup with plasma stripes", "recipe": "element pair + role of the first parent"}, {"id": "solarflare", "name": "Solarflare", "tier": 2, "elements": ["flame", "spark"], "role": "mage", "desc": "a sun-faced owl with solar flares around it", "recipe": "element pair + role of the first parent"}, {"id": "furnacore", "name": "Furnacore", "tier": 2, "elements": ["flame", "spark"], "role": "guardian", "desc": "a round furnace-core golem with a bright glowing center", "recipe": "element pair + role of the first parent"}, {"id": "sunspark", "name": "Sunspark", "tier": 2, "elements": ["flame", "spark"], "role": "healer", "desc": "a soft yellow chick spirit with a warm golden aura", "recipe": "element pair + role of the first parent"}, {"id": "stormray", "name": "Stormray", "tier": 2, "elements": ["wave", "spark"], "role": "striker", "desc": "a storm-cloud manta ray with lightning along its wings", "recipe": "element pair + role of the first parent"}, {"id": "squallmage", "name": "Squallmage", "tier": 2, "elements": ["wave", "spark"], "role": "mage", "desc": "a seal wizard with a swirling rain-and-lightning cloak", "recipe": "element pair + role of the first parent"}, {"id": "buoyvolt", "name": "Buoyvolt", "tier": 2, "elements": ["wave", "spark"], "role": "guardian", "desc": "a round buoy-shaped creature with a glowing electric lantern", "recipe": "element pair + role of the first parent"}, {"id": "rainglow", "name": "Rainglow", "tier": 2, "elements": ["wave", "spark"], "role": "healer", "desc": "a rainbow-tinted dolphin calf with shimmering raindrops", "recipe": "element pair + role of the first parent"}, {"id": "sproutflare", "name": "Sproutflare", "tier": 2, "signature": true, "parents": ["sproutle", "embit"], "desc": "a sprout-headed ember creature with a leaf crest glowing at the tips", "recipe": "exact species pair (either order)"}, {"id": "fumewisp", "name": "Fumewisp", "tier": 2, "signature": true, "parents": ["embit", "drippo"], "desc": "a soft steam-wisp creature with a tiny flame and water droplets", "recipe": "exact species pair (either order)"}, {"id": "stormdrop", "name": "Stormdrop", "tier": 2, "signature": true, "parents": ["drippo", "zapkin"], "desc": "a rain-cloud droplet with lightning in its center", "recipe": "exact species pair (either order)"}, {"id": "voltsprout", "name": "Voltsprout", "tier": 2, "signature": true, "parents": ["zapkin", "sproutle"], "desc": "a seedling with electric sparks and a glowing bulb bud", "recipe": "exact species pair (either order)"}, {"id": "smokebun", "name": "Smokebun", "tier": 2, "signature": true, "parents": ["mossbun", "cinderpuff"], "desc": "a bunny with a smoky ember puff tail and mossy ears", "recipe": "exact species pair (either order)"}, {"id": "prismbubble", "name": "Prismbubble", "tier": 2, "signature": true, "parents": ["bubblin", "glimmoth"], "desc": "a rainbow bubble-moth with iridescent wings", "recipe": "exact species pair (either order)"}, {"id": "moonmoth", "name": "Moonmoth", "tier": 2, "signature": true, "parents": ["lunamew", "glimmoth"], "desc": "a violet cat-moth with moon-patterned wings", "recipe": "exact species pair (either order)"}, {"id": "twinfox", "name": "Twinfox", "tier": 2, "signature": true, "parents": ["foxember", "dunefox"], "desc": "a two-tailed sun fox with golden sand-flame tails", "recipe": "exact species pair (either order)"}, {"id": "blizzardpuff", "name": "Blizzardpuff", "tier": 2, "signature": true, "parents": ["snowpuff", "icepeng"], "desc": "a fluffy white penguin-puff with an icicle crown", "recipe": "exact species pair (either order)"}, {"id": "isleturtle", "name": "Isleturtle", "tier": 2, "signature": true, "parents": ["turtleaf", "shellbo"], "desc": "a turtle carrying a tiny island with a palm tree and tide pool", "recipe": "exact species pair (either order)"}, {"id": "lightowl", "name": "Lightowl", "tier": 2, "signature": true, "parents": ["hootzap", "wickowl"], "desc": "a glowing owl with lightning feathers and a candle-flame crest", "recipe": "exact species pair (either order)"}, {"id": "honeyberry", "name": "Honeyberry", "tier": 2, "signature": true, "parents": ["honeybun", "berrybee"], "desc": "a berry-covered honey bunny-bee dripping golden honey", "recipe": "exact species pair (either order)"}, {"id": "cosmochick", "name": "Cosmochick", "tier": 2, "signature": true, "parents": ["staroo", "sunpip"], "desc": "a chick with a galaxy-patterned body and star wings", "recipe": "exact species pair (either order)"}, {"id": "abyssray", "name": "Abyssray", "tier": 2, "signature": true, "parents": ["mistfin", "reefray"], "desc": "a deep-sea ray with glowing blue spots and misty fins", "recipe": "exact species pair (either order)"}, {"id": "desertling", "name": "Desertling", "tier": 2, "signature": true, "parents": ["cactot", "dunefox"], "desc": "a cactus fox with a flowering cactus tail", "recipe": "exact species pair (either order)"}, {"id": "ampelope", "name": "Ampelope", "tier": 2, "signature": true, "parents": ["thunderhop", "boltail"], "desc": "an electric antelope with bolt-shaped horns", "recipe": "exact species pair (either order)"}, {"id": "harvestling", "name": "Harvestling", "tier": 2, "signature": true, "parents": ["pumpkit", "acornub"], "desc": "a pumpkin-and-acorn scarecrow critter in a tiny hat", "recipe": "exact species pair (either order)"}, {"id": "lumijelly", "name": "Lumijelly", "tier": 2, "signature": true, "parents": ["jellyp", "gloweel"], "desc": "a glowing eel-jellyfish with neon tendrils", "recipe": "exact species pair (either order)"}, {"id": "geodemole", "name": "Geodemole", "tier": 2, "signature": true, "parents": ["magmole", "pebblet"], "desc": "a mole with a crystal geode shell and glowing lava eyes", "recipe": "exact species pair (either order)"}, {"id": "fluffcloud", "name": "Fluffcloud", "tier": 2, "signature": true, "parents": ["cottonbat", "cloudlamb"], "desc": "a fluffy cloud-sheep bat floating on cotton wings", "recipe": "exact species pair (either order)"}, {"id": "stargem", "name": "Stargem", "tier": 2, "signature": true, "parents": ["starfin", "gemlynx"], "desc": "a lynx with star-shaped gem markings and a seahorse tail", "recipe": "exact species pair (either order)"}, {"id": "kelpseal", "name": "Kelpseal", "tier": 2, "signature": true, "parents": ["kelpkit", "bubbleseal"], "desc": "a green seal pup wrapped in kelp ribbons with bubbles", "recipe": "exact species pair (either order)"}, {"id": "angelbun", "name": "Angelbun", "tier": 2, "signature": true, "parents": ["halobun", "mossbun"], "desc": "a mossy bunny with a golden halo and tiny feathered wings", "recipe": "exact species pair (either order)"}, {"id": "pondprince", "name": "Pondprince", "tier": 2, "signature": true, "parents": ["lumifrog", "lilypod"], "desc": "a frog prince with a lily-pad crown and glowing spots", "recipe": "exact species pair (either order)"}, {"id": "hearthfawn", "name": "Hearthfawn", "tier": 2, "signature": true, "parents": ["toastlet", "kindlefawn"], "desc": "a cozy fawn with a bread-loaf-shaped mane and a tiny flame", "recipe": "exact species pair (either order)"}, {"id": "brookotter", "name": "Brookotter", "tier": 2, "signature": true, "parents": ["mintotter", "bubbleseal"], "desc": "an otter holding a bubble and a spiral shell", "recipe": "exact species pair (either order)"}, {"id": "prismbug", "name": "Prismbug", "tier": 2, "signature": true, "parents": ["quartzbug", "gemlynx"], "desc": "a many-legged crystal bug with rainbow prism spikes", "recipe": "exact species pair (either order)"}, {"id": "peachpig", "name": "Peachpig", "tier": 2, "signature": true, "parents": ["sparkpig", "peachpup"], "desc": "a pink piglet-puppy with a peach leaf and an electric curly tail", "recipe": "exact species pair (either order)"}, {"id": "thornlord", "name": "Thornlord", "tier": 3, "elements": ["leaf", "leaf"], "side": "offense", "desc": "a majestic great wolf king with a crown of thorny branches and glowing leaves", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "worldoak", "name": "Worldoak", "tier": 3, "elements": ["leaf", "leaf"], "side": "support", "desc": "a gentle giant tree-spirit deer with a huge flowering canopy", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "infernyx", "name": "Infernyx", "tier": 3, "elements": ["flame", "flame"], "side": "offense", "desc": "a grand lava dragon-wolf with a mane of fire and obsidian armor", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "emberglow", "name": "Emberglow", "tier": 3, "elements": ["flame", "flame"], "side": "support", "desc": "a graceful ember-winged firebird bathed in warm light", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "leviatide", "name": "Leviatide", "tier": 3, "elements": ["wave", "wave"], "side": "offense", "desc": "a majestic whale-dragon with a crest of waves and pearl armor", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "aquahaven", "name": "Aquahaven", "tier": 3, "elements": ["wave", "wave"], "side": "support", "desc": "a serene sea turtle with a glowing coral island on its back", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "tempestor", "name": "Tempestor", "tier": 3, "elements": ["spark", "spark"], "side": "offense", "desc": "a thunder tiger with crackling lightning stripes and a storm aura", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "lumiara", "name": "Lumiara", "tier": 3, "elements": ["spark", "spark"], "side": "support", "desc": "a radiant winged hare made of pure light", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "wildfirex", "name": "Wildfirex", "tier": 3, "elements": ["leaf", "flame"], "side": "offense", "desc": "a stag with antlers of burning branches", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "autumnara", "name": "Autumnara", "tier": 3, "elements": ["leaf", "flame"], "side": "support", "desc": "a fox queen cloaked in glowing autumn leaves and warm embers", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "bayoukrak", "name": "Bayoukrak", "tier": 3, "elements": ["leaf", "wave"], "side": "offense", "desc": "a great swamp serpent with a lotus crest", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "lilyveil", "name": "Lilyveil", "tier": 3, "elements": ["leaf", "wave"], "side": "support", "desc": "a graceful frog princess in a shimmering lily-pad veil", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "voltgrove", "name": "Voltgrove", "tier": 3, "elements": ["leaf", "spark"], "side": "offense", "desc": "a thunder panther with glowing vine markings", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "glowstag", "name": "Glowstag", "tier": 3, "elements": ["leaf", "spark"], "side": "support", "desc": "a bioluminescent forest stag with starry antlers", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "steamlord", "name": "Steamlord", "tier": 3, "elements": ["flame", "wave"], "side": "offense", "desc": "a regal steam dragon with copper-and-teal scales", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "geyserine", "name": "Geyserine", "tier": 3, "elements": ["flame", "wave"], "side": "support", "desc": "a gentle spring-spirit fox with a flowing steam-and-water tail", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "solarcrown", "name": "Solarcrown", "tier": 3, "elements": ["flame", "spark"], "side": "offense", "desc": "a golden eagle-lion with a crown of plasma", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "heliabell", "name": "Heliabell", "tier": 3, "elements": ["flame", "spark"], "side": "support", "desc": "a radiant sun-bell moth with a halo of fire and light", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "cyclonar", "name": "Cyclonar", "tier": 3, "elements": ["wave", "spark"], "side": "offense", "desc": "a storm whale-ray with swirling cyclone fins", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}, {"id": "rainbowa", "name": "Rainbowa", "tier": 3, "elements": ["wave", "spark"], "side": "support", "desc": "a rainbow-winged seabird queen with a mist halo", "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"}], "sheets": [{"sheet": 1, "status": "generated", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["thornfang", "petalune", "barkguard", "dewbloom", "blazefang", "cindermage", "forgeguard", "hearthling"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Thornfang, a green wolf cub with thorny vine fangs and a leafy mane; (2) Petalune, a pink fox mage with a swirling petal cloak and a flower tail; (3) Barkguard, a stocky bear cub in bark armor with mossy shoulders; (4) Dewbloom, a gentle doe with dew-covered flowers blooming on her back. Row 2: (5) Blazefang, a lava wolf pup with glowing magma stripes and a flaming tail; (6) Cindermage, a small fox wizard with an ember hat and floating fire orbs; (7) Forgeguard, a stout salamander in dark obsidian plates with glowing seams; (8) Hearthling, a cozy cat curled around a warm glowing hearth flame. Original designs, no existing characters.", "link": "https://www.canva.com/M/MAHeYVHlzCs?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"}, {"sheet": 2, "status": "generated", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["riptide", "moonwave", "shellguard", "brookling", "thunderpaw", "staticat", "ionshell", "auraling"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Riptide, a sleek blue shark pup with a fin shaped like a wave crest; (2) Moonwave, a jellyfish wizard with a crescent-moon bell and starry tentacles; (3) Shellguard, a round crab-turtle with a thick coral-and-pearl shell; (4) Brookling, a calm water-spirit otter with a stream flowing around its tail. Row 2: (5) Thunderpaw, a lightning wolf pup with bolt-shaped stripes and crackling paws; (6) Staticat, a fluffy cat with static-raised fur and floating electric sparks; (7) Ionshell, an armadillo with glowing plasma plates; (8) Auraling, a tiny glowing bunny sprite with a soft golden halo of light. Original designs, no existing characters.", "link": "https://www.canva.com/M/MAHeYzeaZnA?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"}, {"sheet": 3, "status": "generated", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["pyreleaf", "cinderbloom", "charbark", "warmsprout", "reedsnap", "lotusage", "mangroot", "mistbloom"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Pyreleaf, a fox with a tail made of burning leaves; (2) Cinderbloom, a flower fairy with smoldering petals and ember pollen; (3) Charbark, a charred tree-stump golem with glowing ember cracks; (4) Warmsprout, a sprout creature with a little flame bud warming its leaves. Row 2: (5) Reedsnap, a baby crocodile with reed-leaf spikes and a wet shine; (6) Lotusage, a frog sage sitting on a glowing lotus flower; (7) Mangroot, a mangrove turtle with roots like armor around its shell; (8) Mistbloom, a soft misty deer calf with water lilies on its antlers. Original designs, no existing characters.", "link": "https://www.canva.com/M/MAHeZBh0gpw?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"}, {"sheet": 4, "status": "generated", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["sparkvine", "lumishroom", "thundertrunk", "fireflora", "steamjet", "geysermage", "kettlerock", "hotspring"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Sparkvine, a vine-snake with crackling electric thorns; (2) Lumishroom, a glowing mushroom wizard with electric spore sparks; (3) Thundertrunk, a tiny elephant with a bark trunk and lightning tusks; (4) Fireflora, a firefly-winged flower sprite with a gentle glow. Row 2: (5) Steamjet, a seahorse-like dragon pup venting jets of steam; (6) Geysermage, a cloud-cat wizard riding a small geyser spout; (7) Kettlerock, a stone kettle-shaped golem with steam rising from its lid; (8) Hotspring, a capybara-like creature relaxing in a glowing hot spring. Original designs, no existing characters.", "link": "https://www.canva.com/M/MAHeZbkidQU?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"}, {"sheet": 5, "status": "generated", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["plasmaw", "solarflare", "furnacore", "sunspark", "stormray", "squallmage", "buoyvolt", "rainglow"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Plasmaw, a fiery-electric lizard pup with plasma stripes; (2) Solarflare, a sun-faced owl with solar flares around it; (3) Furnacore, a round furnace-core golem with a bright glowing center; (4) Sunspark, a soft yellow chick spirit with a warm golden aura. Row 2: (5) Stormray, a storm-cloud manta ray with lightning along its wings; (6) Squallmage, a seal wizard with a swirling rain-and-lightning cloak; (7) Buoyvolt, a round buoy-shaped creature with a glowing electric lantern; (8) Rainglow, a rainbow-tinted dolphin calf with shimmering raindrops. Original designs, no existing characters.", "link": "https://www.canva.com/M/MAHeZlbN2pI?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"}, {"sheet": 6, "status": "generated", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["sproutflare", "fumewisp", "stormdrop", "voltsprout", "smokebun", "prismbubble", "moonmoth", "twinfox"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Sproutflare, a sprout-headed ember creature with a leaf crest glowing at the tips; (2) Fumewisp, a soft steam-wisp creature with a tiny flame and water droplets; (3) Stormdrop, a rain-cloud droplet with lightning in its center; (4) Voltsprout, a seedling with electric sparks and a glowing bulb bud. Row 2: (5) Smokebun, a bunny with a smoky ember puff tail and mossy ears; (6) Prismbubble, a rainbow bubble-moth with iridescent wings; (7) Moonmoth, a violet cat-moth with moon-patterned wings; (8) Twinfox, a two-tailed sun fox with golden sand-flame tails. Original designs, no existing characters.", "link": "https://www.canva.com/M/MAHeZ5c08qU?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"}, {"sheet": 7, "status": "generated", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["blizzardpuff", "isleturtle", "lightowl", "honeyberry", "cosmochick", "abyssray", "desertling", "ampelope"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Blizzardpuff, a fluffy white penguin-puff with an icicle crown; (2) Isleturtle, a turtle carrying a tiny island with a palm tree and tide pool; (3) Lightowl, a glowing owl with lightning feathers and a candle-flame crest; (4) Honeyberry, a berry-covered honey bunny-bee dripping golden honey. Row 2: (5) Cosmochick, a chick with a galaxy-patterned body and star wings; (6) Abyssray, a deep-sea ray with glowing blue spots and misty fins; (7) Desertling, a cactus fox with a flowering cactus tail; (8) Ampelope, an electric antelope with bolt-shaped horns. Original designs, no existing characters.", "link": "https://www.canva.com/M/MAHeaUwcmOY?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"}, {"sheet": 8, "status": "todo", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["harvestling", "lumijelly", "geodemole", "fluffcloud", "stargem", "kelpseal", "angelbun", "pondprince"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Harvestling, a pumpkin-and-acorn scarecrow critter in a tiny hat; (2) Lumijelly, a glowing eel-jellyfish with neon tendrils; (3) Geodemole, a mole with a crystal geode shell and glowing lava eyes; (4) Fluffcloud, a fluffy cloud-sheep bat floating on cotton wings. Row 2: (5) Stargem, a lynx with star-shaped gem markings and a seahorse tail; (6) Kelpseal, a green seal pup wrapped in kelp ribbons with bubbles; (7) Angelbun, a mossy bunny with a golden halo and tiny feathered wings; (8) Pondprince, a frog prince with a lily-pad crown and glowing spots. Original designs, no existing characters."}, {"sheet": 9, "status": "todo", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["hearthfawn", "brookotter", "prismbug", "peachpig", "thornlord", "worldoak", "infernyx", "emberglow"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Hearthfawn, a cozy fawn with a bread-loaf-shaped mane and a tiny flame; (2) Brookotter, an otter holding a bubble and a spiral shell; (3) Prismbug, a many-legged crystal bug with rainbow prism spikes; (4) Peachpig, a pink piglet-puppy with a peach leaf and an electric curly tail. Row 2: (5) Thornlord, a majestic great wolf king with a crown of thorny branches and glowing leaves, majestic final form with golden accents and a faint magical glow; (6) Worldoak, a gentle giant tree-spirit deer with a huge flowering canopy, majestic final form with golden accents and a faint magical glow; (7) Infernyx, a grand lava dragon-wolf with a mane of fire and obsidian armor, majestic final form with golden accents and a faint magical glow; (8) Emberglow, a graceful ember-winged firebird bathed in warm light, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters."}, {"sheet": 10, "status": "todo", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["leviatide", "aquahaven", "tempestor", "lumiara", "wildfirex", "autumnara", "bayoukrak", "lilyveil"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Leviatide, a majestic whale-dragon with a crest of waves and pearl armor, majestic final form with golden accents and a faint magical glow; (2) Aquahaven, a serene sea turtle with a glowing coral island on its back, majestic final form with golden accents and a faint magical glow; (3) Tempestor, a thunder tiger with crackling lightning stripes and a storm aura, majestic final form with golden accents and a faint magical glow; (4) Lumiara, a radiant winged hare made of pure light, majestic final form with golden accents and a faint magical glow. Row 2: (5) Wildfirex, a stag with antlers of burning branches, majestic final form with golden accents and a faint magical glow; (6) Autumnara, a fox queen cloaked in glowing autumn leaves and warm embers, majestic final form with golden accents and a faint magical glow; (7) Bayoukrak, a great swamp serpent with a lotus crest, majestic final form with golden accents and a faint magical glow; (8) Lilyveil, a graceful frog princess in a shimmering lily-pad veil, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters."}, {"sheet": 11, "status": "todo", "aspectRatio": "LANDSCAPE_2_1", "slice": "4x2", "slots": ["voltgrove", "glowstag", "steamlord", "geyserine", "solarcrown", "heliabell", "cyclonar", "rainbowa"], "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Voltgrove, a thunder panther with glowing vine markings, majestic final form with golden accents and a faint magical glow; (2) Glowstag, a bioluminescent forest stag with starry antlers, majestic final form with golden accents and a faint magical glow; (3) Steamlord, a regal steam dragon with copper-and-teal scales, majestic final form with golden accents and a faint magical glow; (4) Geyserine, a gentle spring-spirit fox with a flowing steam-and-water tail, majestic final form with golden accents and a faint magical glow. Row 2: (5) Solarcrown, a golden eagle-lion with a crown of plasma, majestic final form with golden accents and a faint magical glow; (6) Heliabell, a radiant sun-bell moth with a halo of fire and light, majestic final form with golden accents and a faint magical glow; (7) Cyclonar, a storm whale-ray with swirling cyclone fins, majestic final form with golden accents and a faint magical glow; (8) Rainbowa, a rainbow-winged seabird queen with a mist halo, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters."}]}
+{
+ "items": [
+  {
+   "id": "thornfang",
+   "name": "Thornfang",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "leaf"
+   ],
+   "role": "striker",
+   "desc": "a green wolf cub with thorny vine fangs and a leafy mane",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "petalune",
+   "name": "Petalune",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "leaf"
+   ],
+   "role": "mage",
+   "desc": "a pink fox mage with a swirling petal cloak and a flower tail",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "barkguard",
+   "name": "Barkguard",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "leaf"
+   ],
+   "role": "guardian",
+   "desc": "a stocky bear cub in bark armor with mossy shoulders",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "dewbloom",
+   "name": "Dewbloom",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "leaf"
+   ],
+   "role": "healer",
+   "desc": "a gentle doe with dew-covered flowers blooming on her back",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "blazefang",
+   "name": "Blazefang",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "flame"
+   ],
+   "role": "striker",
+   "desc": "a lava wolf pup with glowing magma stripes and a flaming tail",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "cindermage",
+   "name": "Cindermage",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "flame"
+   ],
+   "role": "mage",
+   "desc": "a small fox wizard with an ember hat and floating fire orbs",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "forgeguard",
+   "name": "Forgeguard",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "flame"
+   ],
+   "role": "guardian",
+   "desc": "a stout salamander in dark obsidian plates with glowing seams",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "hearthling",
+   "name": "Hearthling",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "flame"
+   ],
+   "role": "healer",
+   "desc": "a cozy cat curled around a warm glowing hearth flame",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "riptide",
+   "name": "Riptide",
+   "tier": 2,
+   "elements": [
+    "wave",
+    "wave"
+   ],
+   "role": "striker",
+   "desc": "a sleek blue shark pup with a fin shaped like a wave crest",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "moonwave",
+   "name": "Moonwave",
+   "tier": 2,
+   "elements": [
+    "wave",
+    "wave"
+   ],
+   "role": "mage",
+   "desc": "a jellyfish wizard with a crescent-moon bell and starry tentacles",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "shellguard",
+   "name": "Shellguard",
+   "tier": 2,
+   "elements": [
+    "wave",
+    "wave"
+   ],
+   "role": "guardian",
+   "desc": "a round crab-turtle with a thick coral-and-pearl shell",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "brookling",
+   "name": "Brookling",
+   "tier": 2,
+   "elements": [
+    "wave",
+    "wave"
+   ],
+   "role": "healer",
+   "desc": "a calm water-spirit otter with a stream flowing around its tail",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "thunderpaw",
+   "name": "Thunderpaw",
+   "tier": 2,
+   "elements": [
+    "spark",
+    "spark"
+   ],
+   "role": "striker",
+   "desc": "a lightning wolf pup with bolt-shaped stripes and crackling paws",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "staticat",
+   "name": "Staticat",
+   "tier": 2,
+   "elements": [
+    "spark",
+    "spark"
+   ],
+   "role": "mage",
+   "desc": "a fluffy cat with static-raised fur and floating electric sparks",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "ionshell",
+   "name": "Ionshell",
+   "tier": 2,
+   "elements": [
+    "spark",
+    "spark"
+   ],
+   "role": "guardian",
+   "desc": "an armadillo with glowing plasma plates",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "auraling",
+   "name": "Auraling",
+   "tier": 2,
+   "elements": [
+    "spark",
+    "spark"
+   ],
+   "role": "healer",
+   "desc": "a tiny glowing bunny sprite with a soft golden halo of light",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "pyreleaf",
+   "name": "Pyreleaf",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "flame"
+   ],
+   "role": "striker",
+   "desc": "a fox with a tail made of burning leaves",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "cinderbloom",
+   "name": "Cinderbloom",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "flame"
+   ],
+   "role": "mage",
+   "desc": "a flower fairy with smoldering petals and ember pollen",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "charbark",
+   "name": "Charbark",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "flame"
+   ],
+   "role": "guardian",
+   "desc": "a charred tree-stump golem with glowing ember cracks",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "warmsprout",
+   "name": "Warmsprout",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "flame"
+   ],
+   "role": "healer",
+   "desc": "a sprout creature with a little flame bud warming its leaves",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "reedsnap",
+   "name": "Reedsnap",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "wave"
+   ],
+   "role": "striker",
+   "desc": "a baby crocodile with reed-leaf spikes and a wet shine",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "lotusage",
+   "name": "Lotusage",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "wave"
+   ],
+   "role": "mage",
+   "desc": "a frog sage sitting on a glowing lotus flower",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "mangroot",
+   "name": "Mangroot",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "wave"
+   ],
+   "role": "guardian",
+   "desc": "a mangrove turtle with roots like armor around its shell",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "mistbloom",
+   "name": "Mistbloom",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "wave"
+   ],
+   "role": "healer",
+   "desc": "a soft misty deer calf with water lilies on its antlers",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "sparkvine",
+   "name": "Sparkvine",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "spark"
+   ],
+   "role": "striker",
+   "desc": "a vine-snake with crackling electric thorns",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "lumishroom",
+   "name": "Lumishroom",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "spark"
+   ],
+   "role": "mage",
+   "desc": "a glowing mushroom wizard with electric spore sparks",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "thundertrunk",
+   "name": "Thundertrunk",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "spark"
+   ],
+   "role": "guardian",
+   "desc": "a tiny elephant with a bark trunk and lightning tusks",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "fireflora",
+   "name": "Fireflora",
+   "tier": 2,
+   "elements": [
+    "leaf",
+    "spark"
+   ],
+   "role": "healer",
+   "desc": "a firefly-winged flower sprite with a gentle glow",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "steamjet",
+   "name": "Steamjet",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "wave"
+   ],
+   "role": "striker",
+   "desc": "a seahorse-like dragon pup venting jets of steam",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "geysermage",
+   "name": "Geysermage",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "wave"
+   ],
+   "role": "mage",
+   "desc": "a cloud-cat wizard riding a small geyser spout",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "kettlerock",
+   "name": "Kettlerock",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "wave"
+   ],
+   "role": "guardian",
+   "desc": "a stone kettle-shaped golem with steam rising from its lid",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "hotspring",
+   "name": "Hotspring",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "wave"
+   ],
+   "role": "healer",
+   "desc": "a capybara-like creature relaxing in a glowing hot spring",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "plasmaw",
+   "name": "Plasmaw",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "spark"
+   ],
+   "role": "striker",
+   "desc": "a fiery-electric lizard pup with plasma stripes",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "solarflare",
+   "name": "Solarflare",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "spark"
+   ],
+   "role": "mage",
+   "desc": "a sun-faced owl with solar flares around it",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "furnacore",
+   "name": "Furnacore",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "spark"
+   ],
+   "role": "guardian",
+   "desc": "a round furnace-core golem with a bright glowing center",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "sunspark",
+   "name": "Sunspark",
+   "tier": 2,
+   "elements": [
+    "flame",
+    "spark"
+   ],
+   "role": "healer",
+   "desc": "a soft yellow chick spirit with a warm golden aura",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "stormray",
+   "name": "Stormray",
+   "tier": 2,
+   "elements": [
+    "wave",
+    "spark"
+   ],
+   "role": "striker",
+   "desc": "a storm-cloud manta ray with lightning along its wings",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "squallmage",
+   "name": "Squallmage",
+   "tier": 2,
+   "elements": [
+    "wave",
+    "spark"
+   ],
+   "role": "mage",
+   "desc": "a seal wizard with a swirling rain-and-lightning cloak",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "buoyvolt",
+   "name": "Buoyvolt",
+   "tier": 2,
+   "elements": [
+    "wave",
+    "spark"
+   ],
+   "role": "guardian",
+   "desc": "a round buoy-shaped creature with a glowing electric lantern",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "rainglow",
+   "name": "Rainglow",
+   "tier": 2,
+   "elements": [
+    "wave",
+    "spark"
+   ],
+   "role": "healer",
+   "desc": "a rainbow-tinted dolphin calf with shimmering raindrops",
+   "recipe": "element pair + role of the first parent"
+  },
+  {
+   "id": "sproutflare",
+   "name": "Sproutflare",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "sproutle",
+    "embit"
+   ],
+   "desc": "a sprout-headed ember creature with a leaf crest glowing at the tips",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "fumewisp",
+   "name": "Fumewisp",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "embit",
+    "drippo"
+   ],
+   "desc": "a soft steam-wisp creature with a tiny flame and water droplets",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "stormdrop",
+   "name": "Stormdrop",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "drippo",
+    "zapkin"
+   ],
+   "desc": "a rain-cloud droplet with lightning in its center",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "voltsprout",
+   "name": "Voltsprout",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "zapkin",
+    "sproutle"
+   ],
+   "desc": "a seedling with electric sparks and a glowing bulb bud",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "smokebun",
+   "name": "Smokebun",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "mossbun",
+    "cinderpuff"
+   ],
+   "desc": "a bunny with a smoky ember puff tail and mossy ears",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "prismbubble",
+   "name": "Prismbubble",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "bubblin",
+    "glimmoth"
+   ],
+   "desc": "a rainbow bubble-moth with iridescent wings",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "moonmoth",
+   "name": "Moonmoth",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "lunamew",
+    "glimmoth"
+   ],
+   "desc": "a violet cat-moth with moon-patterned wings",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "twinfox",
+   "name": "Twinfox",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "foxember",
+    "dunefox"
+   ],
+   "desc": "a two-tailed sun fox with golden sand-flame tails",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "blizzardpuff",
+   "name": "Blizzardpuff",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "snowpuff",
+    "icepeng"
+   ],
+   "desc": "a fluffy white penguin-puff with an icicle crown",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "isleturtle",
+   "name": "Isleturtle",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "turtleaf",
+    "shellbo"
+   ],
+   "desc": "a turtle carrying a tiny island with a palm tree and tide pool",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "lightowl",
+   "name": "Lightowl",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "hootzap",
+    "wickowl"
+   ],
+   "desc": "a glowing owl with lightning feathers and a candle-flame crest",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "honeyberry",
+   "name": "Honeyberry",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "honeybun",
+    "berrybee"
+   ],
+   "desc": "a berry-covered honey bunny-bee dripping golden honey",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "cosmochick",
+   "name": "Cosmochick",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "staroo",
+    "sunpip"
+   ],
+   "desc": "a chick with a galaxy-patterned body and star wings",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "abyssray",
+   "name": "Abyssray",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "mistfin",
+    "reefray"
+   ],
+   "desc": "a deep-sea ray with glowing blue spots and misty fins",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "desertling",
+   "name": "Desertling",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "cactot",
+    "dunefox"
+   ],
+   "desc": "a cactus fox with a flowering cactus tail",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "ampelope",
+   "name": "Ampelope",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "thunderhop",
+    "boltail"
+   ],
+   "desc": "an electric antelope with bolt-shaped horns",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "harvestling",
+   "name": "Harvestling",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "pumpkit",
+    "acornub"
+   ],
+   "desc": "a pumpkin-and-acorn scarecrow critter in a tiny hat",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "lumijelly",
+   "name": "Lumijelly",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "jellyp",
+    "gloweel"
+   ],
+   "desc": "a glowing eel-jellyfish with neon tendrils",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "geodemole",
+   "name": "Geodemole",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "magmole",
+    "pebblet"
+   ],
+   "desc": "a mole with a crystal geode shell and glowing lava eyes",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "fluffcloud",
+   "name": "Fluffcloud",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "cottonbat",
+    "cloudlamb"
+   ],
+   "desc": "a fluffy cloud-sheep bat floating on cotton wings",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "stargem",
+   "name": "Stargem",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "starfin",
+    "gemlynx"
+   ],
+   "desc": "a lynx with star-shaped gem markings and a seahorse tail",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "kelpseal",
+   "name": "Kelpseal",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "kelpkit",
+    "bubbleseal"
+   ],
+   "desc": "a green seal pup wrapped in kelp ribbons with bubbles",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "angelbun",
+   "name": "Angelbun",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "halobun",
+    "mossbun"
+   ],
+   "desc": "a mossy bunny with a golden halo and tiny feathered wings",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "pondprince",
+   "name": "Pondprince",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "lumifrog",
+    "lilypod"
+   ],
+   "desc": "a frog prince with a lily-pad crown and glowing spots",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "hearthfawn",
+   "name": "Hearthfawn",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "toastlet",
+    "kindlefawn"
+   ],
+   "desc": "a cozy fawn with a bread-loaf-shaped mane and a tiny flame",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "brookotter",
+   "name": "Brookotter",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "mintotter",
+    "bubbleseal"
+   ],
+   "desc": "an otter holding a bubble and a spiral shell",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "prismbug",
+   "name": "Prismbug",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "quartzbug",
+    "gemlynx"
+   ],
+   "desc": "a many-legged crystal bug with rainbow prism spikes",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "peachpig",
+   "name": "Peachpig",
+   "tier": 2,
+   "signature": true,
+   "parents": [
+    "sparkpig",
+    "peachpup"
+   ],
+   "desc": "a pink piglet-puppy with a peach leaf and an electric curly tail",
+   "recipe": "exact species pair (either order)"
+  },
+  {
+   "id": "thornlord",
+   "name": "Thornlord",
+   "tier": 3,
+   "elements": [
+    "leaf",
+    "leaf"
+   ],
+   "side": "offense",
+   "desc": "a majestic great wolf king with a crown of thorny branches and glowing leaves",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "worldoak",
+   "name": "Worldoak",
+   "tier": 3,
+   "elements": [
+    "leaf",
+    "leaf"
+   ],
+   "side": "support",
+   "desc": "a gentle giant tree-spirit deer with a huge flowering canopy",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "infernyx",
+   "name": "Infernyx",
+   "tier": 3,
+   "elements": [
+    "flame",
+    "flame"
+   ],
+   "side": "offense",
+   "desc": "a grand lava dragon-wolf with a mane of fire and obsidian armor",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "emberglow",
+   "name": "Emberglow",
+   "tier": 3,
+   "elements": [
+    "flame",
+    "flame"
+   ],
+   "side": "support",
+   "desc": "a graceful ember-winged firebird bathed in warm light",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "leviatide",
+   "name": "Leviatide",
+   "tier": 3,
+   "elements": [
+    "wave",
+    "wave"
+   ],
+   "side": "offense",
+   "desc": "a majestic whale-dragon with a crest of waves and pearl armor",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "aquahaven",
+   "name": "Aquahaven",
+   "tier": 3,
+   "elements": [
+    "wave",
+    "wave"
+   ],
+   "side": "support",
+   "desc": "a serene sea turtle with a glowing coral island on its back",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "tempestor",
+   "name": "Tempestor",
+   "tier": 3,
+   "elements": [
+    "spark",
+    "spark"
+   ],
+   "side": "offense",
+   "desc": "a thunder tiger with crackling lightning stripes and a storm aura",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "lumiara",
+   "name": "Lumiara",
+   "tier": 3,
+   "elements": [
+    "spark",
+    "spark"
+   ],
+   "side": "support",
+   "desc": "a radiant winged hare made of pure light",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "wildfirex",
+   "name": "Wildfirex",
+   "tier": 3,
+   "elements": [
+    "leaf",
+    "flame"
+   ],
+   "side": "offense",
+   "desc": "a stag with antlers of burning branches",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "autumnara",
+   "name": "Autumnara",
+   "tier": 3,
+   "elements": [
+    "leaf",
+    "flame"
+   ],
+   "side": "support",
+   "desc": "a fox queen cloaked in glowing autumn leaves and warm embers",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "bayoukrak",
+   "name": "Bayoukrak",
+   "tier": 3,
+   "elements": [
+    "leaf",
+    "wave"
+   ],
+   "side": "offense",
+   "desc": "a great swamp serpent with a lotus crest",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "lilyveil",
+   "name": "Lilyveil",
+   "tier": 3,
+   "elements": [
+    "leaf",
+    "wave"
+   ],
+   "side": "support",
+   "desc": "a graceful frog princess in a shimmering lily-pad veil",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "voltgrove",
+   "name": "Voltgrove",
+   "tier": 3,
+   "elements": [
+    "leaf",
+    "spark"
+   ],
+   "side": "offense",
+   "desc": "a thunder panther with glowing vine markings",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "glowstag",
+   "name": "Glowstag",
+   "tier": 3,
+   "elements": [
+    "leaf",
+    "spark"
+   ],
+   "side": "support",
+   "desc": "a bioluminescent forest stag with starry antlers",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "steamlord",
+   "name": "Steamlord",
+   "tier": 3,
+   "elements": [
+    "flame",
+    "wave"
+   ],
+   "side": "offense",
+   "desc": "a regal steam dragon with copper-and-teal scales",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "geyserine",
+   "name": "Geyserine",
+   "tier": 3,
+   "elements": [
+    "flame",
+    "wave"
+   ],
+   "side": "support",
+   "desc": "a gentle spring-spirit fox with a flowing steam-and-water tail",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "solarcrown",
+   "name": "Solarcrown",
+   "tier": 3,
+   "elements": [
+    "flame",
+    "spark"
+   ],
+   "side": "offense",
+   "desc": "a golden eagle-lion with a crown of plasma",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "heliabell",
+   "name": "Heliabell",
+   "tier": 3,
+   "elements": [
+    "flame",
+    "spark"
+   ],
+   "side": "support",
+   "desc": "a radiant sun-bell moth with a halo of fire and light",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "cyclonar",
+   "name": "Cyclonar",
+   "tier": 3,
+   "elements": [
+    "wave",
+    "spark"
+   ],
+   "side": "offense",
+   "desc": "a storm whale-ray with swirling cyclone fins",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  },
+  {
+   "id": "rainbowa",
+   "name": "Rainbowa",
+   "tier": 3,
+   "elements": [
+    "wave",
+    "spark"
+   ],
+   "side": "support",
+   "desc": "a rainbow-winged seabird queen with a mist halo",
+   "recipe": "two ★4 evolved creatures of that element pair; offense = striker/mage, support = guardian/healer"
+  }
+ ],
+ "sheets": [
+  {
+   "sheet": 1,
+   "status": "generated",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "thornfang",
+    "petalune",
+    "barkguard",
+    "dewbloom",
+    "blazefang",
+    "cindermage",
+    "forgeguard",
+    "hearthling"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Thornfang, a green wolf cub with thorny vine fangs and a leafy mane; (2) Petalune, a pink fox mage with a swirling petal cloak and a flower tail; (3) Barkguard, a stocky bear cub in bark armor with mossy shoulders; (4) Dewbloom, a gentle doe with dew-covered flowers blooming on her back. Row 2: (5) Blazefang, a lava wolf pup with glowing magma stripes and a flaming tail; (6) Cindermage, a small fox wizard with an ember hat and floating fire orbs; (7) Forgeguard, a stout salamander in dark obsidian plates with glowing seams; (8) Hearthling, a cozy cat curled around a warm glowing hearth flame. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeYVHlzCs?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
+  },
+  {
+   "sheet": 2,
+   "status": "generated",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "riptide",
+    "moonwave",
+    "shellguard",
+    "brookling",
+    "thunderpaw",
+    "staticat",
+    "ionshell",
+    "auraling"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Riptide, a sleek blue shark pup with a fin shaped like a wave crest; (2) Moonwave, a jellyfish wizard with a crescent-moon bell and starry tentacles; (3) Shellguard, a round crab-turtle with a thick coral-and-pearl shell; (4) Brookling, a calm water-spirit otter with a stream flowing around its tail. Row 2: (5) Thunderpaw, a lightning wolf pup with bolt-shaped stripes and crackling paws; (6) Staticat, a fluffy cat with static-raised fur and floating electric sparks; (7) Ionshell, an armadillo with glowing plasma plates; (8) Auraling, a tiny glowing bunny sprite with a soft golden halo of light. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeYzeaZnA?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
+  },
+  {
+   "sheet": 3,
+   "status": "generated",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "pyreleaf",
+    "cinderbloom",
+    "charbark",
+    "warmsprout",
+    "reedsnap",
+    "lotusage",
+    "mangroot",
+    "mistbloom"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Pyreleaf, a fox with a tail made of burning leaves; (2) Cinderbloom, a flower fairy with smoldering petals and ember pollen; (3) Charbark, a charred tree-stump golem with glowing ember cracks; (4) Warmsprout, a sprout creature with a little flame bud warming its leaves. Row 2: (5) Reedsnap, a baby crocodile with reed-leaf spikes and a wet shine; (6) Lotusage, a frog sage sitting on a glowing lotus flower; (7) Mangroot, a mangrove turtle with roots like armor around its shell; (8) Mistbloom, a soft misty deer calf with water lilies on its antlers. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeZBh0gpw?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
+  },
+  {
+   "sheet": 4,
+   "status": "generated",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "sparkvine",
+    "lumishroom",
+    "thundertrunk",
+    "fireflora",
+    "steamjet",
+    "geysermage",
+    "kettlerock",
+    "hotspring"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Sparkvine, a vine-snake with crackling electric thorns; (2) Lumishroom, a glowing mushroom wizard with electric spore sparks; (3) Thundertrunk, a tiny elephant with a bark trunk and lightning tusks; (4) Fireflora, a firefly-winged flower sprite with a gentle glow. Row 2: (5) Steamjet, a seahorse-like dragon pup venting jets of steam; (6) Geysermage, a cloud-cat wizard riding a small geyser spout; (7) Kettlerock, a stone kettle-shaped golem with steam rising from its lid; (8) Hotspring, a capybara-like creature relaxing in a glowing hot spring. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeZbkidQU?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
+  },
+  {
+   "sheet": 5,
+   "status": "generated",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "plasmaw",
+    "solarflare",
+    "furnacore",
+    "sunspark",
+    "stormray",
+    "squallmage",
+    "buoyvolt",
+    "rainglow"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Plasmaw, a fiery-electric lizard pup with plasma stripes; (2) Solarflare, a sun-faced owl with solar flares around it; (3) Furnacore, a round furnace-core golem with a bright glowing center; (4) Sunspark, a soft yellow chick spirit with a warm golden aura. Row 2: (5) Stormray, a storm-cloud manta ray with lightning along its wings; (6) Squallmage, a seal wizard with a swirling rain-and-lightning cloak; (7) Buoyvolt, a round buoy-shaped creature with a glowing electric lantern; (8) Rainglow, a rainbow-tinted dolphin calf with shimmering raindrops. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeZlbN2pI?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
+  },
+  {
+   "sheet": 6,
+   "status": "generated",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "sproutflare",
+    "fumewisp",
+    "stormdrop",
+    "voltsprout",
+    "smokebun",
+    "prismbubble",
+    "moonmoth",
+    "twinfox"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Sproutflare, a sprout-headed ember creature with a leaf crest glowing at the tips; (2) Fumewisp, a soft steam-wisp creature with a tiny flame and water droplets; (3) Stormdrop, a rain-cloud droplet with lightning in its center; (4) Voltsprout, a seedling with electric sparks and a glowing bulb bud. Row 2: (5) Smokebun, a bunny with a smoky ember puff tail and mossy ears; (6) Prismbubble, a rainbow bubble-moth with iridescent wings; (7) Moonmoth, a violet cat-moth with moon-patterned wings; (8) Twinfox, a two-tailed sun fox with golden sand-flame tails. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeZ5c08qU?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
+  },
+  {
+   "sheet": 7,
+   "status": "generated",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "blizzardpuff",
+    "isleturtle",
+    "lightowl",
+    "honeyberry",
+    "cosmochick",
+    "abyssray",
+    "desertling",
+    "ampelope"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Blizzardpuff, a fluffy white penguin-puff with an icicle crown; (2) Isleturtle, a turtle carrying a tiny island with a palm tree and tide pool; (3) Lightowl, a glowing owl with lightning feathers and a candle-flame crest; (4) Honeyberry, a berry-covered honey bunny-bee dripping golden honey. Row 2: (5) Cosmochick, a chick with a galaxy-patterned body and star wings; (6) Abyssray, a deep-sea ray with glowing blue spots and misty fins; (7) Desertling, a cactus fox with a flowering cactus tail; (8) Ampelope, an electric antelope with bolt-shaped horns. Original designs, no existing characters.",
+   "link": "https://www.canva.com/M/MAHeaUwcmOY?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
+  },
+  {
+   "sheet": 8,
+   "status": "todo",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "harvestling",
+    "lumijelly",
+    "geodemole",
+    "fluffcloud",
+    "stargem",
+    "kelpseal",
+    "angelbun",
+    "pondprince"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Harvestling, a pumpkin-and-acorn scarecrow critter in a tiny hat; (2) Lumijelly, a glowing eel-jellyfish with neon tendrils; (3) Geodemole, a mole with a crystal geode shell and glowing lava eyes; (4) Fluffcloud, a fluffy cloud-sheep bat floating on cotton wings. Row 2: (5) Stargem, a lynx with star-shaped gem markings and a seahorse tail; (6) Kelpseal, a green seal pup wrapped in kelp ribbons with bubbles; (7) Angelbun, a mossy bunny with a golden halo and tiny feathered wings; (8) Pondprince, a frog prince with a lily-pad crown and glowing spots. Original designs, no existing characters."
+  },
+  {
+   "sheet": 9,
+   "status": "todo",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "hearthfawn",
+    "brookotter",
+    "prismbug",
+    "peachpig",
+    "thornlord",
+    "worldoak",
+    "infernyx",
+    "emberglow"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Hearthfawn, a cozy fawn with a bread-loaf-shaped mane and a tiny flame; (2) Brookotter, an otter holding a bubble and a spiral shell; (3) Prismbug, a many-legged crystal bug with rainbow prism spikes; (4) Peachpig, a pink piglet-puppy with a peach leaf and an electric curly tail. Row 2: (5) Thornlord, a majestic great wolf king with a crown of thorny branches and glowing leaves, majestic final form with golden accents and a faint magical glow; (6) Worldoak, a gentle giant tree-spirit deer with a huge flowering canopy, majestic final form with golden accents and a faint magical glow; (7) Infernyx, a grand lava dragon-wolf with a mane of fire and obsidian armor, majestic final form with golden accents and a faint magical glow; (8) Emberglow, a graceful ember-winged firebird bathed in warm light, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters."
+  },
+  {
+   "sheet": 10,
+   "status": "todo",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "leviatide",
+    "aquahaven",
+    "tempestor",
+    "lumiara",
+    "wildfirex",
+    "autumnara",
+    "bayoukrak",
+    "lilyveil"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Leviatide, a majestic whale-dragon with a crest of waves and pearl armor, majestic final form with golden accents and a faint magical glow; (2) Aquahaven, a serene sea turtle with a glowing coral island on its back, majestic final form with golden accents and a faint magical glow; (3) Tempestor, a thunder tiger with crackling lightning stripes and a storm aura, majestic final form with golden accents and a faint magical glow; (4) Lumiara, a radiant winged hare made of pure light, majestic final form with golden accents and a faint magical glow. Row 2: (5) Wildfirex, a stag with antlers of burning branches, majestic final form with golden accents and a faint magical glow; (6) Autumnara, a fox queen cloaked in glowing autumn leaves and warm embers, majestic final form with golden accents and a faint magical glow; (7) Bayoukrak, a great swamp serpent with a lotus crest, majestic final form with golden accents and a faint magical glow; (8) Lilyveil, a graceful frog princess in a shimmering lily-pad veil, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters."
+  },
+  {
+   "sheet": 11,
+   "status": "todo",
+   "aspectRatio": "LANDSCAPE_2_1",
+   "slice": "4x2",
+   "slots": [
+    "voltgrove",
+    "glowstag",
+    "steamlord",
+    "geyserine",
+    "solarcrown",
+    "heliabell",
+    "cyclonar",
+    "rainbowa"
+   ],
+   "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Voltgrove, a thunder panther with glowing vine markings, majestic final form with golden accents and a faint magical glow; (2) Glowstag, a bioluminescent forest stag with starry antlers, majestic final form with golden accents and a faint magical glow; (3) Steamlord, a regal steam dragon with copper-and-teal scales, majestic final form with golden accents and a faint magical glow; (4) Geyserine, a gentle spring-spirit fox with a flowing steam-and-water tail, majestic final form with golden accents and a faint magical glow. Row 2: (5) Solarcrown, a golden eagle-lion with a crown of plasma, majestic final form with golden accents and a faint magical glow; (6) Heliabell, a radiant sun-bell moth with a halo of fire and light, majestic final form with golden accents and a faint magical glow; (7) Cyclonar, a storm whale-ray with swirling cyclone fins, majestic final form with golden accents and a faint magical glow; (8) Rainbowa, a rainbow-winged seabird queen with a mist halo, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters."
+  }
+ ]
+}
