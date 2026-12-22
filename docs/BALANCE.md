@@ -4,7 +4,7 @@ Tous les chiffres sont dans `src/core/balance.ts`. `npm run sim -- --days=90` fa
 combats simulés) selon 5 profils, et `npx tsx tools/ftue.ts` vérifie que les premières étapes sont gagnables avec 2-3 Hatchlets de départ.
 
 ## Règle de fusion
-Depuis les 39 espèces, deux Hatchlets fusionnent s'ils ont **le même élément et le même nombre d'étoiles** (le résultat garde l'espèce de celui qu'on choisit ; l'auto-fusion préfère les jumeaux). Exiger la même espèce rendait la progression beaucoup trop lente avec autant d'espèces.
+À la main, deux Hatchlets de **mêmes étoiles** fusionnent, quel que soit leur élément (★3 : forme évoluée, ★5 : forme finale ; voir `fusionResult`). « Tout fusionner » reste limité au même élément et ne touche jamais aux légendaires. Croissance des ennemis : 1,075 par étape (1,08 bloquait 4 parties simulées sur 18 au dernier boss, contre 1 maintenant ; 6 graines, 60 jours, hors profil « Light »).
 
 ## Intentions
 - Zones 1-2 dans la première journée, zone 3 en 1-2 jours, zone 5 en ~1 semaine (jeu occasionnel).
