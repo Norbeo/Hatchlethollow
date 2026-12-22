@@ -44,7 +44,7 @@ export function shopScreen(ctx: Ctx): Screen {
       r.append(button(t('Restore purchases'), async () => {
         const v = await ctx.iap.restore();
         if (v) { s.vip = true; ctx.save(); ctx.refresh(); }
-        ctx.toast(v ? t('Purchase complete!') : t('Saved'));
+        ctx.toast(v ? t('Purchase complete!') : t('No purchase to restore'));
       }, 'ghost small'));
       if (ctx.iap.simulated) r.append(h('p', { class: 'muted small' }, t('Preview build: ads and purchases are simulated.')));
       void chip;

@@ -24,6 +24,7 @@ export function oddsModal(ctx: Ctx) {
     return h('div', { class: 'dlg' }, h('h2', null, t('Egg odds & pity')), ...rows,
       h('p', { class: 'muted' }, `${t('Pity')}: ${t('Guaranteed Rare or better in')} ${B.pityShiny - s.pity.shiny} ${t('eggs')} (${t('Shiny Egg')}) · ${t('Guaranteed Epic or better in')} ${B.pityStarry - s.pity.starry} ${t('eggs')} (${t('Starry Egg')})`),
       h('p', { class: 'muted' }, t('Element eggs only hatch Hatchlets of their element.')),
+      h('p', { class: 'muted' }, `${t('Chance of a legendary creature:')} ${(B.legendaryChance.starry * 100).toFixed(0)}% (${t('Starry Egg')}), ${(B.legendaryChance.leaf * 100).toFixed(1)}% (${t('Element eggs')}). ${t('Never in Plain or Shiny Eggs.')}`),
       h('p', { class: 'muted' }, `${t('Fusing two identical-rarity Hatchlets has a chance to raise rarity:')} ${Math.round(B.luckyMergeChance * 100)}%`),
       button(t('Close'), close, 'primary'));
   });
@@ -74,7 +75,7 @@ export function hatchScreen(ctx: Ctx): Screen {
       const inc = s.incubators[i];
       const card = h('div', { class: 'card inc' });
       if (!inc) {
-        card.append(h('div', { class: 'inc-empty' }, h('b', null, t('Empty')), button(t('Pick an egg to incubate'), () => pickEgg(i), 'primary small', s.eggs.plain + s.eggs.shiny + s.eggs.starry <= 0)));
+        card.append(h('div', { class: 'inc-empty' }, h('b', null, t('Empty')), button(t('Pick an egg to incubate'), () => pickEgg(i), 'primary small', !Object.values(s.eggs).some((n) => n > 0))));
       } else {
         const rem = remainingSec(s, i, now), total = (inc.readyAt - inc.startedAt) / 1000;
         card.append(

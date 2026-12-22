@@ -108,7 +108,7 @@ export async function startApp() {
   function badges(): Record<Tab, boolean> {
     const n = now();
     const hatchReady = Array.from({ length: effectiveSlots(s) }).some((_, i) => s.incubators[i] && remainingSec(s, i, n) <= 0)
-      || (Array.from({ length: effectiveSlots(s) }).some((_, i) => !s.incubators[i]) && s.eggs.plain + s.eggs.shiny + s.eggs.starry > 0);
+      || (Array.from({ length: effectiveSlots(s) }).some((_, i) => !s.incubators[i]) && Object.values(s.eggs).some((n) => n > 0));
     const q = loginReady(s)
       || s.daily.missions.some((m) => { const d = MISSION_POOL.find((x) => x.id === m.id)!; return !m.claimed && m.progress >= d.target; })
       || chestReady(s) || ACHIEVEMENTS.some((a) => achTier(s, a.id).ready)

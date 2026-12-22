@@ -165,3 +165,7 @@ small, .muted { color: var(--muted); } .small { font-size: 12px; }
 .book-cells.wide { grid-template-columns: repeat(3, 1fr); }
 .bcell .cimg { display: block; margin-inline: auto; }
 .next-form { display: block; margin: 2px 0 4px; font-size: 12px; }
+
+.stage-title { align-items: center; } .stage-title .tag.boss { margin: 2px 0 0; }
+.welcome-logo { margin: 4px auto 8px; } .welcome-egg { width: 64px; }
+.egg-shop.four .egg-card b { overflow-wrap: anywhere; hyphens: auto; letter-spacing: -0.2px; }
