@@ -5,6 +5,7 @@
 import { ELEMENT_COLOR, ZONE_DEFS } from '../core/data';
 import { EVOLUTIONS } from '../core/evolutions';
 import type { EggType } from '../core/types';
+import { artUrl } from './artUrl';
 
 const OUTLINE = '#4a2c5a';
 
@@ -18,7 +19,7 @@ export async function loadAssets(keys: string[]): Promise<void> {
     const img = new Image();
     img.onload = () => { images.set(k, img); res(); };
     img.onerror = () => res();
-    img.src = `${import.meta.env.BASE_URL}art/${k}.${/^(creatures|enemies)\//.test(k) ? 'webp' : 'png'}`;
+    img.src = artUrl(`${k}.${/^(creatures|enemies)\//.test(k) ? 'webp' : 'png'}`);
   })));
   // Un seul rafraîchissement même si beaucoup d'images arrivent en même temps.
   clearTimeout(readyTimer);
@@ -214,7 +215,7 @@ function zoneBg(zone: number): HTMLImageElement | undefined {
     zoneBgs.set(zone, null);
     const img = new Image();
     img.onload = () => zoneBgs.set(zone, img);
-    img.src = `${import.meta.env.BASE_URL}art/bg/z${zone}.png`;
+    img.src = artUrl(`bg/z${zone}.png`);
   }
   return undefined;
 }

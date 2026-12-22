@@ -1,10 +1,11 @@
 /** Icônes d'interface : uniquement les illustrations Canva de public/art/icons/<nom>.png. */
 import { eggImage } from '../render/art';
+import { artUrl } from '../render/artUrl';
 
 type IconName = 'berry' | 'gem' | 'star' | 'paw' | 'bag' | 'scroll' | 'sword' | 'gear' | 'play' | 'lock' | 'crown' | 'bolt' | 'heart' | 'clock'
   | 'egg' | 'book' | 'chest' | 'calendar' | 'leaf' | 'flame' | 'wave' | 'spark' | 'shield' | 'claw' | 'wand' | 'heal';
 export function icon(name: IconName): string {
-  return `${import.meta.env.BASE_URL}art/icons/${name}.png`;
+  return artUrl(`icons/${name}.png`);
 }
 
 export { eggImage };
