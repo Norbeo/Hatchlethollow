@@ -1222,7 +1222,7 @@
     },
     {
       "sheet": 10,
-      "status": "todo",
+      "status": "generated",
       "aspectRatio": "LANDSCAPE_2_1",
       "slice": "4x2",
       "slots": [
@@ -1235,7 +1235,8 @@
         "bayoukrak",
         "lilyveil"
       ],
-      "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Leviatide, a majestic whale-dragon with a crest of waves and pearl armor, majestic final form with golden accents and a faint magical glow; (2) Aquahaven, a serene sea turtle with a glowing coral island on its back, majestic final form with golden accents and a faint magical glow; (3) Tempestor, a thunder tiger with crackling lightning stripes and a storm aura, majestic final form with golden accents and a faint magical glow; (4) Lumiara, a radiant winged hare made of pure light, majestic final form with golden accents and a faint magical glow. Row 2: (5) Wildfirex, a stag with antlers of burning branches, majestic final form with golden accents and a faint magical glow; (6) Autumnara, a fox queen cloaked in glowing autumn leaves and warm embers, majestic final form with golden accents and a faint magical glow; (7) Bayoukrak, a great swamp serpent with a lotus crest, majestic final form with golden accents and a faint magical glow; (8) Lilyveil, a graceful frog princess in a shimmering lily-pad veil, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters."
+      "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Leviatide, a majestic whale-dragon with a crest of waves and pearl armor, majestic final form with golden accents and a faint magical glow; (2) Aquahaven, a serene sea turtle with a glowing coral island on its back, majestic final form with golden accents and a faint magical glow; (3) Tempestor, a thunder tiger with crackling lightning stripes and a storm aura, majestic final form with golden accents and a faint magical glow; (4) Lumiara, a radiant winged hare made of pure light, majestic final form with golden accents and a faint magical glow. Row 2: (5) Wildfirex, a stag with antlers of burning branches, majestic final form with golden accents and a faint magical glow; (6) Autumnara, a fox queen cloaked in glowing autumn leaves and warm embers, majestic final form with golden accents and a faint magical glow; (7) Bayoukrak, a great swamp serpent with a lotus crest, majestic final form with golden accents and a faint magical glow; (8) Lilyveil, a graceful frog princess in a shimmering lily-pad veil, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters.",
+      "link": "https://www.canva.com/M/MAHebIcT__c?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
     },
     {
       "sheet": 11,
