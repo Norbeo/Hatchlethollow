@@ -21,3 +21,4 @@ gloweel (doublure du ventre retirée), lanternail (yeux du visage retirés), pyr
 prismoose : découper avec « =prismoose ». V37 (E7) : NOTEXT=1. V30 est maintenant la planche L ; les légendaires sont dans V29.
 - V4 = nouveaux ennemis de boue (22/12, l'utilisateur remplace les anciens fichiers par les nouveaux sous le même nom).
 - V1 = les 8 premières espèces redessinées (planche 4x2 ; V2 est obsolète). Goutte de sproutle et fumée de cinderpuff retouchées.
+- V2 = les 8 espèces suivantes redessinées (sporlet à pricklit), avec =cactot,=axoloo,=pricklit,=finnlet ; V11 et V12 sont obsolètes. Bulle d'axoloo retouchée.

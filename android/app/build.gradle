@@ -7,7 +7,7 @@ android {
         applicationId "com.norbeo.hatchlethollow"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("VERSION_CODE") ?: "1").toInteger()
+        versionCode = (System.getenv("VERSION_CODE") ?: "1").toInteger()
         versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -18,6 +18,13 @@ android {
     }
     // Signature release : uniquement si les variables d'environnement sont fournies (secrets GitHub Actions).
     signingConfigs {
+        // Clé de TEST partagée (publique, sans valeur) : une nouvelle version de test s'installe par-dessus l'ancienne sans perdre la sauvegarde.
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
         release {
             def ks = System.getenv("ANDROID_KEYSTORE_PATH")
             if (ks) {

@@ -129,7 +129,7 @@ export function baseSprite(id: string, _rarity = 0, _enemyHue = 0): HTMLCanvasEl
 
 /* ---------------------------- Créature complète (formes d'évolution) ---------------------------- */
 /** Sprites dessinés tournés vers la gauche : on les retourne au combat pour que les alliés regardent à droite. */
-export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'fernfawn', 'starfin', 'peachpup', 'lanternail', 'kelpkit', 'cometkit', 'sparkpig', 'auroraeon', 'gemlynx', 'voltaris', 'ashenphoenix', 'solarion', 'ashcub', 'dunefox', 'blazefinch', 'stormaris', 'coralfin', 'ionbun', 'hearthling', 'brookling', 'desertling', 'geodemole', 'stargem', 'angelbun', 'pondprince', 'geyserine']);
+export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'fernfawn', 'starfin', 'peachpup', 'lanternail', 'kelpkit', 'cometkit', 'sparkpig', 'auroraeon', 'gemlynx', 'voltaris', 'ashenphoenix', 'solarion', 'ashcub', 'dunefox', 'blazefinch', 'stormaris', 'coralfin', 'ionbun', 'hearthling', 'brookling', 'desertling', 'geodemole', 'stargem', 'angelbun', 'pondprince', 'geyserine', 'wispip', 'axoloo']);
 /** Ennemis dessinés tournés vers la droite : retournés au combat pour faire face à l'équipe. */
 export const FACES_RIGHT = new Set(['meadowking', 'frostbeard', 'emberimp', 'mossbat', 'stonepup', 'frostlump']);
 
