@@ -1240,7 +1240,7 @@
     },
     {
       "sheet": 11,
-      "status": "todo",
+      "status": "generated",
       "aspectRatio": "LANDSCAPE_2_1",
       "slice": "4x2",
       "slots": [
@@ -1253,7 +1253,8 @@
         "cyclonar",
         "rainbowa"
       ],
-      "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Voltgrove, a thunder panther with glowing vine markings, majestic final form with golden accents and a faint magical glow; (2) Glowstag, a bioluminescent forest stag with starry antlers, majestic final form with golden accents and a faint magical glow; (3) Steamlord, a regal steam dragon with copper-and-teal scales, majestic final form with golden accents and a faint magical glow; (4) Geyserine, a gentle spring-spirit fox with a flowing steam-and-water tail, majestic final form with golden accents and a faint magical glow. Row 2: (5) Solarcrown, a golden eagle-lion with a crown of plasma, majestic final form with golden accents and a faint magical glow; (6) Heliabell, a radiant sun-bell moth with a halo of fire and light, majestic final form with golden accents and a faint magical glow; (7) Cyclonar, a storm whale-ray with swirling cyclone fins, majestic final form with golden accents and a faint magical glow; (8) Rainbowa, a rainbow-winged seabird queen with a mist halo, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters."
+      "prompt": "Character sheet of 8 original cute chibi evolved monsters for a mobile game, arranged in a clean grid of 4 columns and 2 rows, each fully visible with generous spacing, on a flat solid magenta background. Same style for all: thick dark outlines, glossy cel shading, big shiny eyes, round soft bodies, saturated colors, front 3/4 view, each monster facing the viewer or looking toward the right, never toward the left, no text, no labels. Row 1: (1) Voltgrove, a thunder panther with glowing vine markings, majestic final form with golden accents and a faint magical glow; (2) Glowstag, a bioluminescent forest stag with starry antlers, majestic final form with golden accents and a faint magical glow; (3) Steamlord, a regal steam dragon with copper-and-teal scales, majestic final form with golden accents and a faint magical glow; (4) Geyserine, a gentle spring-spirit fox with a flowing steam-and-water tail, majestic final form with golden accents and a faint magical glow. Row 2: (5) Solarcrown, a golden eagle-lion with a crown of plasma, majestic final form with golden accents and a faint magical glow; (6) Heliabell, a radiant sun-bell moth with a halo of fire and light, majestic final form with golden accents and a faint magical glow; (7) Cyclonar, a storm whale-ray with swirling cyclone fins, majestic final form with golden accents and a faint magical glow; (8) Rainbowa, a rainbow-winged seabird queen with a mist halo, majestic final form with golden accents and a faint magical glow. Original designs, no existing characters.",
+      "link": "https://www.canva.com/M/MAHebfhLr28?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened"
     }
   ]
 }

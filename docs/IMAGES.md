@@ -20,7 +20,7 @@ Icône du jeu (V28) : web, iPhone, Android. 8 légendaires (V29).
 | E8 | Harvestling, Lumijelly, Geodemole, Fluffcloud, Stargem, Kelpseal, Angelbun, Pondprince | https://www.canva.com/M/MAHearmUYhI?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
 | E9 | Hearthfawn, Brookotter, Prismbug, Peachpig, Thornlord, Worldoak, Infernyx, Emberglow | https://www.canva.com/M/MAHeazuLp1Q?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
 | E10 | Leviatide, Aquahaven, Tempestor, Lumiara, Wildfirex, Autumnara, Bayoukrak, Lilyveil | https://www.canva.com/M/MAHebIcT__c?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
-| E11 | Voltgrove, Glowstag, Steamlord, Geyserine, Solarcrown, Heliabell, Cyclonar, Rainbowa | — | à générer (tâche planifiée) |
+| E11 | Voltgrove, Glowstag, Steamlord, Geyserine, Solarcrown, Heliabell, Cyclonar, Rainbowa | https://www.canva.com/M/MAHebfhLr28?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
 
 ## Visuels boutique (après l'APK)
 - Bannière 1024×500, 2 à 4 captures retouchées, icône 512×512 (déjà prête : public/icon-512.png).
