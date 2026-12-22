@@ -16,7 +16,7 @@ Icône du jeu (V28) : web, iPhone, Android. 8 légendaires (V29).
 | E4 | Sparkvine, Lumishroom, Thundertrunk, Fireflora, Steamjet, Geysermage, Kettlerock, Hotspring | https://www.canva.com/M/MAHeZbkidQU?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
 | E5 | Plasmaw, Solarflare, Furnacore, Sunspark, Stormray, Squallmage, Buoyvolt, Rainglow | https://www.canva.com/M/MAHeZlbN2pI?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
 | E6 | Sproutflare, Fumewisp, Stormdrop, Voltsprout, Smokebun, Prismbubble, Moonmoth, Twinfox | https://www.canva.com/M/MAHeZ5c08qU?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
-| E7 | Blizzardpuff, Isleturtle, Lightowl, Honeyberry, Cosmochick, Abyssray, Desertling, Ampelope | — | à générer (tâche planifiée) |
+| E7 | Blizzardpuff, Isleturtle, Lightowl, Honeyberry, Cosmochick, Abyssray, Desertling, Ampelope | https://www.canva.com/M/MAHeaUwcmOY?utm_source=OC-AaBlKuT9h240&utm_campaign=agent_connector_create_image_asset_opened | générée, à télécharger |
 | E8 | Harvestling, Lumijelly, Geodemole, Fluffcloud, Stargem, Kelpseal, Angelbun, Pondprince | — | à générer (tâche planifiée) |
 | E9 | Hearthfawn, Brookotter, Prismbug, Peachpig, Thornlord, Worldoak, Infernyx, Emberglow | — | à générer (tâche planifiée) |
 | E10 | Leviatide, Aquahaven, Tempestor, Lumiara, Wildfirex, Autumnara, Bayoukrak, Lilyveil | — | à générer (tâche planifiée) |
