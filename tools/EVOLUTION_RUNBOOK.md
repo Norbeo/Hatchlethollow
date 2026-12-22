@@ -19,3 +19,4 @@ Règles :
 ## Sprites retouchés à la main (22/12) : NE PAS les écraser en redécoupant
 gloweel (doublure du ventre retirée), lanternail (yeux du visage retirés), pyrogecko (noir et jaune), plasmaw (violet), et halos roses nettoyés sur leviatide, tidalune, harvestling, steamlord, glowstag, solarcrown, wildfirex, thornlord, fluffcloud, angelbun, pyreleaf, blizzardpuff, infernyx, worldoak.
 prismoose : découper avec « =prismoose ». V37 (E7) : NOTEXT=1. V30 est maintenant la planche L ; les légendaires sont dans V29.
+- V4 = nouveaux ennemis de boue (22/12, l'utilisateur remplace les anciens fichiers par les nouveaux sous le même nom).
