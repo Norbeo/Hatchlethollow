@@ -3,6 +3,7 @@
  * avec variantes de couleur par rareté. Plus aucun dessin de secours dessiné en code.
  */
 import { ELEMENT_COLOR, ZONE_DEFS } from '../core/data';
+import { EVOLUTIONS } from '../core/evolutions';
 import type { EggType } from '../core/types';
 
 const OUTLINE = '#4a2c5a';
@@ -11,6 +12,7 @@ const OUTLINE = '#4a2c5a';
 const images = new Map<string, HTMLImageElement>();
 export function getImage(key: string): HTMLImageElement | undefined { return images.get(key); }
 
+let readyTimer: ReturnType<typeof setTimeout> | undefined;
 export async function loadAssets(keys: string[]): Promise<void> {
   await Promise.all(keys.map((k) => new Promise<void>((res) => {
     const img = new Image();
@@ -18,12 +20,14 @@ export async function loadAssets(keys: string[]): Promise<void> {
     img.onerror = () => res();
     img.src = `${import.meta.env.BASE_URL}art/${k}.${/^(creatures|enemies)\//.test(k) ? 'webp' : 'png'}`;
   })));
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event('art-ready'));
+  // Un seul rafraîchissement même si beaucoup d'images arrivent en même temps.
+  clearTimeout(readyTimer);
+  readyTimer = setTimeout(() => window.dispatchEvent(new Event('art-ready')), 120);
 }
 let assetSet: Set<string> | null = null;
 /** Vrai si le sprite de cet id est prêt (ou n'a pas d'illustration prévue) : on peut alors mettre son rendu en cache. */
 export function artReady(id: string): boolean {
-  assetSet ??= new Set(ASSET_KEYS);
+  assetSet ??= new Set([...ASSET_KEYS, ...EVO_KEYS]);
   const key = `${ENEMY_IDS.includes(id) ? 'enemies' : 'creatures'}/${id}`;
   return images.has(key) || !assetSet.has(key);
 }
@@ -48,7 +52,7 @@ export const ASSET_KEYS = [
   'creatures/sunflowl', 'creatures/vinewyrm', 'creatures/pumpkit', 'creatures/bamboop',
   'creatures/honeybun', 'creatures/mistfin', 'creatures/cinderlamb', 'creatures/thunderhop',
   'creatures/mossling', 'creatures/pebblet', 'creatures/lunamew', 'creatures/sunpip',
-  'creatures/cloudlamb', 'creatures/magmaduck', 'creatures/reefray', 'creatures/gemlynx', 'creatures/icepeng', 'creatures/torchmouse', 'creatures/dewdrop', 'creatures/starfin', 'creatures/cottonbat', 'creatures/peachpup', 'creatures/lanternail', 'creatures/kelpkit', 'creatures/quartzbug', 'creatures/cometkit', 'creatures/sparkpig', 'creatures/blazefinch', 'creatures/kindlefawn', 'creatures/toastlet', 'creatures/wickowl', 'creatures/bubbleseal', 'creatures/pearloyster', 'creatures/mintotter', 'creatures/halobun', 'creatures/lumifrog', 'creatures/sylvanthos', 'creatures/gaiaroot', 'creatures/solarion', 'creatures/ashenphoenix', 'creatures/tidalune', 'creatures/coralisse', 'creatures/stormaris', 'creatures/auroraeon',
+  'creatures/cloudlamb', 'creatures/magmaduck', 'creatures/reefray', 'creatures/gemlynx', 'creatures/icepeng', 'creatures/torchmouse', 'creatures/dewdrop', 'creatures/starfin', 'creatures/cottonbat', 'creatures/peachpup', 'creatures/lanternail', 'creatures/kelpkit', 'creatures/quartzbug', 'creatures/cometkit', 'creatures/sparkpig', 'creatures/blazefinch', 'creatures/kindlefawn', 'creatures/toastlet', 'creatures/wickowl', 'creatures/bubbleseal', 'creatures/pearloyster', 'creatures/mintotter', 'creatures/halobun', 'creatures/lumifrog', 'creatures/sylvanthos', 'creatures/gaiaroot', 'creatures/solarion', 'creatures/ashenphoenix', 'creatures/tidalune', 'creatures/coralisse', 'creatures/stormaris', 'creatures/auroraeon', 'creatures/cocoapup', 'creatures/cinderbee', 'creatures/pyrogecko', 'creatures/coralfin', 'creatures/tidepup', 'creatures/zapcrab', 'creatures/prismoose', 'creatures/ionbun',
   'enemies/grumblin', 'enemies/spitto', 'enemies/rumblo', 'enemies/grumblord',
   'enemies/meadowking',
   'enemies/sporemother',
@@ -70,6 +74,9 @@ export const ASSET_KEYS = [
   'enemies/emberimp', 'enemies/frostlump', 'enemies/cloudling', 'enemies/gloomcap',
   'eggs/plain', 'eggs/shiny', 'eggs/starry', 'eggs/leaf', 'eggs/flame', 'eggs/wave', 'eggs/spark', 'logo',
 ];
+
+/** Évolutions : chargées en arrière-plan après le démarrage (ou à la demande), pour ne pas ralentir l'ouverture du jeu. */
+export const EVO_KEYS = EVOLUTIONS.map((e) => `creatures/${e.id}`);
 
 type Ctx = CanvasRenderingContext2D;
 const ENEMY_IDS: string[] = ['snowgrub', 'gumdrake', 'sandsnap', 'puffstorm', 'icicrawler', 'jellimimic', 'dustwisp', 'thundermite', 'meadowking', 'sporemother', 'tidecrab', 'magmaw', 'frostbeard', 'gummadrake', 'dunescorpio', 'stormemperor', 'grumblin', 'spitto', 'rumblo', 'grumblord', 'mossbat', 'stonepup', 'sludgey', 'bonelet', 'emberimp', 'frostlump', 'cloudling', 'gloomcap'];
@@ -121,7 +128,7 @@ export function baseSprite(id: string, _rarity = 0, _enemyHue = 0): HTMLCanvasEl
 
 /* ---------------------------- Créature complète (formes d'évolution) ---------------------------- */
 /** Sprites dessinés tournés vers la gauche : on les retourne au combat pour que les alliés regardent à droite. */
-export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'fernfawn', 'starfin', 'peachpup', 'lanternail', 'kelpkit', 'cometkit', 'sparkpig', 'auroraeon', 'gemlynx', 'voltaris', 'ashenphoenix', 'solarion', 'ashcub', 'dunefox', 'blazefinch', 'stormaris', 'glimmoth']);
+export const FACES_LEFT = new Set(['foxember', 'lunamew', 'magmole', 'boltail', 'sunpip', 'dragnub', 'pricklit', 'fernfawn', 'starfin', 'peachpup', 'lanternail', 'kelpkit', 'cometkit', 'sparkpig', 'auroraeon', 'gemlynx', 'voltaris', 'ashenphoenix', 'solarion', 'ashcub', 'dunefox', 'blazefinch', 'stormaris', 'glimmoth', 'coralfin', 'ionbun', 'hearthling', 'brookling', 'desertling', 'geodemole', 'stargem', 'angelbun', 'pondprince', 'geyserine']);
 /** Ennemis dessinés tournés vers la droite : retournés au combat pour faire face à l'équipe. */
 export const FACES_RIGHT = new Set(['meadowking', 'frostbeard', 'emberimp', 'mossbat', 'stonepup', 'spitto', 'frostlump']);
 

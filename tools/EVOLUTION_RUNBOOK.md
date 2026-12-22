@@ -15,3 +15,7 @@ Règles :
 - Puis `node tools/optimize-art.mjs` (PNG -> WebP) avant de commiter.
 - Sens en combat : contrôler chaque sprite et ajouter à `FACES_LEFT` (src/render/art.ts) toute créature tournée vers la gauche ; un ennemi tourné vers la droite va dans `FACES_RIGHT`. Les deux camps doivent se faire face.
 - Découpe : 7e argument = noms sans violet à nettoyer à fond, `=nom` = monstre de la couleur du fond dont on rebouche les trous. Toujours contrôler sur fond vert.
+
+## Sprites retouchés à la main (22/12) : NE PAS les écraser en redécoupant
+gloweel (doublure du ventre retirée), lanternail (yeux du visage retirés), pyrogecko (noir et jaune), plasmaw (violet), et halos roses nettoyés sur leviatide, tidalune, harvestling, steamlord, glowstag, solarcrown, wildfirex, thornlord, fluffcloud, angelbun, pyreleaf, blizzardpuff, infernyx, worldoak.
+prismoose : découper avec « =prismoose ». V37 (E7) : NOTEXT=1. V30 est maintenant la planche L ; les légendaires sont dans V29.

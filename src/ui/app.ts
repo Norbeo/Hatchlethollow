@@ -4,7 +4,7 @@ import { fusablePairs } from '../core/creatures';
 import { makeRng, randomRng } from '../core/rng';
 import type { GameState } from '../core/types';
 import { setLang, t } from '../i18n';
-import { ASSET_KEYS, loadAssets } from '../render/art';
+import { ASSET_KEYS, EVO_KEYS, loadAssets } from '../render/art';
 import { BattleView } from '../render/battleView';
 import { ads } from '../services/ads';
 import { sfx, setSoundEnabled, setMusicEnabled, startMusic } from '../services/audio';
@@ -31,7 +31,9 @@ export async function startApp() {
   let timeOffset = 0;
   const now = () => Date.now() + timeOffset;
 
-  await Promise.race([loadAssets(ASSET_KEYS), new Promise((r) => setTimeout(r, 2500))]);
+  const base = loadAssets(ASSET_KEYS);
+  void base.then(() => loadAssets(EVO_KEYS));
+  await Promise.race([base, new Promise((r) => setTimeout(r, 2500))]);
 
   window.addEventListener('art-ready', () => { try { ctx.refresh(); } catch { /* écran pas encore prêt */ } });
   const s: GameState = loadGame(now());
@@ -145,7 +147,7 @@ export async function startApp() {
     h('img', { class: 'welcome-logo', src: `${import.meta.env.BASE_URL}art/logo.png`, alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
     h('h2', null, t('Welcome, Warden!')),
     h('img', { class: 'welcome-egg', src: eggImage('shiny'), alt: '' }),
-    h('p', null, t('Hatch eggs, feed your Hatchlets, fuse same-element pairs to evolve them, and send your team of 4 to defend the Hollow. Battles are automatic!')),
+    h('p', null, t('Hatch eggs, feed your Hatchlets, fuse two with the same stars to discover new monsters, and send your team of 4 to defend the Hollow. Battles are automatic!')),
     h('button', { class: 'btn primary', onclick: () => { close(); switchTab('hatch'); } }, t("Let's go!"))), { dismissable: false });
   // Choix de la langue au tout premier lancement (modifiable ensuite dans les réglages).
   const askLanguage = (then: () => void) => ctx.modal((close) => {

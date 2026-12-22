@@ -31,7 +31,7 @@ const PROFILES: Profile[] = [
 function run(p: Profile) {
   const start = Date.UTC(2026, 0, 1, 0, 0, 0);
   let now = start;
-  const rng = makeRng(42);
+  const rng = makeRng(Number(args.seed ?? 42));
   const s: GameState = migrate(null, now);
   if (p.vip) { s.vip = true; s.incubators.push(null); }
   const log: { day: number; cleared: number; power: number; creatures: number }[] = [];

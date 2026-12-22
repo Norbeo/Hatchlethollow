@@ -1,6 +1,7 @@
 // Découpe une planche de sprites sur fond uni (magenta ou rose foncé) en PNG transparents individuels.
 // V2 : découpe par COMPOSANTES CONNEXES (et non plus par cases fixes) -> un sprite dont une aile ou une queue déborde
 // de sa case n'est plus jamais coupé. Les petits éléments détachés (étoiles, bulles, étincelles) sont rattachés au sprite le plus proche.
+// Variables : NOSHADOW=1 (ne pas chercher d'ombre au sol), NOTEXT=1 (jeter les légendes écrites sous les sprites).
 // Usage : node tools/slice-sheet.mjs <planche> <dossier-sortie> <colonnes> <lignes> <nom1,nom2,...> [taille=512] [noms à nettoyer à fond]
 // Dernier argument : sprites SANS violet/rose dans leur dessin, dont on efface toute trace magenta dans le tiers bas (ombre entre les pattes).
 // Un nom précédé de « = » : sprite plein de la même couleur que le fond, on rebouche tous les trous enfermés dans son contour.
@@ -39,6 +40,7 @@ for (let p = 0; p < N; p++) if (!gone[p] && dist[p] < 28) gone[p] = 1;
 //    Ombre = la couleur du fond, simplement assombrie (même teinte) : une patte violette n'y ressemble pas.
 const BG2 = KR * KR + KG * KG + KB * KB;
 const isShadow = (p) => {
+  if (process.env.NOSHADOW) return false;
   const r = data[p * 4], g = data[p * 4 + 1], b = data[p * 4 + 2];
   const k = (r * KR + g * KG + b * KB) / BG2;
   return k > 0.7 && k < 1.05 && Math.hypot(r - k * KR, g - k * KG, b - k * KB) < 20;
@@ -110,6 +112,7 @@ const owner = new Map();
 mains.forEach((m, i) => owner.set(m.id, i));
 for (const c of real) {
   if (owner.has(c.id) || c.area < 30) continue;
+  if (process.env.NOTEXT) { const cx = (c.x0 + c.x1) / 2, m = mains.find((k) => cx > k.x0 - 40 && cx < k.x1 + 40 && c.y0 > k.y1 - 25 && c.y0 < k.y1 + 120); if (m) continue; }
   let best = -1, bd = Infinity;
   mains.forEach((m, i) => {
     const dx = Math.max(m.x0 - c.x1, c.x0 - m.x1, 0), dy = Math.max(m.y0 - c.y1, c.y0 - m.y1, 0), d = Math.hypot(dx, dy);

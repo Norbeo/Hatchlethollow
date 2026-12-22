@@ -4,7 +4,7 @@
  */
 import { B, TOTAL_STAGES, STAGES_PER_ZONE } from './balance';
 import { isBossStage } from './battle';
-import { canFuse, creatureStats, feedCost, fusablePairs, levelCap, powerOf } from './creatures';
+import { canFuse, creatureStats, feedCost, fusablePairs, fusionResult, levelCap, powerOf } from './creatures';
 import {
   ACHIEVEMENTS, DAILY_CHEST, DEX_SET_REWARD, ELEMENT_EGGS, EVENT_DAYS, EVENTS, LOGIN_REWARDS, MISSION_POOL,
   MISSIONS_PER_DAY, PRODUCTS, SPECIES, type AchStat, type EventDef, type StatKey,
@@ -109,7 +109,7 @@ export function rollEgg(s: GameState, type: EggType, rng: Rng): Creature {
     const next = r >= minR ? 0 : counter;
     if (type === 'shiny') s.pity.shiny = next; else s.pity.starry = next;
   }
-  const normal = SPECIES.filter((sp) => !sp.legendary);
+  const normal = SPECIES.filter((sp) => !sp.legendary && !sp.tier);
   if (rng() < (B.legendaryChance[type] ?? 0)) {
     const legs = SPECIES.filter((sp) => sp.legendary && (!ELEMENT_EGGS.includes(type) || sp.element === type));
     return { id: s.nextId++, species: legs[Math.floor(rng() * legs.length)].id, rarity: Math.max(r, 3), stars: 1, level: 1 };
@@ -237,7 +237,7 @@ export function feed(s: GameState, id: number, now: number): Result {
   return { ok: true };
 }
 
-export function fuse(s: GameState, aId: number, bId: number, now: number, rng: Rng): { ok: boolean; reason?: string; creature?: Creature; lucky?: boolean } {
+export function fuse(s: GameState, aId: number, bId: number, now: number, rng: Rng): { ok: boolean; reason?: string; creature?: Creature; lucky?: boolean; isNew?: boolean } {
   const a = byId(s, aId), b = byId(s, bId);
   if (!a || !b || !canFuse(a, b)) return { ok: false, reason: 'invalid' };
   let rarity = Math.max(a.rarity, b.rarity);
@@ -245,16 +245,17 @@ export function fuse(s: GameState, aId: number, bId: number, now: number, rng: R
   if (a.rarity === b.rarity && rarity < 4 && rng() < B.luckyMergeChance + (activeEvent(now).def.luckyBonus ?? 0)) {
     rarity++; lucky = true; s.stats.luckyMerges++;
   }
-  const res: Creature = { id: s.nextId++, species: a.species, rarity, stars: a.stars + 1, level: Math.max(a.level, b.level) };
+  const res: Creature = { id: s.nextId++, species: fusionResult(a, b), rarity, stars: a.stars + 1, level: Math.max(a.level, b.level) };
   const idx = s.team.findIndex((t) => t === a.id || t === b.id);
   s.team = s.team.map((t) => (t === a.id || t === b.id ? null : t));
   if (idx >= 0) s.team[idx] = res.id;
   s.creatures = s.creatures.filter((c) => c.id !== a.id && c.id !== b.id);
   s.creatures.push(res);
+  const isNew = !discovered(s, res.species);
   addDex(s, res);
   if (rarity === 3 && !lucky) { /* pas de bonus */ }
   track(s, 'merged', 1, now);
-  return { ok: true, creature: res, lucky };
+  return { ok: true, creature: res, lucky, isNew };
 }
 
 export function autoFuseAll(s: GameState, now: number, rng: Rng): number {
@@ -447,7 +448,10 @@ export function claimEvent(s: GameState, now: number): { ok: boolean; reward?: R
 
 /** Nombre d'espèces différentes découvertes (le Livre a une case par espèce, toutes raretés confondues). */
 export function dexCount(s: GameState): number {
-  return SPECIES.filter((sp) => [0, 1, 2, 3, 4].some((r) => s.dex[`${sp.id}:${r}`])).length;
+  return SPECIES.filter((sp) => discovered(s, sp.id)).length;
+}
+export function discovered(s: GameState, species: string): boolean {
+  return [0, 1, 2, 3, 4].some((r) => s.dex[`${species}:${r}`]);
 }
 export function dexSetComplete(s: GameState, species: string) {
   return [0, 1, 2, 3, 4].every((r) => s.dex[`${species}:${r}`]);

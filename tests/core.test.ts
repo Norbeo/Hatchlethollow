@@ -6,7 +6,8 @@ import {
   idlePreview, release, rollEgg, speedUpAd, startHatch, track, canAdEgg,
 } from '../src/core/actions';
 import { B } from '../src/core/balance';
-import { levelCap } from '../src/core/creatures';
+import { fusionResult, levelCap } from '../src/core/creatures';
+import { SPECIES, SPECIES_BY_ID } from '../src/core/data';
 import { makeRng } from '../src/core/rng';
 import { migrate } from '../src/core/state';
 import type { Creature } from '../src/core/types';
@@ -18,9 +19,9 @@ const mk = (s: ReturnType<typeof migrate>, species: Creature['species'], rarity 
   return c;
 };
 
-test('fusion needs same species and stars, keeps the best rarity and level', () => {
+test('fusion needs the same stars, keeps the best rarity and level', () => {
   const s = migrate(null, T0); const r = makeRng(1);
-  const a = mk(s, 'embit', 2, 1, 5), b = mk(s, 'embit', 0, 1, 9), x = mk(s, 'drippo');
+  const a = mk(s, 'embit', 2, 1, 5), b = mk(s, 'embit', 0, 1, 9), x = mk(s, 'drippo', 0, 2);
   assert.equal(fuse(s, a.id, x.id, T0, r).ok, false);
   const res = fuse(s, a.id, b.id, T0, r);
   assert.ok(res.ok && res.creature);
@@ -148,4 +149,38 @@ test('element eggs only hatch their element and have no pity side effects', asyn
     for (let i = 0; i < 60; i++) assert.equal(SPECIES_BY_ID[rollEgg(s, el, rng).species].element, el);
   }
   assert.equal(s.pity.shiny, 0); assert.equal(s.pity.starry, 0);
+});
+
+test('fusion forms: base, hybrid, secret recipe, final form, legendary kept', () => {
+  const c = (species: Creature['species'], stars: number): Creature => ({ id: Math.random(), species, rarity: 0, stars, level: 1 });
+  const go = (a: Creature, b: Creature) => SPECIES_BY_ID[fusionResult(a, b)];
+  assert.equal(go(c('embit', 1), c('drippo', 1)).id, 'embit');
+  assert.equal(go(c('foxember', 2), c('jellyp', 2)).pair, 'flame+wave');
+  assert.equal(go(c('sproutle', 2), c('embit', 2)).id, 'sproutflare');
+  assert.equal(go(c('embit', 2), c('sproutle', 2)).id, 'sproutflare');
+  assert.equal(go(c('thornfang', 3), c('riptide', 3)).id, 'thornfang');
+  assert.equal(go(c('thornfang', 4), c('petalune', 4)).id, 'thornlord');
+  assert.equal(go(c('barkguard', 4), c('blazefang', 4)).id, 'autumnara');
+  assert.equal(go(c('thornlord', 5), c('infernyx', 5)).id, 'thornlord');
+  assert.equal(go(c('embit', 2), c('solarion', 2)).id, 'solarion');
+  // toute paire d'espèces donne un résultat valide à chaque palier
+  for (const a of SPECIES) for (const b of SPECIES) for (const st of [1, 2, 4, 5]) assert.ok(go(c(a.id, st), c(b.id, st)));
+});
+
+test('every evolution and final form can be obtained, and eggs never give one', () => {
+  const base = SPECIES.filter((x) => !x.tier && !x.legendary);
+  const c = (id: Creature['species'], stars: number): Creature => ({ id: Math.random(), species: id, rarity: 0, stars, level: 1 });
+  const got = new Set<string>();
+  for (const a of base) for (const b of base) got.add(fusionResult(c(a.id, 2), c(b.id, 2)));
+  const evolved = SPECIES.filter((x) => x.tier === 2);
+  for (const a of evolved) for (const b of evolved) got.add(fusionResult(c(a.id, 4), c(b.id, 4)));
+  assert.deepEqual(SPECIES.filter((x) => x.tier && !got.has(x.id)).map((x) => x.id), []);
+  const s = migrate(null, T0); const r = makeRng(11);
+  for (let i = 0; i < 5000; i++) assert.ok(!SPECIES_BY_ID[rollEgg(s, 'starry', r).species].tier);
+});
+
+test('old saves: ★3+ base Hatchlets take their evolved form, unknown species are dropped', () => {
+  const s = migrate({ creatures: [{ id: 1, species: 'embit', rarity: 1, stars: 3, level: 9 }, { id: 2, species: 'embit', rarity: 1, stars: 6, level: 9 }, { id: 3, species: 'embit', rarity: 0, stars: 2, level: 1 }, { id: 4, species: 'gone', rarity: 0, stars: 1, level: 1 }] }, T0);
+  assert.deepEqual(s.creatures.map((x) => x.species), ['blazefang', 'infernyx', 'embit']);
+  assert.equal(s.dex['blazefang:1'], 3);
 });

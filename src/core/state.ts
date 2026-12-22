@@ -1,4 +1,6 @@
 import { B } from './balance';
+import { evolvedSpecies } from './creatures';
+import { SPECIES_BY_ID } from './data';
 import type { GameState } from './types';
 
 export const SAVE_VERSION = 1;
@@ -60,5 +62,12 @@ export function migrate(raw: unknown, now: number): GameState {
     v: SAVE_VERSION,
   };
   while (s.team.length < 4) s.team.push(null);
+  s.creatures = s.creatures.filter((c) => SPECIES_BY_ID[c.species]).map((c) => {
+    const species = evolvedSpecies(c);
+    if (species === c.species) return c;
+    const k = `${species}:${c.rarity}`;
+    s.dex = { ...s.dex, [k]: Math.max(s.dex[k] ?? 0, c.stars) };
+    return { ...c, species };
+  });
   return s;
 }

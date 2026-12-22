@@ -20,6 +20,8 @@ export const B = {
   levelCapPerStar: 10,
   luckyMergeChance: 0.1,
   maxStars: 7,
+  evolveStars: 3, // première évolution
+  finalStars: 5, // forme finale
 
   // nourrir
   feedBase: 10,
@@ -68,8 +70,8 @@ export const B = {
   } as Record<string, { role: Role; hp: number; atk: number; interval: number }>,
   /** Les toutes premières étapes sont adoucies pour que le départ soit toujours gagnable. */
   enemyEase: (idx: number) => (idx < 6 ? 0.4 + 0.1 * idx : 1),
-  enemyScale: (idx: number) => Math.pow(1.08, idx),
-  enemyAtkScale: (idx: number) => Math.pow(1.08, idx),
+  enemyScale: (idx: number) => Math.pow(1.075, idx),
+  enemyAtkScale: (idx: number) => Math.pow(1.075, idx),
 
   // récompenses
   stageBerries: (idx: number) => Math.round(14 * Math.pow(1.09, idx)),

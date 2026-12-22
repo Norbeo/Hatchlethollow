@@ -1,3 +1,4 @@
+import { EVOLUTIONS } from './evolutions';
 import type { Element, EggType, EnemyKind, Reward, Role, SpeciesId } from './types';
 
 export interface SpeciesDef {
@@ -7,6 +8,12 @@ export interface SpeciesDef {
   name: string;
   element: Element;
   role: Role;
+  /** 2 = forme évoluée (★3-4), 3 = forme finale (★5-7). Absent = espèce de base, seule à sortir des œufs. */
+  tier?: 2 | 3;
+  /** Paire d'éléments « a+b » dont la forme est issue. */
+  pair?: string;
+  /** Recette secrète : les deux espèces exactes à fusionner (dans n'importe quel ordre). */
+  parents?: [SpeciesId, SpeciesId];
 }
 
 export const SPECIES: SpeciesDef[] = [
@@ -92,7 +99,16 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'tidalune', name: 'Tidalune', element: 'wave', role: 'healer', legendary: true },
   { id: 'coralisse', name: 'Coralisse', element: 'wave', role: 'mage', legendary: true },
   { id: 'stormaris', name: 'Stormaris', element: 'spark', role: 'mage', legendary: true },
-  { id: 'auroraeon', name: 'Auroraeon', element: 'spark', role: 'healer', legendary: true },
+  { id: 'auroraeon', name: 'Aurorix', element: 'spark', role: 'healer', legendary: true },
+  { id: 'cocoapup', name: 'Cocoapup', element: 'flame', role: 'guardian' },
+  { id: 'cinderbee', name: 'Cinderbee', element: 'flame', role: 'healer' },
+  { id: 'pyrogecko', name: 'Pyrogecko', element: 'flame', role: 'striker' },
+  { id: 'coralfin', name: 'Coralfin', element: 'wave', role: 'striker' },
+  { id: 'tidepup', name: 'Tidepup', element: 'wave', role: 'striker' },
+  { id: 'zapcrab', name: 'Zapcrab', element: 'spark', role: 'guardian' },
+  { id: 'prismoose', name: 'Prismoose', element: 'spark', role: 'healer' },
+  { id: 'ionbun', name: 'Ionbun', element: 'spark', role: 'mage' },
+  ...EVOLUTIONS,
 ];
 export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s])) as Record<SpeciesId, SpeciesDef>;
 

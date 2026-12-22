@@ -1,9 +1,9 @@
 import { B } from '../../core/balance';
 import {
-  autoFuseAll, autoTeam, claimDex, dexCount, dexSetComplete, expandRoster, feed, fuse, release, setTeamSlot, byId,
+  autoFuseAll, autoTeam, claimDex, dexCount, dexSetComplete, discovered, expandRoster, feed, fuse, release, setTeamSlot, byId,
 } from '../../core/actions';
-import { canFuse, creatureStats, feedCost, fusablePairs, levelCap, powerOf } from '../../core/creatures';
-import { DEX_SET_REWARD, ELEMENT_COLOR, RARITIES, SPECIES, SPECIES_BY_ID } from '../../core/data';
+import { canFuse, creatureStats, feedCost, fusablePairs, fusionResult, levelCap, powerOf } from '../../core/creatures';
+import { DEX_SET_REWARD, ELEMENT_COLOR, RARITIES, SPECIES, SPECIES_BY_ID, type SpeciesDef } from '../../core/data';
 import type { Creature } from '../../core/types';
 import { creatureImage, silhouetteImage } from '../../render/art';
 import { t } from '../../i18n';
@@ -17,9 +17,45 @@ export function teamScreen(ctx: Ctx): Screen {
   const { s } = ctx;
   let root: HTMLElement | null = null;
   let sub: 'roster' | 'book' = 'roster';
+  let page = 'base';
 
-  function partnerFor(c: Creature): Creature | undefined {
-    return s.creatures.filter((o) => canFuse(c, o)).sort((a, b) => Number(b.species === c.species) - Number(a.species === c.species) || a.rarity - b.rarity || a.level - b.level)[0];
+  /** Partenaires possibles : tous les Hatchlets de mêmes étoiles, jumeaux d'abord, légendaires en dernier. */
+  function partnersFor(c: Creature): Creature[] {
+    const el = SPECIES_BY_ID[c.species].element;
+    const rank = (o: Creature) => (SPECIES_BY_ID[o.species].legendary ? 4 : 0) + (o.species === c.species ? 0 : SPECIES_BY_ID[o.species].element === el ? 1 : 2);
+    return s.creatures.filter((o) => canFuse(c, o)).sort((x, y) => rank(x) - rank(y) || x.rarity - y.rarity || x.level - y.level);
+  }
+
+  /** Choix du partenaire, avec l'aperçu du résultat (silhouette tant qu'il n'est pas découvert). */
+  function pickPartner(c: Creature, closeParent: () => void) {
+    ctx.modal((close) => {
+      const list = h('div', { class: 'fuse-list' });
+      for (const o of partnersFor(c).slice(0, 60)) {
+        const out = SPECIES_BY_ID[fusionResult(c, o)];
+        const known = discovered(s, out.id);
+        const rarity = Math.max(c.rarity, o.rarity);
+        list.append(h('button', { class: 'fuse-row', onclick: async () => {
+          const r = fuse(s, c.id, o.id, ctx.now(), ctx.rng);
+          if (!r.ok || !r.creature) return;
+          ctx.sfx('fuse'); ctx.save(); close(); closeParent();
+          await reveal(ctx, r.creature, 'fuse', { lucky: r.lucky, isNew: r.isNew });
+          ctx.refresh();
+        } },
+        h('span', { class: 'fuse-in', style: `--rc:${RARITIES[o.rarity].color}` }, img(creatureImage(o.species, o.rarity, o.stars), 'cimg'),
+          h('small', null, SPECIES_BY_ID[o.species].name), h('small', { class: 'muted' }, `${t('Lv')} ${o.level}${s.team.includes(o.id) ? ` · ${t('Team')}` : ''}`)),
+        h('b', { class: 'fuse-arrow' }, '→'),
+        h('span', { class: 'fuse-in', style: `--rc:${RARITIES[rarity].color}` }, img(known ? creatureImage(out.id, rarity, c.stars + 1) : silhouetteImage(out.id), 'cimg'),
+          h('small', null, known ? out.name : '???'),
+          h('small', { class: out.parents && !known ? 'secret' : 'muted' }, out.parents && !known ? t('Secret recipe!') : `★${c.stars + 1}`))));
+      }
+      return h('div', { class: 'dlg' }, h('h3', null, `${t('Fuse')} ${SPECIES_BY_ID[c.species].name} ★${c.stars}`), h('p', { class: 'muted small' }, t('Pick a partner with the same stars.')), list, button(t('Cancel'), close, 'ghost'));
+    });
+  }
+
+  function nextForm(c: Creature): HTMLElement | null {
+    const sp = SPECIES_BY_ID[c.species];
+    const at = sp.legendary || sp.tier === 3 ? 0 : c.stars < B.evolveStars ? B.evolveStars : B.finalStars;
+    return at ? h('small', { class: 'muted next-form' }, `${t(at === B.evolveStars ? 'Evolves at' : 'Final form at')} ★${at}`) : null;
   }
 
   function detail(id: number) {
@@ -31,7 +67,7 @@ export function teamScreen(ctx: Ctx): Screen {
         clear(body);
         const sp = SPECIES_BY_ID[c.species], st = creatureStats(c), rar = RARITIES[c.rarity];
         const cap = levelCap(c.stars), cost = feedCost(c);
-        const partner = partnerFor(c);
+        const partners = partnersFor(c).length;
         const inTeam = s.team.indexOf(c.id);
         body.append(
           h('div', { class: 'detail-top' },
@@ -40,6 +76,7 @@ export function teamScreen(ctx: Ctx): Screen {
               h('h2', null, sp.name),
               h('div', { class: 'rar', style: `color:${rar.color}` }, t(rar.name)),
               stars(c.stars),
+              nextForm(c),
               h('div', { class: 'tags' },
                 h('span', { class: 'tag', style: `background:${ELEMENT_COLOR[sp.element]}` }, ic(sp.element as IconName), t(sp.element)),
                 h('span', { class: 'tag role' }, roleIcon(sp.role), t(sp.role[0].toUpperCase() + sp.role.slice(1))),
@@ -53,14 +90,7 @@ export function teamScreen(ctx: Ctx): Screen {
             c.level >= cap
               ? h('div', { class: 'hint' }, t('MAX LEVEL'), ' · ', t('Fuse to raise the cap'))
               : button([t('Feed'), ' ', chip('berry', cost)], () => feedOnce(c), 'primary', false),
-            button([t('Fuse'), partner ? ` (${t(RARITIES[partner.rarity].name)} ${t('Lv')} ${partner.level})` : ''], async () => {
-              if (!partner) { ctx.toast(t('No pair to fuse')); ctx.sfx('error'); return; }
-              const r = fuse(s, c.id, partner.id, ctx.now(), ctx.rng);
-              if (!r.ok || !r.creature) return;
-              ctx.sfx('fuse'); ctx.save(); close();
-              await reveal(ctx, r.creature, 'fuse', { lucky: r.lucky });
-              ctx.refresh();
-            }, 'accent', !partner)),
+            button(t('Fuse'), () => pickPartner(c, close), 'accent', !partners)),
           h('div', { class: 'btn-row wrap' },
             inTeam >= 0
               ? button(t('Remove from team'), () => { s.team[inTeam] = null; ctx.save(); ctx.refresh(); paint(); }, 'small')
@@ -120,26 +150,43 @@ export function teamScreen(ctx: Ctx): Screen {
     root!.append(grid);
   }
 
+  const PAGES = [
+    { id: 'base', name: 'Hatchlets', hint: 'Find a species in all 5 rarities to earn Gems.', has: (sp: SpeciesDef) => !sp.tier },
+    { id: 'evolved', name: 'Evolutions', hint: 'Fuse two ★2 of these elements. The first one gives its role.', has: (sp: SpeciesDef) => sp.tier === 2 && !sp.parents },
+    { id: 'secret', name: 'Secret recipes', hint: 'Fuse exactly these two species at ★2. Their names appear once you have found them.', has: (sp: SpeciesDef) => !!sp.parents },
+    { id: 'final', name: 'Final forms', hint: 'Fuse two ★4 of these elements. The first one decides: attack or support.', has: (sp: SpeciesDef) => sp.tier === 3 },
+  ];
+
+  /** Recette affichée sous une forme évoluée. */
+  function recipe(sp: SpeciesDef): HTMLElement {
+    if (sp.parents) return h('span', { class: 'recipe' }, sp.parents.map((p) => (discovered(s, p) ? SPECIES_BY_ID[p].name : '???')).join(' + '));
+    const [x, y] = sp.pair!.split('+') as IconName[];
+    return h('span', { class: 'recipe' }, ic(x), '+', ic(y), h('i', { class: 'sep' }), sp.tier === 3 ? ic(sp.role === 'striker' || sp.role === 'mage' ? 'sword' : 'shield') : roleIcon(sp.role));
+  }
+
+  function bookCell(sp: SpeciesDef): HTMLElement {
+    const top = [4, 3, 2, 1, 0].find((r) => s.dex[`${sp.id}:${r}`]);
+    const known = top !== undefined;
+    let foot: HTMLElement;
+    if (sp.tier) foot = recipe(sp);
+    else if (!s.dexClaimed[sp.id] && dexSetComplete(s, sp.id)) foot = button(chip('gem', DEX_SET_REWARD.gems ?? 0), () => { if (claimDex(s, sp.id).ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } }, 'primary small');
+    else foot = h('span', { class: 'pips' }, ...RARITIES.map((rar, r) => h('i', { style: s.dex[`${sp.id}:${r}`] ? `background:${rar.color}` : '' })));
+    return h('div', { class: `bcell${known ? '' : ' unk'}`, style: known ? `--rc:${RARITIES[top].color}` : '' },
+      img(known ? creatureImage(sp.id, top, 1) : silhouetteImage(sp.id), 'cimg'), h('small', null, known ? sp.name : '???'), foot);
+  }
+
   function renderBook() {
-    root!.append(h('p', { class: 'muted small' }, t('Find a species in all 5 rarities to earn Gems.')));
+    const cur = PAGES.find((p) => p.id === page)!;
+    root!.append(h('div', { class: 'book-pages' }, ...PAGES.map((p) => {
+      const all = SPECIES.filter(p.has);
+      return h('button', { class: p.id === page ? 'on' : '', onclick: () => { page = p.id; ctx.refresh(); } }, t(p.name), h('small', null, `${all.filter((sp) => discovered(s, sp.id)).length}/${all.length}`));
+    })), h('p', { class: 'muted small' }, t(cur.hint)));
+    const list = SPECIES.filter(cur.has);
+    if (cur.id === 'secret' || cur.id === 'final') { root!.append(h('div', { class: `book-cells${cur.id === 'secret' ? ' wide' : ''}` }, ...list.map(bookCell))); return; }
     for (const el of ['leaf', 'flame', 'wave', 'spark'] as const) {
-      const list = SPECIES.filter((sp) => sp.element === el);
-      const bestOf = (id: string) => [4, 3, 2, 1, 0].find((r) => s.dex[`${id}:${r}`]);
-      const found = list.filter((sp) => bestOf(sp.id) !== undefined).length;
-      const cells = h('div', { class: 'book-cells' });
-      for (const sp of list) {
-        const top = bestOf(sp.id);
-        const known = top !== undefined;
-        const claimable = !s.dexClaimed[sp.id] && dexSetComplete(s, sp.id);
-        const pips = h('span', { class: 'pips' }, ...RARITIES.map((rar, r) => h('i', { style: s.dex[`${sp.id}:${r}`] ? `background:${rar.color}` : '' })));
-        cells.append(h('div', { class: `bcell${known ? '' : ' unk'}`, style: known ? `--rc:${RARITIES[top].color}` : '' },
-          img(known ? creatureImage(sp.id, top, 1) : silhouetteImage(sp.id), 'cimg'),
-          h('small', null, known ? sp.name : '???'),
-          claimable
-            ? button(chip('gem', DEX_SET_REWARD.gems ?? 0), () => { if (claimDex(s, sp.id).ok) { ctx.sfx('coin'); ctx.save(); ctx.refresh(); } }, 'primary small')
-            : pips));
-      }
-      root!.append(h('div', { class: 'row-between' }, h('h3', { class: 'h3i' }, ic(el), t(el[0].toUpperCase() + el.slice(1))), h('b', { class: 'muted' }, `${found}/${list.length}`)), cells);
+      const part = list.filter((sp) => sp.element === el);
+      root!.append(h('div', { class: 'row-between' }, h('h3', { class: 'h3i' }, ic(el), t(el[0].toUpperCase() + el.slice(1))), h('b', { class: 'muted' }, `${part.filter((sp) => discovered(s, sp.id)).length}/${part.length}`)),
+        h('div', { class: 'book-cells' }, ...part.map(bookCell)));
     }
   }
 

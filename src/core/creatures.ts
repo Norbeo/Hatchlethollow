@@ -1,6 +1,6 @@
 import { B } from './balance';
-import { SPECIES_BY_ID } from './data';
-import type { Creature, Element, Role } from './types';
+import { SPECIES, SPECIES_BY_ID, type SpeciesDef } from './data';
+import type { Creature, Element, Role, SpeciesId } from './types';
 
 export interface CreatureStats { hp: number; atk: number; interval: number; armor: number; role: Role; element: Element }
 
@@ -24,18 +24,54 @@ export function feedCost(c: Creature): number {
 }
 
 export function canFuse(a: Creature, b: Creature): boolean {
-  return a.id !== b.id && elementOf(a) === elementOf(b) && a.stars === b.stars && a.stars < B.maxStars;
+  return a.id !== b.id && a.stars === b.stars && a.stars < B.maxStars;
 }
 
-/** Deux Hatchlets du même élément et du même nombre d'étoiles peuvent fusionner (le résultat garde l'espèce du premier). */
+/** Groupe utilisé par « Tout fusionner » : même élément et mêmes étoiles. À la main, tous les éléments se mélangent. */
 export function fusionKey(c: Creature): string { return `${elementOf(c)}:${c.stars}`; }
 function elementOf(c: Creature): string { return SPECIES_BY_ID[c.species].element; }
 
-/** Groupes de créatures qui ont au moins une paire fusionnable. */
+const ELS: Element[] = ['leaf', 'flame', 'wave', 'spark'];
+const pairKey = (a: Element, b: Element) => [a, b].sort((x, y) => ELS.indexOf(x) - ELS.indexOf(y)).join('+');
+const find = (f: (s: SpeciesDef) => boolean) => SPECIES.find(f)!;
+
+/**
+ * Espèce obtenue en fusionnant a et b. ★2 : l'espèce de a. ★3-4 : recette secrète, sinon hybride (paire d'éléments + rôle de a).
+ * ★5-7 : forme finale (paire d'éléments + camp attaque/soutien de a). Une légendaire n'évolue pas et l'emporte toujours.
+ */
+export function fusionResult(a: Creature, b: Creature): SpeciesId {
+  const A = SPECIES_BY_ID[a.species], C = SPECIES_BY_ID[b.species];
+  if (A.legendary) return A.id;
+  if (C.legendary) return C.id;
+  const stars = a.stars + 1;
+  if (stars < B.evolveStars) return A.id;
+  if (stars < B.finalStars) {
+    if (A.tier) return A.id;
+    if (C.tier) return C.id;
+    const secret = SPECIES.find((s) => s.parents && ((s.parents[0] === A.id && s.parents[1] === C.id) || (s.parents[0] === C.id && s.parents[1] === A.id)));
+    return secret ? secret.id : hybridOf(pairKey(A.element, C.element), A.role);
+  }
+  if (A.tier === 3) return A.id;
+  if (C.tier === 3) return C.id;
+  return finalOf(A.pair && A.pair === C.pair ? A.pair : pairKey(A.element, C.element), A.role);
+}
+const hybridOf = (pair: string, role: Role) => find((s) => s.tier === 2 && !s.parents && s.pair === pair && s.role === role).id;
+const isAttack = (r: Role) => r === 'striker' || r === 'mage';
+const finalOf = (pair: string, role: Role) => find((s) => s.tier === 3 && s.pair === pair && isAttack(s.role) === isAttack(role)).id;
+
+/** Sauvegardes d'avant les évolutions : donne à une espèce de base déjà ★3+ la forme qu'elle aurait dû prendre. */
+export function evolvedSpecies(c: Creature): SpeciesId {
+  const sp = SPECIES_BY_ID[c.species];
+  if (sp.legendary || sp.tier || c.stars < B.evolveStars) return sp.id;
+  const pair = pairKey(sp.element, sp.element);
+  return c.stars < B.finalStars ? hybridOf(pair, sp.role) : finalOf(pair, sp.role);
+}
+
+/** Groupes de créatures qui ont au moins une paire fusionnable (les légendaires ne sont jamais fusionnées automatiquement). */
 export function fusablePairs(list: Creature[]): Map<string, Creature[]> {
   const groups = new Map<string, Creature[]>();
   for (const c of list) {
-    if (c.stars >= B.maxStars) continue;
+    if (c.stars >= B.maxStars || SPECIES_BY_ID[c.species].legendary) continue;
     const k = fusionKey(c);
     const g = groups.get(k) ?? [];
     g.push(c);

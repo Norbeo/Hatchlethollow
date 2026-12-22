@@ -12,7 +12,20 @@ export type SpeciesId =
   | 'honeybun' | 'mistfin' | 'cinderlamb' | 'thunderhop' | 'mossling' | 'pebblet' | 'lunamew' | 'sunpip'
   | 'cloudlamb' | 'magmaduck' | 'reefray' | 'gemlynx' | 'icepeng' | 'torchmouse' | 'dewdrop' | 'starfin' | 'cottonbat' | 'peachpup' | 'lanternail' | 'kelpkit' | 'quartzbug' | 'cometkit' | 'sparkpig' | 'blazefinch'
   | 'kindlefawn' | 'toastlet' | 'wickowl' | 'bubbleseal' | 'pearloyster' | 'mintotter' | 'halobun' | 'lumifrog'
-  | 'sylvanthos' | 'gaiaroot' | 'solarion' | 'ashenphoenix' | 'tidalune' | 'coralisse' | 'stormaris' | 'auroraeon';
+  | 'sylvanthos' | 'gaiaroot' | 'solarion' | 'ashenphoenix' | 'tidalune' | 'coralisse' | 'stormaris' | 'auroraeon'
+  | 'cocoapup' | 'cinderbee' | 'pyrogecko' | 'coralfin' | 'tidepup' | 'zapcrab' | 'prismoose' | 'ionbun'
+  // évolutions
+  | 'thornfang' | 'petalune' | 'barkguard' | 'dewbloom' | 'blazefang' | 'cindermage' | 'forgeguard' | 'hearthling'
+  | 'riptide' | 'moonwave' | 'shellguard' | 'brookling' | 'thunderpaw' | 'staticat' | 'ionshell' | 'auraling'
+  | 'pyreleaf' | 'cinderbloom' | 'charbark' | 'warmsprout' | 'reedsnap' | 'lotusage' | 'mangroot' | 'mistbloom'
+  | 'sparkvine' | 'lumishroom' | 'thundertrunk' | 'fireflora' | 'steamjet' | 'geysermage' | 'kettlerock' | 'hotspring'
+  | 'plasmaw' | 'solarflare' | 'furnacore' | 'sunspark' | 'stormray' | 'squallmage' | 'buoyvolt' | 'rainglow'
+  | 'sproutflare' | 'fumewisp' | 'stormdrop' | 'voltsprout' | 'smokebun' | 'prismbubble' | 'moonmoth' | 'twinfox'
+  | 'blizzardpuff' | 'isleturtle' | 'lightowl' | 'honeyberry' | 'cosmochick' | 'abyssray' | 'desertling' | 'ampelope'
+  | 'harvestling' | 'lumijelly' | 'geodemole' | 'fluffcloud' | 'stargem' | 'kelpseal' | 'angelbun' | 'pondprince'
+  | 'hearthfawn' | 'brookotter' | 'prismbug' | 'peachpig' | 'thornlord' | 'worldoak' | 'infernyx' | 'emberglow'
+  | 'leviatide' | 'aquahaven' | 'tempestor' | 'lumiara' | 'wildfirex' | 'autumnara' | 'bayoukrak' | 'lilyveil'
+  | 'voltgrove' | 'glowstag' | 'steamlord' | 'geyserine' | 'solarcrown' | 'heliabell' | 'cyclonar' | 'rainbowa';
 export type EnemyKind = 'grumblin' | 'spitto' | 'rumblo' | 'grumblord'
    | 'meadowking' | 'sporemother' | 'tidecrab' | 'magmaw' | 'frostbeard' | 'gummadrake' | 'dunescorpio' | 'stormemperor'
   | 'snowgrub' | 'gumdrake' | 'sandsnap' | 'puffstorm' | 'icicrawler' | 'jellimimic' | 'dustwisp' | 'thundermite'
@@ -22,7 +35,7 @@ export interface Creature {
   id: number;
   species: SpeciesId;
   rarity: number; // 0..4
-  stars: number; // 1..5
+  stars: number; // 1..7 (★1-2 base, ★3-4 évoluée, ★5-7 finale)
   level: number;
 }
 
