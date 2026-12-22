@@ -124,8 +124,9 @@ export const RARITIES: RarityDef[] = [
 export const ELEMENT_COLOR: Record<Element, string> = {
   leaf: '#58c26a', flame: '#ff7a3d', wave: '#4aa8ff', spark: '#f5c518',
 };
-/** Qui bat qui : leaf > wave > flame > leaf. */
-export const ELEMENT_BEATS: Partial<Record<Element, Element>> = { leaf: 'wave', wave: 'flame', flame: 'leaf' };
+/** Qui bat qui, en boucle : étincelle > vague > flamme > feuille > étincelle. */
+export const ELEMENT_BEATS: Record<Element, Element> = { spark: 'wave', wave: 'flame', flame: 'leaf', leaf: 'spark' };
+export const beatenBy = (e: Element): Element => (Object.keys(ELEMENT_BEATS) as Element[]).find((k) => ELEMENT_BEATS[k] === e)!;
 
 export const EGG_TYPES: EggType[] = ['plain', 'shiny', 'starry', 'leaf', 'flame', 'wave', 'spark'];
 /** Œufs d'élément : ne donnent que des créatures de leur élément. */
@@ -151,6 +152,19 @@ export const ENEMY_NAMES: Record<EnemyKind, string> = {
   mossbat: 'Mossbat', stonepup: 'Stonepup', sludgey: 'Sludgey', bonelet: 'Bonelet', emberimp: 'Emberimp', frostlump: 'Frostlump', cloudling: 'Cloudling', gloomcap: 'Gloomcap',
 };
 
+/** Attaque spéciale de chaque boss (lancée quand son énergie est pleine). */
+export type BossSkill = 'rally' | 'spores' | 'shell' | 'eruption' | 'freeze' | 'sticky' | 'sting' | 'storm';
+export const BOSS_SKILLS: Partial<Record<EnemyKind, { skill: BossSkill; name: string; desc: string }>> = {
+  meadowking: { skill: 'rally', name: 'Royal Rally!', desc: 'Heals himself and his minions.' },
+  sporemother: { skill: 'spores', name: 'Toxic Spores!', desc: 'Poisons your whole team.' },
+  tidecrab: { skill: 'shell', name: 'Pearl Shell!', desc: 'Hides behind a thick shield.' },
+  magmaw: { skill: 'eruption', name: 'Eruption!', desc: 'Burns your whole team at once.' },
+  frostbeard: { skill: 'freeze', name: 'Deep Freeze!', desc: 'Freezes your best attacker.' },
+  gummadrake: { skill: 'sticky', name: 'Sticky Syrup!', desc: 'Slows your team and heals himself.' },
+  dunescorpio: { skill: 'sting', name: 'Deadly Sting!', desc: 'Strikes your weakest Hatchlet very hard.' },
+  stormemperor: { skill: 'storm', name: 'Thunderstorm!', desc: 'Throws a volley of lightning bolts.' },
+};
+
 /* ------------------------------ Missions ------------------------------ */
 export type StatKey =
   | 'hatched' | 'merged' | 'fed' | 'wins' | 'ads' | 'eggsBought' | 'idleCollects' | 'bossKills';
@@ -173,7 +187,7 @@ export const MISSIONS_PER_DAY = 4;
 export const DAILY_CHEST: Reward = { gems: 15, eggs: { shiny: 1 } };
 
 /* ------------------------------ Succès ------------------------------ */
-export type AchStat = StatKey | 'dex' | 'maxStars' | 'zones' | 'epicFound' | 'legendFound' | 'loginStreak';
+export type AchStat = StatKey | 'dex' | 'maxStars' | 'zones' | 'epicFound' | 'legendFound' | 'loginStreak' | 'tower';
 export interface AchDef { id: string; name: string; stat: AchStat; tiers: { target: number; gems: number }[] }
 export const ACHIEVEMENTS: AchDef[] = [
   { id: 'hatcher', name: 'Egg Whisperer', stat: 'hatched', tiers: [{ target: 10, gems: 10 }, { target: 100, gems: 30 }, { target: 500, gems: 100 }] },
@@ -181,7 +195,8 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'feeder', name: 'Snack Master', stat: 'fed', tiers: [{ target: 50, gems: 10 }, { target: 500, gems: 40 }, { target: 3000, gems: 100 }] },
   { id: 'fighter', name: 'Meadow Defender', stat: 'wins', tiers: [{ target: 25, gems: 10 }, { target: 250, gems: 40 }, { target: 2000, gems: 120 }] },
   { id: 'zones', name: 'Explorer', stat: 'zones', tiers: [{ target: 1, gems: 15 }, { target: 4, gems: 50 }, { target: 8, gems: 150 }] },
-  { id: 'dex', name: 'Collector', stat: 'dex', tiers: [{ target: 8, gems: 15 }, { target: 20, gems: 50 }, { target: 40, gems: 150 }] },
+  { id: 'dex', name: 'Collector', stat: 'dex', tiers: [{ target: 8, gems: 15 }, { target: 20, gems: 50 }, { target: 40, gems: 150 }, { target: 80, gems: 200 }, { target: 120, gems: 250 }, { target: 179, gems: 500 }] },
+  { id: 'tower', name: 'Tower Climber', stat: 'tower', tiers: [{ target: 10, gems: 20 }, { target: 25, gems: 50 }, { target: 50, gems: 100 }, { target: 100, gems: 200 }] },
   { id: 'stars', name: 'Shooting Star', stat: 'maxStars', tiers: [{ target: 3, gems: 10 }, { target: 5, gems: 40 }, { target: 7, gems: 150 }] },
   { id: 'epic', name: 'Purple Patch', stat: 'epicFound', tiers: [{ target: 1, gems: 15 }, { target: 10, gems: 60 }] },
   { id: 'legend', name: 'Golden Touch', stat: 'legendFound', tiers: [{ target: 1, gems: 50 }, { target: 5, gems: 150 }] },

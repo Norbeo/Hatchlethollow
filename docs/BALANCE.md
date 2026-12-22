@@ -51,3 +51,10 @@ Total: 2151 combats (2053 victoires), éclos 2679, fusions 2627 (chanceuses 195)
 | Débit d'œufs | `eggs.*.seconds`, `adSpeedFraction`, `boostHatchMult` | Rythme de collection |
 | Taux d'éclosion | `odds`, `pityShiny`, `pityStarry` | Cotes affichées dans le jeu |
 | Idle | `idleFactor`, `idleCapHours*` | Gains hors-ligne |
+
+## Tour, ascension, éléments et boss (22/12)
+- **Tour infinie** : ouverte à 20 étapes. Difficulté = étape 14 + 0,6 par étage jusqu'à l'étage 100, puis + 0,2. Bonus permanent +2 % PV/ATK tous les 10 étages.
+- **Ascension** : ★7 + ★7 = ★7 +1 (+10 % PV/ATK chacune, sans limite). Sans elle, la Tour plafonnait à l'étage ~138 dès le 14e jour.
+- Simulation (graine 2) : profil « Engaged » étage ~199 à J14, ~229 à J30, ~279 à J90 ; « Casual + ads » ~109 à J14, ~189 à J30, ~229 à J90.
+- **Éléments** en boucle : étincelle > vague > flamme > feuille > étincelle (+25 % / -20 %).
+- **Boss** : statistiques et attaque spéciale propres à chacun (`BOSS_SKILLS`).

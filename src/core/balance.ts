@@ -21,6 +21,7 @@ export const B = {
   luckyMergeChance: 0.1,
   maxStars: 7,
   evolveStars: 3, // première évolution
+  ascBonus: 0.1, // PV et ATK par ascension (★7 + ★7)
   finalStars: 5, // forme finale
 
   // nourrir
@@ -43,14 +44,14 @@ export const B = {
     spitto: { role: 'mage', hp: 45, atk: 10, interval: 1.6 },
     rumblo: { role: 'guardian', hp: 160, atk: 8, interval: 1.8 },
     grumblord: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
-    meadowking: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
-    sporemother: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
-    tidecrab: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
-    magmaw: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
-    frostbeard: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
-    gummadrake: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
-    dunescorpio: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
-    stormemperor: { role: 'mage', hp: 700, atk: 14, interval: 1.4 },
+    meadowking: { role: 'mage', hp: 680, atk: 13, interval: 1.4 },
+    sporemother: { role: 'mage', hp: 640, atk: 12, interval: 1.4 },
+    tidecrab: { role: 'guardian', hp: 720, atk: 22, interval: 1.6 },
+    magmaw: { role: 'mage', hp: 620, atk: 14, interval: 1.6 },
+    frostbeard: { role: 'mage', hp: 720, atk: 13, interval: 1.5 },
+    gummadrake: { role: 'mage', hp: 700, atk: 13.5, interval: 1.4 },
+    dunescorpio: { role: 'striker', hp: 600, atk: 20, interval: 0.95 },
+    stormemperor: { role: 'mage', hp: 720, atk: 14, interval: 1.3 },
     snowgrub: { role: 'striker', hp: 70, atk: 7, interval: 1.2 },
     gumdrake: { role: 'striker', hp: 65, atk: 7.5, interval: 1.1 },
     sandsnap: { role: 'guardian', hp: 150, atk: 8, interval: 1.8 },
@@ -72,6 +73,18 @@ export const B = {
   enemyEase: (idx: number) => (idx < 6 ? 0.4 + 0.1 * idx : 1),
   enemyScale: (idx: number) => Math.pow(1.075, idx),
   enemyAtkScale: (idx: number) => Math.pow(1.075, idx),
+
+  // Tour infinie : le 1er étage vaut l'étape `towerStart`, puis chaque étage ajoute `towerStep` étape de difficulté.
+  towerUnlock: 20,
+  towerStart: 14,
+  towerStep: 0.6,
+  towerSoft: 100,       // au-delà, la pente s’adoucit : l’ascension permet toujours d’avancer
+  towerStepLate: 0.2,
+  towerFloorGems: 2,
+  towerBossGems: 15,
+  towerBonusPer10: 0.02, // bonus permanent de PV et d'ATK pour tous les Hatchlets, tous les 10 étages
+  towerDailyPer10: 3,    // gemmes par jour, tous les 10 étages…
+  towerDailyMax: 30,     // …dans cette limite
 
   // récompenses
   stageBerries: (idx: number) => Math.round(14 * Math.pow(1.09, idx)),

@@ -3,15 +3,15 @@
  * (la simulation d'équilibrage et les tests peuvent donc remonter le temps).
  */
 import { B, TOTAL_STAGES, STAGES_PER_ZONE } from './balance';
-import { isBossStage } from './battle';
+import { elementMult, isBossStage, isTowerBoss, towerLevel, zoneOf } from './battle';
 import { canFuse, creatureStats, feedCost, fusablePairs, fusionResult, levelCap, powerOf } from './creatures';
 import {
   ACHIEVEMENTS, DAILY_CHEST, DEX_SET_REWARD, ELEMENT_EGGS, EVENT_DAYS, EVENTS, LOGIN_REWARDS, MISSION_POOL,
-  MISSIONS_PER_DAY, PRODUCTS, SPECIES, type AchStat, type EventDef, type StatKey,
+  MISSIONS_PER_DAY, PRODUCTS, SPECIES, SPECIES_BY_ID, ZONE_DEFS, type AchStat, type EventDef, type StatKey,
 } from './data';
 import { makeRng, pickWeighted, type Rng } from './rng';
 import { dayIndex } from './state';
-import type { Creature, EggType, GameState, Reward, Role } from './types';
+import type { Creature, EggType, Element, GameState, Reward, Role } from './types';
 
 export interface Result { ok: boolean; reason?: string }
 
@@ -75,7 +75,7 @@ export function ensureDay(s: GameState, now: number): boolean {
     usedStats.add(m.stat);
     missions.push({ id: m.id, progress: 0, claimed: false });
   }
-  s.daily = { day: d, missions, chestClaimed: false, adEggsToday: 0, adEggReadyAt: 0, vipClaimed: false };
+  s.daily = { day: d, missions, chestClaimed: false, adEggsToday: 0, adEggReadyAt: 0, vipClaimed: false, towerClaimed: false };
   s.login.streak = s.login.lastDay === d - 1 ? s.login.streak + 1 : 1;
   s.login.lastDay = d;
   return true;
@@ -86,6 +86,7 @@ export function achValue(s: GameState, stat: AchStat): number {
     case 'dex': return dexCount(s);
     case 'zones': return Math.floor(s.cleared / STAGES_PER_ZONE);
     case 'loginStreak': return s.login.streak;
+    case 'tower': return s.tower.best;
     case 'maxStars': return s.stats.maxStars;
     default: return (s.stats as unknown as Record<string, number>)[stat] ?? 0;
   }
@@ -119,8 +120,10 @@ export function rollEgg(s: GameState, type: EggType, rng: Rng): Creature {
   return { id: s.nextId++, species, rarity: r, stars: 1, level: 1 };
 }
 
-export function autoTeam(s: GameState) {
-  const sorted = [...s.creatures].sort((a, b) => powerOf(b) - powerOf(a));
+/** Meilleure équipe contre l'élément dominant de l'étape en cours (ou de `foe`). */
+export function autoTeam(s: GameState, foe: Element = ZONE_DEFS[Math.min(7, zoneOf(s.farm))].element) {
+  const score = (c: Creature) => powerOf(c) * Math.pow(elementMult(SPECIES_BY_ID[c.species].element, foe), 0.7);
+  const sorted = [...s.creatures].sort((a, b) => score(b) - score(a));
   const chosen: Creature[] = [];
   const take = (role: Role) => {
     const c = sorted.find((x) => creatureStats(x).role === role && !chosen.includes(x));
@@ -237,6 +240,17 @@ export function feed(s: GameState, id: number, now: number): Result {
   return { ok: true };
 }
 
+/** Nourrit jusqu'à n niveaux, tant que les baies suffisent. Renvoie le nombre de niveaux gagnés. */
+export function feedMany(s: GameState, id: number, n: number, now: number): number {
+  let done = 0;
+  while (done < n && feed(s, id, now).ok) done++;
+  return done;
+}
+
+export function setLocked(s: GameState, id: number, on: boolean) {
+  s.creatures = s.creatures.map((c) => (c.id === id ? { ...c, locked: on || undefined } : c));
+}
+
 export function fuse(s: GameState, aId: number, bId: number, now: number, rng: Rng): { ok: boolean; reason?: string; creature?: Creature; lucky?: boolean; isNew?: boolean } {
   const a = byId(s, aId), b = byId(s, bId);
   if (!a || !b || !canFuse(a, b)) return { ok: false, reason: 'invalid' };
@@ -245,7 +259,8 @@ export function fuse(s: GameState, aId: number, bId: number, now: number, rng: R
   if (a.rarity === b.rarity && rarity < 4 && rng() < B.luckyMergeChance + (activeEvent(now).def.luckyBonus ?? 0)) {
     rarity++; lucky = true; s.stats.luckyMerges++;
   }
-  const res: Creature = { id: s.nextId++, species: fusionResult(a, b), rarity, stars: a.stars + 1, level: Math.max(a.level, b.level) };
+  const res: Creature = { id: s.nextId++, species: fusionResult(a, b), rarity, stars: Math.min(B.maxStars, a.stars + 1), level: Math.max(a.level, b.level) };
+  if (a.stars >= B.maxStars) res.asc = (a.asc ?? 0) + (b.asc ?? 0) + 1;
   const idx = s.team.findIndex((t) => t === a.id || t === b.id);
   s.team = s.team.map((t) => (t === a.id || t === b.id ? null : t));
   if (idx >= 0) s.team[idx] = res.id;
@@ -276,6 +291,7 @@ export function release(s: GameState, id: number): { ok: boolean; reason?: strin
   const c = byId(s, id);
   if (!c) return { ok: false, reason: 'missing' };
   if (s.team.includes(id)) return { ok: false, reason: 'team' };
+  if (c.locked) return { ok: false, reason: 'locked' };
   const n = Math.round(B.releaseBerryUnits[c.stars - 1] * berryUnit(s) * (1 + c.rarity * 0.5));
   s.creatures = s.creatures.filter((x) => x.id !== id);
   s.berries += n;
@@ -396,6 +412,38 @@ export function collectIdle(s: GameState, now: number, doubled: boolean): number
   s.idleSince = now;
   track(s, 'idleCollects', 1, now);
   return n;
+}
+
+/* ------------------------------ Tour infinie ------------------------------ */
+export const towerUnlocked = (s: GameState) => s.cleared >= B.towerUnlock;
+/** Multiplicateur permanent de PV et d'ATK gagné dans la Tour (valable aussi dans l'aventure). */
+export const towerMult = (s: GameState) => 1 + B.towerBonusPer10 * Math.floor(s.tower.best / 10);
+export const towerDaily = (s: GameState) => Math.min(B.towerDailyMax, B.towerDailyPer10 * Math.floor(s.tower.best / 10));
+
+/** Récompense de la première victoire à cet étage. */
+export function towerReward(floor: number): Reward {
+  const n = floor + 1;
+  const r: Reward = { berries: B.stageBerries(Math.round(towerLevel(floor))) * 3, gems: B.towerFloorGems };
+  if (isTowerBoss(floor)) { r.gems = B.towerBossGems; r.eggs = n % 50 === 0 ? { starry: 1 } : { shiny: 1 }; }
+  else if (n % 5 === 0) r.eggs = { plain: 2 };
+  return r;
+}
+
+export function completeTower(s: GameState, floor: number, win: boolean, now: number): { win: boolean; reward?: Reward; bonusUp: boolean } {
+  if (!win) { s.stats.losses++; return { win, bonusUp: false }; }
+  track(s, 'wins', 1, now);
+  if (isTowerBoss(floor)) track(s, 'bossKills', 1, now);
+  if (floor !== s.tower.best) return { win, bonusUp: false };
+  const before = towerMult(s);
+  s.tower.best++;
+  return { win, reward: grant(s, towerReward(floor)), bonusUp: towerMult(s) > before };
+}
+
+export function claimTowerDaily(s: GameState): Result {
+  if (s.daily.towerClaimed || !towerDaily(s)) return { ok: false };
+  s.daily.towerClaimed = true;
+  s.gems += towerDaily(s);
+  return { ok: true };
 }
 
 /* ------------------------------ Réclamations ------------------------------ */

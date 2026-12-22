@@ -15,9 +15,10 @@ export function chip(name: IconName, value: string | number, cls = '') {
   return h('span', { class: `chip ${cls}` }, ic(name), h('b', null, typeof value === 'number' ? fmt(value) : value));
 }
 
-export function stars(n: number, max = B.maxStars) {
+export function stars(n: number, max = B.maxStars, asc = 0) {
   const w = h('span', { class: 'stars' });
   for (let i = 0; i < max; i++) w.append(h('i', { class: i < n ? 'on' : '' }, '★'));
+  if (asc) w.append(h('b', { class: 'asc' }, `+${asc}`));
   return w;
 }
 
@@ -44,7 +45,8 @@ export function creatureCard(c: Creature, opts: { fusable?: boolean; selected?: 
   opts.fusable ? h('em', { class: 'badge' }, ic('bolt')) : null,
   img(creatureImage(c.species, c.rarity, c.stars), 'cimg'),
   h('span', { class: 'cdot' }, ic(sp.element as IconName)),
-  stars(c.stars, B.maxStars),
+  c.locked ? h('span', { class: 'clock' }, ic('lock')) : null,
+  stars(c.stars, B.maxStars, c.asc),
   h('span', { class: 'clv' }, `${t('Lv')} ${c.level}/${levelCap(c.stars)}`));
 }
 

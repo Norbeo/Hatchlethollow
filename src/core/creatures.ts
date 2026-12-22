@@ -9,7 +9,7 @@ export const levelCap = (stars: number) => B.levelCapPerStar * stars;
 export function creatureStats(c: Creature): CreatureStats {
   const sp = SPECIES_BY_ID[c.species];
   const base = B.roles[sp.role];
-  const m = B.rarityMult[c.rarity] * B.starMult[c.stars - 1] * (1 + B.levelStep * (c.level - 1));
+  const m = B.rarityMult[c.rarity] * B.starMult[c.stars - 1] * (1 + B.levelStep * (c.level - 1)) * (1 + B.ascBonus * (c.asc ?? 0));
   return { hp: Math.round(base.hp * m), atk: base.atk * m, interval: base.interval, armor: base.armor, role: sp.role, element: sp.element };
 }
 
@@ -23,8 +23,22 @@ export function feedCost(c: Creature): number {
   return Math.round(B.feedBase * Math.pow(B.feedGrowth, c.level - 1) * (1 + B.feedStarFactor * (c.stars - 1)));
 }
 
+/** Coût total des n prochains niveaux (n limité au niveau maximum). */
+export function feedCostFor(c: Creature, n: number): { levels: number; cost: number } {
+  const levels = Math.min(n, levelCap(c.stars) - c.level);
+  let cost = 0;
+  for (let i = 0; i < levels; i++) cost += feedCost({ ...c, level: c.level + i });
+  return { levels, cost };
+}
+/** Nombre de niveaux payables avec ces baies. */
+export function affordableLevels(c: Creature, berries: number): number {
+  let n = 0;
+  for (let left = berries; c.level + n < levelCap(c.stars); n++) { left -= feedCost({ ...c, level: c.level + n }); if (left < 0) break; }
+  return n;
+}
+
 export function canFuse(a: Creature, b: Creature): boolean {
-  return a.id !== b.id && a.stars === b.stars && a.stars < B.maxStars;
+  return a.id !== b.id && !a.locked && !b.locked && a.stars === b.stars;
 }
 
 /** Groupe utilisé par « Tout fusionner » : même élément et mêmes étoiles. À la main, tous les éléments se mélangent. */
@@ -43,7 +57,7 @@ export function fusionResult(a: Creature, b: Creature): SpeciesId {
   const A = SPECIES_BY_ID[a.species], C = SPECIES_BY_ID[b.species];
   if (A.legendary) return A.id;
   if (C.legendary) return C.id;
-  const stars = a.stars + 1;
+  const stars = Math.min(B.maxStars, a.stars + 1);
   if (stars < B.evolveStars) return A.id;
   if (stars < B.finalStars) {
     if (A.tier) return A.id;
@@ -71,7 +85,7 @@ export function evolvedSpecies(c: Creature): SpeciesId {
 export function fusablePairs(list: Creature[]): Map<string, Creature[]> {
   const groups = new Map<string, Creature[]>();
   for (const c of list) {
-    if (c.stars >= B.maxStars || SPECIES_BY_ID[c.species].legendary) continue;
+    if (c.locked || c.stars >= B.maxStars || SPECIES_BY_ID[c.species].legendary) continue;
     const k = fusionKey(c);
     const g = groups.get(k) ?? [];
     g.push(c);

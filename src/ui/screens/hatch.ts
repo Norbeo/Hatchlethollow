@@ -56,7 +56,7 @@ export function hatchScreen(ctx: Ctx): Screen {
   function pickEgg(slot: number) {
     ctx.modal((close) => {
       const list = h('div', { class: 'dlg' }, h('h3', null, t('Pick an egg to incubate')));
-      for (const e of ['starry', 'shiny', 'leaf', 'flame', 'wave', 'spark', 'plain'] as EggType[]) {
+      for (const e of (['starry', 'shiny', 'leaf', 'flame', 'wave', 'spark', 'plain'] as EggType[]).sort((a, b) => Number(s.eggs[b] > 0) - Number(s.eggs[a] > 0))) {
         list.append(h('button', { class: 'egg-row', disabled: s.eggs[e] <= 0, onclick: () => { if (startHatch(s, slot, e, ctx.now()).ok) { ctx.sfx('tap'); ctx.save(); close(); ctx.refresh(); } } },
           eggIcon(e), h('div', null, h('b', null, t(EGG_LABEL[e])), h('small', null, fmtTime(B.eggs[e].seconds))), h('b', null, `×${s.eggs[e]}`)));
       }

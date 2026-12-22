@@ -5,8 +5,8 @@
 import { B, TOTAL_STAGES, STAGES_PER_ZONE } from '../src/core/balance';
 import {
   achTier, autoFuseAll, autoTeam, buyEgg, canAdEgg, claimAch, claimChest, claimLogin, claimMission,
-  collectHatch, collectIdle, completeBattle, eggPrice, ensureDay, feed, grantAdEgg, idlePreview,
-  speedUpAd, activateBoost, startHatchAny, teamCreatures, effectiveSlots, release,
+  collectHatch, collectIdle, completeBattle, eggPrice, ensureDay, feed, fuse, grantAdEgg, idlePreview,
+  speedUpAd, activateBoost, claimTowerDaily, completeTower, towerMult, towerUnlocked, startHatchAny, teamCreatures, effectiveSlots, release,
 } from '../src/core/actions';
 import { createBattle, simulateBattle } from '../src/core/battle';
 import { powerOf, feedCost, levelCap } from '../src/core/creatures';
@@ -34,7 +34,7 @@ function run(p: Profile) {
   const rng = makeRng(Number(args.seed ?? 42));
   const s: GameState = migrate(null, now);
   if (p.vip) { s.vip = true; s.incubators.push(null); }
-  const log: { day: number; cleared: number; power: number; creatures: number }[] = [];
+  const log: { day: number; cleared: number; power: number; creatures: number; tower: number }[] = [];
   const zoneDay: (number | null)[] = Array(8).fill(null);
   let battles = 0, wins = 0, boostsToday = 0, boostDay = -1;
 
@@ -50,10 +50,16 @@ function run(p: Profile) {
     // éclosions
     for (let i = 0; i < effectiveSlots(s); i++) collectHatch(s, i, now, rng);
     autoFuseAll(s, now, rng);
+    // ascension : les ★7 hors équipe renforcent le meilleur ★7
+    for (;;) {
+      const max = s.creatures.filter((c) => c.stars === 7).sort((a, b) => powerOf(b) - powerOf(a));
+      if (max.length <= 4) break;
+      if (!fuse(s, max[max.length % 4].id, max[max.length - 1].id, now, rng).ok) break;
+    }
     // faire de la place : relâcher les ★5 hors équipe puis les plus faibles doublons non fusionnables
     if (s.creatures.length > s.rosterCap - 6) {
       const spare = s.creatures.filter((c) => !s.team.includes(c.id)).sort((a, b) => (b.stars === 7 ? 1 : 0) - (a.stars === 7 ? 1 : 0) || powerOf(a) - powerOf(b));
-      for (const c of spare) { if (s.creatures.length <= s.rosterCap - 12) break; if (c.stars === 7 || c.stars <= 2) release(s, c.id); }
+      for (const c of spare) { if (s.creatures.length <= s.rosterCap - 12) break; if (c.stars <= 2) release(s, c.id); }
     }
     // gemmes -> œufs shiny (sans toucher à une réserve)
     while (s.gems >= 40) { s.gems -= 40; s.eggs.shiny++; }
@@ -90,7 +96,7 @@ function run(p: Profile) {
       const team = teamCreatures(s);
       if (!team.length) { now += 20000; manage(); continue; }
       const idx = Math.min(s.farm, TOTAL_STAGES - 1);
-      const r = simulateBattle(team, idx, battles + 1);
+      const r = simulateBattle(team, idx, battles + 1, { mult: towerMult(s) });
       battles++;
       now += (r.time + 3) * 1000;
       if (p.ads && s.boostUntil < now + 120000 && boostsToday < 3) { activateBoost(s, now); boostsToday++; }
@@ -102,6 +108,17 @@ function run(p: Profile) {
       }
       manage();
     }
+    // Tour : on monte jusqu'à la première défaite
+    if (towerUnlocked(s)) {
+      claimTowerDaily(s);
+      for (let k = 0; k < 15; k++) {
+        const r = simulateBattle(teamCreatures(s), s.tower.best, battles + 1, { tower: true, mult: towerMult(s) });
+        battles++;
+        completeTower(s, s.tower.best, r.win, now);
+        if (!r.win) break;
+        manage();
+      }
+    }
   };
 
   for (let d = 0; d < DAYS; d++) {
@@ -110,7 +127,7 @@ function run(p: Profile) {
       session(p.minutes);
     }
     if ([0, 1, 2, 4, 6, 9, 13, 20, 29, 39, 59, 89].includes(d))
-      log.push({ day: d + 1, cleared: s.cleared, power: teamCreatures(s).reduce((a, c) => a + powerOf(c), 0), creatures: s.creatures.length });
+      log.push({ day: d + 1, cleared: s.cleared, power: teamCreatures(s).reduce((a, c) => a + powerOf(c), 0), creatures: s.creatures.length, tower: s.tower.best });
   }
   return { s, log, zoneDay, battles, wins };
 }
@@ -121,7 +138,7 @@ for (const p of PROFILES) {
   console.log(`\n=== ${p.name} — ${DAYS} jours ===`);
   console.log('Zone cleared (jour):', r.zoneDay.map(fmt).join(' | '));
   console.log('Jour: étapes terminées / puissance équipe / nb créatures');
-  console.log(r.log.map((l) => `  J${String(l.day).padStart(2)}: ${String(l.cleared).padStart(2)}/80  pow ${String(l.power).padStart(6)}  roster ${l.creatures}`).join('\n'));
+  console.log(r.log.map((l) => `  J${String(l.day).padStart(2)}: ${String(l.cleared).padStart(2)}/80  pow ${String(l.power).padStart(6)}  roster ${l.creatures}  tour ${l.tower}`).join('\n'));
   const st = r.s.stats;
   console.log(`Total: ${r.battles} combats (${r.wins} victoires), éclos ${st.hatched}, fusions ${st.merged} (chanceuses ${st.luckyMerges}), nourris ${st.fed}, ★max ${st.maxStars}, baies gagnées ${st.berriesEarned}, gemmes ${r.s.gems}`);
 }

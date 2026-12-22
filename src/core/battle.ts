@@ -1,5 +1,5 @@
 import { B, STAGES_PER_ZONE } from './balance';
-import { ELEMENT_BEATS, SPECIES_BY_ID, ZONE_DEFS } from './data';
+import { BOSS_SKILLS, ELEMENT_BEATS, SPECIES_BY_ID, ZONE_DEFS } from './data';
 import { creatureStats } from './creatures';
 import { makeRng, pickWeighted, type Rng } from './rng';
 import type { Creature, Element, EnemyKind, Role } from './types';
@@ -10,12 +10,14 @@ export interface BUnit {
   role: Role; element: Element;
   hp: number; maxHp: number; atk: number; interval: number; armor: number;
   cd: number; energy: number; shield: number; alive: boolean;
+  /** Effets des boss, en secondes restantes. */
+  stun: number; slow: number; poison: number; poisonDmg: number;
 }
 
 export type BEvent =
   | { t: 'hit'; from: number; to: number; dmg: number; mult: number }
   | { t: 'heal'; from: number; to: number; amt: number }
-  | { t: 'special'; from: number; role: Role }
+  | { t: 'special'; from: number; role: Role; name?: string }
   | { t: 'die'; uid: number }
   | { t: 'wave'; n: number }
   | { t: 'end'; win: boolean };
@@ -45,14 +47,24 @@ const ZONE_MINIONS: EnemyKind[][] = [
 
 export function isBossStage(idx: number) { return idx % STAGES_PER_ZONE === STAGES_PER_ZONE - 1; }
 
-export function buildWaves(idx: number): EnemySpec[][] {
-  const zone = Math.floor(idx / STAGES_PER_ZONE);
+/** Zones traversées par la Tour, un décor (et un élément dominant) tous les 5 étages. */
+const TOWER_ZONES = [0, 3, 2, 6, 1, 4, 5, 7];
+export const isTowerBoss = (floor: number) => floor % 10 === 9;
+export const towerZone = (floor: number) => (isTowerBoss(floor) ? Math.floor(floor / 10) % 8 : TOWER_ZONES[Math.floor(floor / 5) % 8]);
+export const zoneOf = (idx: number, tower = false) => (tower ? towerZone(idx) : Math.floor(idx / STAGES_PER_ZONE));
+export const bossOf = (idx: number, tower = false): EnemyKind | null => ((tower ? isTowerBoss(idx) : isBossStage(idx)) ? ZONE_BOSSES[zoneOf(idx, tower)] : null);
+export const towerLevel = (floor: number) => B.towerStart + B.towerStep * Math.min(floor, B.towerSoft) + B.towerStepLate * Math.max(0, floor - B.towerSoft);
+
+export function buildWaves(idx: number, tower = false): EnemySpec[][] {
+  const zone = zoneOf(idx, tower);
   const zdef = ZONE_DEFS[zone];
-  const r = makeRng(idx * 7919 + 13);
-  const base = idx < 3 ? 1 : Math.min(4, 2 + (zone >= 2 ? 1 : 0) + (zone >= 5 ? 1 : 0));
-  const boss = isBossStage(idx);
-  const hpS = B.enemyScale(idx) * B.enemyEase(idx);
-  const atkS = B.enemyAtkScale(idx) * B.enemyEase(idx);
+  const level = tower ? towerLevel(idx) : idx;
+  const r = makeRng(idx * 7919 + (tower ? 77 : 13));
+  const base = tower ? Math.min(4, 2 + Math.floor(idx / 20)) : idx < 3 ? 1 : Math.min(4, 2 + (zone >= 2 ? 1 : 0) + (zone >= 5 ? 1 : 0));
+  const boss = tower ? isTowerBoss(idx) : isBossStage(idx);
+  const ease = tower ? 1 : B.enemyEase(idx);
+  const hpS = B.enemyScale(level) * ease;
+  const atkS = B.enemyAtkScale(level) * ease;
   const elements: Element[] = ['leaf', 'flame', 'wave', 'spark'];
   const mk = (kind: EnemyKind, isBoss = false): EnemySpec => {
     const d = B.enemies[kind];
@@ -81,20 +93,23 @@ export function buildWaves(idx: number): EnemySpec[][] {
 function toUnit(b: Battle, side: 'ally' | 'enemy', slot: number, p: Partial<BUnit> & Pick<BUnit, 'sprite' | 'role' | 'element' | 'hp' | 'atk' | 'interval' | 'armor'>): BUnit {
   return {
     uid: b.nextUid++, side, slot, rarity: 0, stars: 1, hue: 0, boss: false,
-    maxHp: p.hp, cd: p.interval * (0.35 + 0.12 * slot), energy: 0, shield: 0, alive: true, ...p,
+    maxHp: p.hp, cd: p.interval * (0.35 + 0.12 * slot), energy: 0, shield: 0, alive: true, stun: 0, slow: 0, poison: 0, poisonDmg: 0, ...p,
   };
 }
 
-export function createBattle(team: Creature[], idx: number, seed = 1): Battle {
+export interface BattleOpts { tower?: boolean; /** bonus permanent de la Tour */ mult?: number }
+
+export function createBattle(team: Creature[], idx: number, seed = 1, opts: BattleOpts = {}): Battle {
+  const m = opts.mult ?? 1;
   const b: Battle = {
-    idx, allies: [], enemies: [], waves: buildWaves(idx), wave: -1, time: 0, over: false, win: false,
+    idx, allies: [], enemies: [], waves: buildWaves(idx, opts.tower), wave: -1, time: 0, over: false, win: false,
     events: [], rng: makeRng(seed), nextUid: 1, delay: 0.3,
   };
   team.forEach((c, i) => {
     const s = creatureStats(c);
     b.allies.push(toUnit(b, 'ally', i, {
       sprite: c.species, rarity: c.rarity, stars: c.stars, role: s.role, element: s.element,
-      hp: s.hp, atk: s.atk, interval: s.interval, armor: s.armor,
+      hp: Math.round(s.hp * m), atk: s.atk * m, interval: s.interval, armor: s.armor,
     }));
   });
   spawnWave(b);
@@ -151,11 +166,31 @@ function pickTarget(b: Battle, u: BUnit): BUnit | null {
   return f[pickWeighted(b.rng, f.map((x) => (x.role === 'guardian' ? B.guardianTaunt : 1)))];
 }
 
+/** Attaque spéciale propre à chaque boss. Renvoie false si l'ennemi n'en a pas. */
+function bossSkill(b: Battle, u: BUnit): boolean {
+  const def = BOSS_SKILLS[u.sprite as EnemyKind];
+  if (!def) return false;
+  b.events.push({ t: 'special', from: u.uid, role: u.role, name: def.name });
+  const targets = foe(b, u);
+  switch (def.skill) {
+    case 'rally': for (const a of friends(b, u)) heal(b, u, a, a.maxHp * (a.boss ? 0.06 : 0.35)); break;
+    case 'spores': for (const e of targets) { e.poison = 5; e.poisonDmg = Math.max(e.poisonDmg, u.atk * 0.55); } break;
+    case 'shell': u.shield = Math.max(u.shield, u.maxHp * 0.16); break;
+    case 'eruption': for (const e of targets) damage(b, u, e, 1.9); break;
+    case 'freeze': { const e = targets.reduce((x, y) => (y.atk > x.atk ? y : x)); e.stun = 3; damage(b, u, e, 1.2); break; }
+    case 'sticky': for (const e of targets) e.slow = 5; heal(b, u, u, u.maxHp * 0.05); break;
+    case 'sting': damage(b, u, targets.reduce((x, y) => (y.hp < x.hp ? y : x)), 2.5); break;
+    case 'storm': for (let i = 0; i < 5; i++) { const l = foe(b, u); if (l.length) damage(b, u, l[Math.floor(b.rng() * l.length)], 1.3); } break;
+  }
+  return true;
+}
+
 function act(b: Battle, u: BUnit) {
   const t = pickTarget(b, u);
   if (!t) return;
   if (u.energy >= 100) {
     u.energy = 0;
+    if (u.boss && bossSkill(b, u)) return;
     b.events.push({ t: 'special', from: u.uid, role: u.role });
     switch (u.role) {
       case 'guardian': for (const a of friends(b, u)) a.shield += u.maxHp * 0.12; break;
@@ -187,14 +222,27 @@ export function stepBattle(b: Battle, dt: number) {
   }
   for (const u of [...b.allies, ...b.enemies]) {
     if (!u.alive) continue;
-    u.cd -= dt;
+    if (u.poison > 0) {
+      const before = Math.ceil(u.poison);
+      u.poison -= dt;
+      if (Math.ceil(u.poison) < before) {
+        const dmg = Math.max(1, Math.round(u.poisonDmg));
+        u.hp -= dmg;
+        b.events.push({ t: 'hit', from: 0, to: u.uid, dmg, mult: 1 });
+        if (u.hp <= 0) { u.hp = 0; u.alive = false; b.events.push({ t: 'die', uid: u.uid }); continue; }
+      }
+      if (u.poison <= 0) u.poisonDmg = 0;
+    }
+    if (u.stun > 0) { u.stun -= dt; continue; }
+    if (u.slow > 0) u.slow -= dt;
+    u.cd -= u.slow > 0 ? dt * 0.6 : dt;
     if (u.cd <= 0) { act(b, u); u.cd += u.interval; }
   }
 }
 
 /** Simule un combat complet (sans rendu). */
-export function simulateBattle(team: Creature[], idx: number, seed = 1): { win: boolean; time: number } {
-  const b = createBattle(team, idx, seed);
+export function simulateBattle(team: Creature[], idx: number, seed = 1, opts: BattleOpts = {}): { win: boolean; time: number } {
+  const b = createBattle(team, idx, seed, opts);
   let guard = 0;
   while (!b.over && guard++ < 5000) { stepBattle(b, 0.05); b.events.length = 0; }
   return { win: b.win, time: b.time };

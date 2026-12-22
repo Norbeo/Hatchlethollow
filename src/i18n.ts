@@ -43,7 +43,35 @@ const FR: Record<string, string> = {
   'Free egg (ad)': 'Œuf gratuit (pub)', 'Come back later': 'Reviens plus tard', 'Eggs': 'Œufs',
   'Plain Egg': 'Œuf simple', 'Shiny Egg': 'Œuf brillant', 'Starry Egg': 'Œuf étoilé',
   'Buy': 'Acheter', 'NEW!': 'NOUVEAU !', 'Unlock incubator': 'Débloquer un incubateur',
-  'Pity': 'Garantie', 'No purchase to restore': 'Aucun achat à restaurer', 'Privacy policy': 'Politique de confidentialité',
+  'Pity': 'Garantie',
+  'Adventure': 'Aventure', 'Tower': 'Tour', 'Floor': 'Étage', 'Clear zone 2 to open the Tower': 'Termine la zone 2 pour ouvrir la Tour',
+  'Permanent bonus': 'Bonus permanent', '+{n}% HP and ATK every 10 floors': '+{n} % de PV et d\'ATK tous les 10 étages', 'Daily tribute': 'Tribut du jour',
+  'This floor': 'Cet étage', 'Boss, floor': 'Boss, étage', 'Your team fell. Make it stronger, then try again!': 'Ton équipe est tombée. Renforce-la, puis réessaie !', 'Try again': 'Réessayer',
+  'Tower Climber': 'Grimpeur de la Tour', 'Enemies': 'Ennemis', 'Best': 'Conseillé', 'Ad: ×2 Berries, 10 min': 'Pub : Baies ×2, 10 min',
+  'Element strengths': 'Forces des éléments', 'beats': 'bat', 'Strong vs': 'Fort contre', 'Weak vs': 'Faible contre',
+  'A strong element deals 25% more damage, a weak one 20% less. "Auto team" takes it into account.': 'Un élément fort fait 25 % de dégâts en plus, un faible 20 % en moins. « Équipe auto » en tient compte.',
+  'Royal Rally!': 'Ralliement royal !', 'Heals himself and his minions.': 'soigne ses sbires et lui-même.',
+  'Toxic Spores!': 'Spores toxiques !', 'Poisons your whole team.': 'empoisonne toute ton équipe.',
+  'Pearl Shell!': 'Coquille nacrée !', 'Hides behind a thick shield.': 'se cache derrière un gros bouclier.',
+  'Eruption!': 'Éruption !', 'Burns your whole team at once.': 'brûle toute ton équipe d\'un coup.',
+  'Deep Freeze!': 'Gel profond !', 'Freezes your best attacker.': 'gèle ton meilleur attaquant.',
+  'Sticky Syrup!': 'Sirop collant !', 'Slows your team and heals himself.': 'ralentit ton équipe et se soigne.',
+  'Deadly Sting!': 'Dard mortel !', 'Strikes your weakest Hatchlet very hard.': 'frappe très fort ton Hatchlet le plus faible.',
+  'Thunderstorm!': 'Orage !', 'Throws a volley of lightning bolts.': 'lance une salve d\'éclairs.',
+  'Ascend': 'Ascension', 'Ascension: +10% HP and ATK, without limit.': 'Ascension : +10 % de PV et d\'ATK, sans limite.',
+  'Lock': 'Verrouiller', 'Unlocked': 'Déverrouillé', 'Locked: it will never be fused or released': 'Verrouillé : il ne sera jamais fusionné ni relâché',
+  'Sort': 'Trier', 'Stars': 'Étoiles', 'Name': 'Nom', 'No Hatchlet of this element.': 'Aucun Hatchlet de cet élément.',
+  'Secret recipe: fuse these two species at ★2': 'Recette secrète : fusionne ces deux espèces en ★2', 'Legendary: very rare in Starry Eggs and element eggs.': 'Légendaire : très rare dans les œufs étoilés et les œufs d\'élément.',
+  'Hatches from any egg of its element, or from Plain, Shiny and Starry Eggs.': 'Éclot des œufs de son élément, et des œufs simples, brillants et étoilés.', 'How to get it': 'Comment l\'obtenir',
+  'Used in {n} secret recipes': 'Sert dans {n} recettes secrètes', 'Used in 1 secret recipe': 'Sert dans 1 recette secrète',
+  'Welcome back!': 'Te revoilà !', 'While you were away, your team gathered:': 'Pendant ton absence, ton équipe a ramassé :', '{n} eggs are ready to hatch!': '{n} œufs sont prêts à éclore !', 
+  'Skip': 'Passer', 'You know everything!': 'Tu sais tout !', 'Here is a gift to start your collection. The Book gives you clues for every fusion.': 'Voici un cadeau pour lancer ta collection. Le Livre te donne des indices pour chaque fusion.',
+  'Your eggs are ready! Tap to hatch them.': 'Tes œufs sont prêts ! Touche pour les faire éclore.',
+  'Put another egg in the incubator: it keeps hatching while you play.': 'Mets un autre œuf à couver : il éclot pendant que tu joues.',
+  'Fights are automatic. Watch your team win its first battle!': 'Les combats sont automatiques. Regarde ton équipe gagner son premier combat !',
+  'Berries make your Hatchlets stronger. Open one and feed it.': 'Les baies renforcent tes Hatchlets. Ouvres-en un et nourris-le.',
+  'Two Hatchlets with the same stars can fuse. At ★3 they evolve into a new monster!': 'Deux Hatchlets de mêmes étoiles peuvent fusionner. À ★3, ils évoluent en un nouveau monstre !',
+  'No purchase to restore': 'Aucun achat à restaurer', 'Privacy policy': 'Politique de confidentialité',
   'Chance of a legendary creature:': 'Chance d\'obtenir une créature légendaire :', 'Never in Plain or Shiny Eggs.': 'Jamais dans les œufs simples ou brillants.', 'Pick a partner with the same stars.': 'Choisis un partenaire qui a le même nombre d\'étoiles.', 'Secret recipe!': 'Recette secrète !',
   'Evolves at': 'Évolue à', 'Final form at': 'Forme finale à', 'Hatchlets': 'Hatchlets', 'Evolutions': 'Évolutions', 'Secret recipes': 'Recettes secrètes', 'Final forms': 'Formes finales',
   'Fuse two ★2 of these elements. The first one gives its role.': 'Fusionne deux ★2 de ces éléments. Le premier donne son rôle.',
@@ -95,5 +123,6 @@ export function setLang(l: 'auto' | 'en' | 'fr') {
 export function t(text: string, vars?: Record<string, string | number>): string {
   let out = lang === 'fr' ? FR[text] ?? text : text;
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, String(v));
-  return out;
+  // typographie française : pas de retour à la ligne avant la ponctuation double
+  return lang === 'fr' ? out.replace(/ ([!?:;%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : out;
 }

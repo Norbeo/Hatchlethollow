@@ -37,6 +37,10 @@ export interface Creature {
   rarity: number; // 0..4
   stars: number; // 1..7 (★1-2 base, ★3-4 évoluée, ★5-7 finale)
   level: number;
+  /** Ascensions : fusions ★7 + ★7, sans limite. */
+  asc?: number;
+  /** Favori verrouillé : jamais fusionné ni relâché. */
+  locked?: boolean;
 }
 
 export interface Incubator {
@@ -96,6 +100,7 @@ export interface GameState {
     adEggsToday: number;
     adEggReadyAt: number;
     vipClaimed: boolean;
+    towerClaimed?: boolean;
   };
   login: { streak: number; lastDay: number; claimedDay: number };
   ach: Record<string, number>;        // paliers réclamés
@@ -104,7 +109,13 @@ export interface GameState {
   vip: boolean;
   boostUntil: number;
   purchased: Record<string, number>;
-  settings: { sound: boolean; music: boolean; haptics: boolean; lang: 'auto' | 'en' | 'fr' };
+  settings: { sound: boolean; music: boolean; haptics: boolean; speed: 1 | 2; lang: 'auto' | 'en' | 'fr' };
   tutorial: number;
+  /** Tutoriel guidé : étape en cours, -1 = terminé. */
+  guide: number;
+  /** Tour infinie : étages réussis. */
+  tower: { best: number };
   createdAt: number;
+  /** Dernier instant où le jeu était ouvert (écran de retour). */
+  lastSeen: number;
 }

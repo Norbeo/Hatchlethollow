@@ -12,6 +12,8 @@ import { sfx, setSoundEnabled, setMusicEnabled, startMusic } from '../services/a
 import { scheduleHatchNotifications, cancelHatchNotifications } from '../services/notify';
 import { buzz, setHaptics } from '../services/haptics';
 import { reveal } from './reveal';
+import { startGuide } from './guide';
+import { showWelcomeBack } from './welcomeBack';
 import { iap } from '../services/iap';
 import { loadGame, saveGame } from '../services/storage';
 import type { Ctx, Screen, Tab } from './ctx';
@@ -149,7 +151,7 @@ export async function startApp() {
     h('h2', null, t('Welcome, Warden!')),
     h('img', { class: 'welcome-egg', src: eggImage('shiny'), alt: '' }),
     h('p', null, t('Hatch eggs, feed your Hatchlets, fuse two with the same stars to discover new monsters, and send your team of 4 to defend the Hollow. Battles are automatic!')),
-    h('button', { class: 'btn primary', onclick: () => { close(); switchTab('hatch'); } }, t("Let's go!"))), { dismissable: false });
+    h('button', { class: 'btn primary', onclick: () => { close(); switchTab('hatch'); startGuide(ctx); } }, t("Let's go!"))), { dismissable: false });
   // Choix de la langue au tout premier lancement (modifiable ensuite dans les réglages).
   const askLanguage = (then: () => void) => ctx.modal((close) => {
     const pick = (l: 'en' | 'fr') => () => { s.settings.lang = l; setLang(l); s.tutorial |= 4; saveGame(s); close(); ctx.refresh(); then(); };
@@ -167,8 +169,9 @@ export async function startApp() {
     for (let i = 0; i < 2 && s.eggs.plain > 0; i++) { s.eggs.plain--; s.incubators[i] = { egg: 'plain', startedAt: now(), readyAt: now() + 4000 }; }
     saveGame(s);
   }
-  if (!(s.tutorial & 4)) askLanguage(() => { if (firstRun) showWelcome(); });
+  if (!(s.tutorial & 4)) askLanguage(() => { if (firstRun) showWelcome(); else startGuide(ctx); });
   else if (firstRun) showWelcome();
+  else { startGuide(ctx); showWelcomeBack(ctx, s.lastSeen); }
   if (s.vip && !s.daily.vipClaimed) { /* réclamation manuelle dans la boutique */ void claimVipDaily; }
 
   renderTop(); renderTabs(); renderScreen();
@@ -179,15 +182,15 @@ export async function startApp() {
     const dt = Math.min(0.1, (tt - last) / 1000); last = tt;
     screens[tab].frame?.(dt);
     acc += dt;
-    if (acc >= 1) { acc = 0; if (ensureDay(s, now())) { ctx.refresh(); } screens[tab].tick?.(); renderTop(); renderTabs(); }
+    if (acc >= 1) { acc = 0; s.lastSeen = now(); if (ensureDay(s, now())) { ctx.refresh(); } screens[tab].tick?.(); renderTop(); renderTabs(); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 
   setInterval(() => saveGame(s), 10000);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { saveGame(s); void scheduleHatchNotifications(s, now()); }
-    else { void cancelHatchNotifications(); ensureDay(s, now()); ctx.refresh(); }
+    if (document.hidden) { s.lastSeen = now(); saveGame(s); void scheduleHatchNotifications(s, now()); }
+    else { void cancelHatchNotifications(); ensureDay(s, now()); ctx.refresh(); showWelcomeBack(ctx, s.lastSeen); s.lastSeen = now(); }
   });
   const unlockMusic = () => { startMusic(); window.removeEventListener('pointerdown', unlockMusic); };
   window.addEventListener('pointerdown', unlockMusic);

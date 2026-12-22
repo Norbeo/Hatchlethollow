@@ -40,9 +40,12 @@ export function newState(now: number): GameState {
     vip: false,
     boostUntil: 0,
     purchased: {},
-    settings: { sound: true, music: true, haptics: true, lang: 'auto' },
+    settings: { sound: true, music: true, haptics: true, speed: 1, lang: 'auto' },
     tutorial: 0,
+    guide: 0,
+    tower: { best: 0 },
     createdAt: now,
+    lastSeen: now,
   };
 }
 
@@ -59,6 +62,9 @@ export function migrate(raw: unknown, now: number): GameState {
     login: { ...base.login, ...(r.login ?? {}) },
     pity: { ...base.pity, ...(r.pity ?? {}) },
     settings: { ...base.settings, ...(r.settings ?? {}) },
+    tower: { ...base.tower, ...(r.tower ?? {}) },
+    // une partie commencée avant le tutoriel guidé n'a pas à le suivre
+    guide: r.guide ?? (r.creatures?.length ? -1 : 0),
     v: SAVE_VERSION,
   };
   while (s.team.length < 4) s.team.push(null);

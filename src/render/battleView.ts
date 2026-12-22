@@ -1,5 +1,5 @@
-import { createBattle, stepBattle, type BEvent, type Battle, type BUnit } from '../core/battle';
-import { ELEMENT_COLOR } from '../core/data';
+import { bossOf, createBattle, stepBattle, zoneOf, type BattleOpts, type BEvent, type Battle, type BUnit } from '../core/battle';
+import { ELEMENT_COLOR, ENEMY_NAMES } from '../core/data';
 import type { Creature } from '../core/types';
 import { t } from '../i18n';
 import { drawBackground, drawCreature, FACES_LEFT, FACES_RIGHT, spriteTop } from './art';
@@ -20,6 +20,7 @@ export class BattleView {
   battle: Battle | null = null;
   speed = 1;
   zone = 0;
+  private boss: ReturnType<typeof bossOf> = null;
   onEnd: (win: boolean) => void = () => undefined;
   onWave: (n: number, total: number) => void = () => undefined;
   onSfx: (name: 'hit' | 'win' | 'lose') => void = () => undefined;
@@ -42,9 +43,10 @@ export class BattleView {
     this.ctx.scale(dpr, dpr);
   }
 
-  start(team: Creature[], idx: number, seed: number) {
-    this.zone = Math.floor(idx / 10);
-    this.battle = createBattle(team, idx, seed);
+  start(team: Creature[], idx: number, seed: number, opts: BattleOpts = {}) {
+    this.zone = zoneOf(idx, opts.tower);
+    this.boss = bossOf(idx, opts.tower);
+    this.battle = createBattle(team, idx, seed, opts);
     this.vu.clear(); this.floats = []; this.projs = []; this.rings = [];
     this.endTimer = -1; this.acc = 0;
     this.banner = { text: '', t: 0 };
@@ -75,10 +77,15 @@ export class BattleView {
     const b = this.battle!;
     if (e.t === 'wave') {
       this.register();
-      this.banner = { text: e.n === b.waves.length - 1 && b.waves[e.n].some((x) => x.boss) ? t('BOSS!') : `${t('Wave')} ${e.n + 1}/${b.waves.length}`, t: 1.4 };
+      this.banner = { text: e.n === b.waves.length - 1 && b.waves[e.n].some((x) => x.boss) ? (this.boss ? ENEMY_NAMES[this.boss] : t('BOSS!')) : `${t('Wave')} ${e.n + 1}/${b.waves.length}`, t: 1.4 };
       this.onWave(e.n + 1, b.waves.length);
     } else if (e.t === 'hit') {
       const from = this.find(e.from), to = this.find(e.to);
+      if (to && !from) { // poison
+        const p = this.vu.get(to.uid)!;
+        this.floats.push({ x: p.x + (Math.random() - 0.5) * 16, y: this.barY(to) - 4, text: String(e.dmg), color: '#c5f26b', life: 0.7, size: 13 });
+        return;
+      }
       if (!from || !to) return;
       const vf = this.vu.get(from.uid)!, vt = this.vu.get(to.uid)!;
       vf.lunge = 1; vt.flash = 1;
@@ -95,7 +102,7 @@ export class BattleView {
       v.lunge = 1;
       this.rings.push({ x: v.x, y: v.y, t: 0, color: ELEMENT_COLOR[u.element] });
       const names = { guardian: 'Bulwark!', striker: 'Frenzy!', mage: 'Nova!', healer: 'Bloom!' } as const;
-      this.floats.push({ x: v.x, y: this.barY(u) - 18, text: t(names[e.role]), color: '#fff2a8', life: 1, size: 14 });
+      this.floats.push({ x: v.x, y: this.barY(u) - 18, text: t(e.name ?? names[e.role]), color: '#fff2a8', life: 1, size: 14 });
     } else if (e.t === 'die') {
       const v = this.vu.get(e.uid); if (v) v.dead = 0.001;
     } else if (e.t === 'end') {
@@ -180,6 +187,15 @@ export class BattleView {
     // ombre
     c.fillStyle = 'rgba(40,20,60,0.22)'; c.beginPath(); c.ellipse(v.x, v.y + size * 0.3, size * 0.32, size * 0.1, 0, 0, 7); c.fill();
     drawCreature(c, u.sprite, u.rarity, u.stars, x, y - size * 0.28, size, this.time, { enemyHue: u.hue, flip: (u.side === 'ally' ? FACES_LEFT : FACES_RIGHT).has(u.sprite), alpha });
+    if (u.stun > 0) { // gelé : bloc de glace
+      c.globalAlpha = 0.5 * alpha; c.fillStyle = '#aee6ff'; c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+      c.beginPath(); c.roundRect(x - size * 0.5, y - size * 0.82, size, size * 1.12, 10); c.fill(); c.stroke(); c.globalAlpha = 1;
+    }
+    if (u.poison > 0 || u.slow > 0) for (let i = 0; i < 4; i++) { // bulles de poison ou de sirop
+      const k = (this.time * 0.8 + i * 0.25) % 1;
+      c.globalAlpha = (1 - k) * 0.85 * alpha; c.fillStyle = u.poison > 0 ? '#8fd94a' : '#ff9fd1';
+      c.beginPath(); c.arc(x + Math.sin(i * 2.4 + v.phase) * size * 0.4, y + 10 - k * size * 0.8, 4, 0, 7); c.fill(); c.globalAlpha = 1;
+    }
     if (v.flash > 0) {
       c.globalAlpha = v.flash * 0.55 * alpha; c.fillStyle = '#fff';
       c.beginPath(); c.ellipse(x, y - size * 0.25, size * 0.36, size * 0.34, 0, 0, 7); c.fill(); c.globalAlpha = 1;

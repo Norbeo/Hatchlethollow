@@ -4,10 +4,12 @@ import { test } from 'node:test';
 import {
   autoFuseAll, buyEgg, claimLogin, collectHatch, collectIdle, completeBattle, ensureDay, feed, fuse, grantAdEgg,
   idlePreview, release, rollEgg, speedUpAd, startHatch, track, canAdEgg,
+  claimTowerDaily, completeTower, feedMany, setLocked, towerMult, towerUnlocked,
 } from '../src/core/actions';
 import { B } from '../src/core/balance';
-import { fusionResult, levelCap } from '../src/core/creatures';
-import { SPECIES, SPECIES_BY_ID } from '../src/core/data';
+import { bossOf, createBattle, elementMult, stepBattle } from '../src/core/battle';
+import { feedCostFor, fusionResult, levelCap, powerOf } from '../src/core/creatures';
+import { BOSS_SKILLS, SPECIES, SPECIES_BY_ID } from '../src/core/data';
 import { makeRng } from '../src/core/rng';
 import { migrate } from '../src/core/state';
 import type { Creature } from '../src/core/types';
@@ -183,4 +185,63 @@ test('old saves: ★3+ base Hatchlets take their evolved form, unknown species a
   const s = migrate({ creatures: [{ id: 1, species: 'embit', rarity: 1, stars: 3, level: 9 }, { id: 2, species: 'embit', rarity: 1, stars: 6, level: 9 }, { id: 3, species: 'embit', rarity: 0, stars: 2, level: 1 }, { id: 4, species: 'gone', rarity: 0, stars: 1, level: 1 }] }, T0);
   assert.deepEqual(s.creatures.map((x) => x.species), ['blazefang', 'infernyx', 'embit']);
   assert.equal(s.dex['blazefang:1'], 3);
+});
+
+test('elements: every element beats one and loses to one', () => {
+  const E = ['leaf', 'flame', 'wave', 'spark'] as const;
+  for (const e of E) {
+    assert.equal(E.filter((x) => elementMult(e, x) > 1).length, 1);
+    assert.equal(E.filter((x) => elementMult(e, x) < 1).length, 1);
+  }
+});
+
+test('locked Hatchlets are never fused nor released', () => {
+  const s = migrate(null, T0); const rng = makeRng(3);
+  const a = mk(s, 'embit'), b = mk(s, 'embit');
+  setLocked(s, a.id, true);
+  assert.equal(autoFuseAll(s, T0, rng), 0);
+  assert.equal(fuse(s, a.id, b.id, T0, rng).ok, false);
+  s.team = [null, null, null, null];
+  assert.equal(release(s, a.id).ok, false);
+  setLocked(s, a.id, false);
+  assert.equal(autoFuseAll(s, T0, rng), 1);
+});
+
+test('ascension: two ★7 give a stronger ★7, never done automatically', () => {
+  const s = migrate(null, T0); const rng = makeRng(3);
+  const a = mk(s, 'thornlord', 2, 7, 70), b = mk(s, 'thornlord', 2, 7, 70);
+  assert.equal(autoFuseAll(s, T0, rng), 0);
+  const before = powerOf(a), r = fuse(s, a.id, b.id, T0, rng);
+  assert.equal(r.creature!.stars, 7); assert.equal(r.creature!.asc, 1); assert.ok(powerOf(r.creature!) > before);
+});
+
+test('tower: unlock, first-clear reward once, permanent bonus, daily tribute', () => {
+  const s = migrate(null, T0); ensureDay(s, T0);
+  assert.equal(towerUnlocked(s), false); s.cleared = 20; assert.equal(towerUnlocked(s), true);
+  assert.equal(completeTower(s, 0, false, T0).reward, undefined); assert.equal(s.tower.best, 0);
+  const g = s.gems; for (let f = 0; f < 10; f++) assert.ok(completeTower(s, f, true, T0).reward);
+  assert.equal(s.tower.best, 10); assert.ok(s.gems > g); assert.equal(s.eggs.shiny, 1);
+  assert.ok(Math.abs(towerMult(s) - 1.02) < 1e-9);
+  const g2 = s.gems; assert.equal(completeTower(s, 3, true, T0).reward, undefined); assert.equal(s.gems, g2);
+  assert.ok(claimTowerDaily(s).ok); assert.equal(claimTowerDaily(s).ok, false);
+});
+
+test('every boss has its own attack and every tower boss fight ends', () => {
+  const s = migrate(null, T0);
+  const team = (['worldoak', 'thornlord', 'cindermage', 'aquoria'] as const).map((x) => mk(s, x, 1, 7, 60));
+  const seen = new Set<string>();
+  for (let z = 0; z < 8; z++) {
+    const boss = bossOf(z * 10 + 9, true)!; seen.add(BOSS_SKILLS[boss]!.skill);
+    const b = createBattle(team, z * 10 + 9, 5, { tower: true }); let used = false;
+    for (const u of b.allies) { u.maxHp *= 50; u.hp = u.maxHp; u.atk *= 50; }
+    for (let i = 0; i < 6000 && !b.over; i++) { stepBattle(b, 0.05); if (b.wave === 2) for (const u of b.allies) u.atk = Math.min(u.atk, 1); if (b.events.some((e) => e.t === 'special' && e.name === BOSS_SKILLS[boss]!.name)) used = true; b.events.length = 0; }
+    assert.ok(b.over); assert.ok(used, `${boss} n'a pas utilisé son attaque`);
+  }
+  assert.equal(seen.size, 8);
+});
+
+test('feeding ×n: preview cost matches what is paid, stops at the cap', () => {
+  const s = migrate(null, T0); const a = mk(s, 'embit');
+  s.berries = 1e6; const p = feedCostFor(a, 50); assert.equal(p.levels, 9);
+  assert.equal(feedMany(s, a.id, 50, T0), 9); assert.equal(s.berries, 1e6 - p.cost);
 });
