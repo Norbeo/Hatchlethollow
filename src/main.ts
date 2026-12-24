@@ -1,3 +1,4 @@
+import '@fontsource-variable/nunito/wght.css';
 import './style.css';
 import { startApp } from './ui/app';
 

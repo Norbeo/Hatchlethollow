@@ -147,7 +147,7 @@ export async function startApp() {
 
   /* ---------- démarrage ---------- */
   const showWelcome = () => ctx.modal((close) => h('div', { class: 'dlg center' },
-    h('img', { class: 'welcome-logo', src: artUrl('logo.png'), alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
+    h('img', { class: 'welcome-logo', src: artUrl('logo.webp'), alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
     h('h2', null, t('Welcome, Warden!')),
     h('img', { class: 'welcome-egg', src: eggImage('shiny'), alt: '' }),
     h('p', null, t('Hatch eggs, feed your Hatchlets, fuse two with the same stars to discover new monsters, and send your team of 4 to defend the Hollow. Battles are automatic!')),
@@ -156,7 +156,7 @@ export async function startApp() {
   const askLanguage = (then: () => void) => ctx.modal((close) => {
     const pick = (l: 'en' | 'fr') => () => { s.settings.lang = l; setLang(l); s.tutorial |= 4; saveGame(s); close(); ctx.refresh(); then(); };
     return h('div', { class: 'dlg center' },
-      h('img', { class: 'welcome-logo', src: artUrl('logo.png'), alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
+      h('img', { class: 'welcome-logo', src: artUrl('logo.webp'), alt: 'Hatchlet Hollow', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
       h('h2', null, 'Language · Langue'),
       h('p', null, 'Choose your language / Choisis ta langue'),
       h('button', { class: 'btn primary', onclick: pick('en') }, 'English'),

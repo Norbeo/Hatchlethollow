@@ -19,7 +19,7 @@ export async function loadAssets(keys: string[]): Promise<void> {
     const img = new Image();
     img.onload = () => { images.set(k, img); res(); };
     img.onerror = () => res();
-    img.src = artUrl(`${k}.${/^(creatures|enemies)\//.test(k) ? 'webp' : 'png'}`);
+    img.src = artUrl(`${k}.webp`);
   })));
   // Un seul rafraîchissement même si beaucoup d'images arrivent en même temps.
   clearTimeout(readyTimer);
@@ -215,7 +215,7 @@ function zoneBg(zone: number): HTMLImageElement | undefined {
     zoneBgs.set(zone, null);
     const img = new Image();
     img.onload = () => zoneBgs.set(zone, img);
-    img.src = artUrl(`bg/z${zone}.png`);
+    img.src = artUrl(`bg/z${zone}.webp`);
   }
   return undefined;
 }

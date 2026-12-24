@@ -43,7 +43,7 @@ const FR: Record<string, string> = {
   'Free egg (ad)': 'Œuf gratuit (pub)', 'Come back later': 'Reviens plus tard', 'Eggs': 'Œufs',
   'Plain Egg': 'Œuf simple', 'Shiny Egg': 'Œuf brillant', 'Starry Egg': 'Œuf étoilé',
   'Buy': 'Acheter', 'NEW!': 'NOUVEAU !', 'Unlock incubator': 'Débloquer un incubateur',
-  'Pity': 'Garantie',
+  'Pity': 'Garantie', 'Claim all': 'Tout réclamer', 'Loot': 'Butin', 'Rewards!': 'Récompenses !', 'Hatch all': 'Tout éclore', 'Fill all': 'Tout remplir', 'New Hatchlets!': 'Nouveaux Hatchlets !', 'month': 'mois',
   'Adventure': 'Aventure', 'Tower': 'Tour', 'Floor': 'Étage', 'Clear zone 2 to open the Tower': 'Termine la zone 2 pour ouvrir la Tour',
   'Permanent bonus': 'Bonus permanent', '+{n}% HP and ATK every 10 floors': '+{n} % de PV et d\'ATK tous les 10 étages', 'Daily tribute': 'Tribut du jour',
   'This floor': 'Cet étage', 'Boss, floor': 'Boss, étage', 'Your team fell. Make it stronger, then try again!': 'Ton équipe est tombée. Renforce-la, puis réessaie !', 'Try again': 'Réessayer',

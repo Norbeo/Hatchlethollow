@@ -1,17 +1,17 @@
 import { B } from '../../core/balance';
 import {
-  buyEgg, buyIncubator, canAdEgg, collectHatch, effectiveSlots, eggPrice, gemSkipCost, grantAdEgg,
+  buyEgg, buyIncubator, canAdEgg, collectHatch, discovered, effectiveSlots, eggPrice, gemSkipCost, grantAdEgg,
   remainingSec, speedUpAd, speedUpGems, startHatch,
 } from '../../core/actions';
-import { RARITIES } from '../../core/data';
-import type { EggType } from '../../core/types';
+import { RARITIES, SPECIES, SPECIES_BY_ID } from '../../core/data';
+import type { Creature, EggType } from '../../core/types';
 import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, fmtTime, h } from '../dom';
 import { reveal } from '../reveal';
 
 let bump: EggType | null = null;
-import { button, chip, eggIcon, EGG_LABEL, ic, progressBar } from '../widgets';
+import { button, chip, creatureCard, eggIcon, EGG_LABEL, ic, progressBar } from '../widgets';
 import { creatureImage } from '../../render/art';
 
 export function oddsModal(ctx: Ctx) {
@@ -39,18 +39,44 @@ export function hatchScreen(ctx: Ctx): Screen {
     if (busy.has(slot)) return;
     busy.add(slot);
     const eggType = s.incubators[slot]?.egg ?? 'plain';
-    const known = new Set(Object.keys(s.dex));
+    const known = new Set(SPECIES.filter((x) => discovered(s, x.id)).map((x) => x.id));
     const r = collectHatch(s, slot, ctx.now(), ctx.rng);
     if (!r.ok || !r.creature) {
       busy.delete(slot);
       if (r.reason === 'full') { ctx.toast(t('Roster full! Fuse or release Hatchlets.')); ctx.sfx('error'); }
       return;
     }
-    const isNew = !known.has(`${r.creature.species}:${r.creature.rarity}`);
+    const isNew = !known.has(r.creature.species);
     ctx.save();
     await reveal(ctx, r.creature, eggType, { isNew });
     busy.delete(slot);
     ctx.refresh();
+  }
+
+  const readySlots = () => Array.from({ length: effectiveSlots(s) }, (_, i) => i).filter((i) => s.incubators[i] && remainingSec(s, i, ctx.now()) <= 0);
+  const emptySlots = () => Array.from({ length: effectiveSlots(s) }, (_, i) => i).filter((i) => !s.incubators[i]);
+  const ORDER: EggType[] = ['starry', 'leaf', 'flame', 'wave', 'spark', 'shiny', 'plain'];
+
+  /** Éclosion groupée : une seule fenêtre avec toutes les nouvelles créatures. */
+  function hatchAll() {
+    const got: { c: Creature; isNew: boolean }[] = [];
+    for (const i of readySlots()) {
+      const known = new Set(SPECIES.filter((x) => discovered(s, x.id)).map((x) => x.id));
+      const r = collectHatch(s, i, ctx.now(), ctx.rng);
+      if (!r.ok || !r.creature) { if (r.reason === 'full') { ctx.toast(t('Roster full! Fuse or release Hatchlets.')); ctx.sfx('error'); } break; }
+      got.push({ c: r.creature, isNew: !known.has(r.creature.species) });
+    }
+    if (!got.length) return;
+    ctx.sfx('hatch'); ctx.buzz(true); ctx.save(); ctx.refresh();
+    ctx.modal((close) => h('div', { class: 'dlg center' }, h('h2', null, t('New Hatchlets!')),
+      h('div', { class: 'hatch-all' }, ...got.map((g) => h('div', { class: 'hatched' }, g.isNew ? h('span', { class: 'tag new' }, t('NEW!')) : null, creatureCard(g.c), h('b', null, SPECIES_BY_ID[g.c.species].name), h('small', { class: 'rar' }, t(RARITIES[g.c.rarity].name))))),
+      button(t('OK'), close, 'primary')));
+  }
+
+  function fillAll() {
+    let n = 0;
+    for (const i of emptySlots()) { const e = ORDER.find((x) => s.eggs[x] > 0); if (e && startHatch(s, i, e, ctx.now()).ok) n++; }
+    if (n) { ctx.sfx('tap'); ctx.save(); ctx.refresh(); }
   }
 
   function pickEgg(slot: number) {
@@ -71,6 +97,11 @@ export function hatchScreen(ctx: Ctx): Screen {
     const now = ctx.now();
     root.append(h('h3', { class: 'h3i' }, ic('egg'), t('Incubator')));
     const slots = effectiveSlots(s);
+    const eggsLeft = Object.values(s.eggs).reduce((a, b) => a + b, 0);
+    const nReady = s.stats.hatched < 2 ? 0 : readySlots().length, nFill = Math.min(emptySlots().length, eggsLeft);
+    if (nReady > 1 || nFill > 1) root.append(h('div', { class: 'btn-row' },
+      nReady > 1 ? button(`${t('Hatch all')} (${nReady})`, hatchAll, 'accent') : null,
+      nFill > 1 ? button(`${t('Fill all')} (${nFill})`, fillAll, 'accent') : null));
     for (let i = 0; i < slots; i++) {
       const inc = s.incubators[i];
       const card = h('div', { class: 'card inc' });
@@ -82,7 +113,7 @@ export function hatchScreen(ctx: Ctx): Screen {
           h('div', { class: 'inc-row' }, eggIcon(inc.egg, 'egg-big'),
             h('div', { class: 'grow' }, h('b', null, t(EGG_LABEL[inc.egg])),
               rem > 0 ? h('small', { 'data-timer': i }, fmtTime(rem)) : h('small', { class: 'ready' }, t('Ready!')),
-              progressBar(1 - rem / Math.max(1, total)))),
+              rem > 0 ? progressBar(1 - rem / Math.max(1, total)) : null)),
           rem > 0
             ? h('div', { class: 'btn-row wrap' },
               button([ic('play'), t('Speed up (ad)')], async () => { if (await ctx.watchAd()) { speedUpAd(s, i, ctx.now()); ctx.save(); ctx.refresh(); } }, 'ad small'),
@@ -122,7 +153,7 @@ export function hatchScreen(ctx: Ctx): Screen {
     root.append(button([ic('play'), ad.ok ? t('Free egg (ad)') : ad.waitSec < 0 ? t('Come back later') : `${t('Free egg (ad)')} · ${fmtTime(ad.waitSec)}`], async () => {
       if (!ad.ok) return;
       if (await ctx.watchAd()) { grantAdEgg(s, ctx.now()); ctx.sfx('coin'); ctx.save(); ctx.refresh(); }
-    }, 'ad', !ad.ok));
+    }, 'ad wide', !ad.ok));
     void creatureImage;
   }
 

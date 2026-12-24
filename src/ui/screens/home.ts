@@ -9,8 +9,7 @@ import { elementHelp, elName } from '../elements';
 import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, fmtTime, h } from '../dom';
-import { button, chip, creatureCard, ic, img, rewardLine } from '../widgets';
-import { creatureImage } from '../../render/art';
+import { button, chip, creatureCard, ic, rewardLine } from '../widgets';
 
 export function homeScreen(ctx: Ctx): Screen {
   const { s, view } = ctx;
@@ -157,8 +156,8 @@ export function homeScreen(ctx: Ctx): Screen {
 
     if (lostHint && !tower) root.append(h('div', { class: 'hint warn' }, t('Your team was defeated. Feed, fuse or change your team!'), button(t('Team'), () => ctx.goto('team'), 'small')));
 
-    boostEl = tower ? null : h('div', { class: 'boost' });
-    if (boostEl) root.append(boostEl);
+    idleEl = tower ? null : h('div', { class: 'card idle' });
+    if (idleEl) root.append(idleEl);
 
     const strip = h('div', { class: 'team-strip' });
     for (let i = 0; i < 4; i++) {
@@ -168,8 +167,8 @@ export function homeScreen(ctx: Ctx): Screen {
     }
     root.append(strip);
 
-    idleEl = tower ? null : h('div', { class: 'card idle' });
-    root.append(idleEl ?? towerCard());
+    boostEl = tower ? null : h('div', { class: 'boost' });
+    root.append(boostEl ?? towerCard());
     updateDynamic();
   }
 
@@ -196,13 +195,10 @@ export function homeScreen(ctx: Ctx): Screen {
       clear(idleEl);
       idleEl.append(
         h('div', { class: 'idle-row' },
-          img(creatureImage('sproutle', 0, 1), 'idle-img'),
-          h('div', null, h('b', null, t('Wandering loot')),
-            h('small', null, p.berries > 0 ? `${fmtTime(p.minutes * 60)}${p.capped ? ' · ' + t('full!') : ''}` : t('Nothing yet'))),
-          chip('berry', p.berries)),
-        h('div', { class: 'btn-row' },
+          h('div', null, chip('berry', p.berries),
+            h('small', null, p.berries > 0 ? `${t('Loot')} · ${fmtTime(p.minutes * 60)}${p.capped ? ' · ' + t('full!') : ''}` : t('Wandering loot'))),
           button(t('Collect'), () => doCollect(false), 'primary small', p.berries <= 0),
-          button([ic('play'), t('Collect ×2')], async () => { if (await ctx.watchAd()) doCollect(true); }, 'ad small', p.berries <= 0)));
+          button([ic('play'), '×2'], async () => { if (await ctx.watchAd()) doCollect(true); }, 'ad small', p.berries <= 0)));
     }
     if (flashEl) { flashEl.replaceChildren(...(flashT > 0 ? flash : [])); flashEl.classList.toggle('show', flashT > 0); }
   }

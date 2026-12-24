@@ -137,6 +137,7 @@ export function autoTeam(s: GameState, foe: Element = ZONE_DEFS[Math.min(7, zone
 }
 
 export function setTeamSlot(s: GameState, slot: number, id: number | null) {
+  if (id != null && !byId(s, id)) return;
   if (id != null) s.team = s.team.map((t) => (t === id ? null : t));
   s.team[slot] = id;
 }
@@ -421,6 +422,28 @@ export const towerMult = (s: GameState) => 1 + B.towerBonusPer10 * Math.floor(s.
 export const towerDaily = (s: GameState) => Math.min(B.towerDailyMax, B.towerDailyPer10 * Math.floor(s.tower.best / 10));
 
 /** Récompense de la première victoire à cet étage. */
+/** Toutes les récompenses disponibles d'un coup (connexion, événement, missions, coffre, succès). */
+export function claimAll(s: GameState, now: number): { count: number; reward: Reward } {
+  const berries = s.berries, gems = s.gems, eggs = { ...s.eggs };
+  let count = 0;
+  const go = (ok: boolean) => { if (ok) count++; return ok; };
+  if (loginReady(s)) go(claimLogin(s).ok);
+  go(claimEvent(s, now).ok);
+  for (const m of s.daily.missions) go(claimMission(s, m.id).ok);
+  if (chestReady(s)) go(claimChest(s).ok);
+  for (const a of ACHIEVEMENTS) while (achTier(s, a.id).ready && go(claimAch(s, a.id).ok));
+  const won: Partial<Record<EggType, number>> = {};
+  for (const [k, v] of Object.entries(s.eggs) as [EggType, number][]) if (v > eggs[k]) won[k] = v - eggs[k];
+  return { count, reward: { berries: s.berries - berries, gems: s.gems - gems, eggs: won } };
+}
+/** Nombre de récompenses à réclamer dans l'onglet Quêtes. */
+export function claimable(s: GameState, now: number): number {
+  const ev = activeEvent(now), p = s.events[ev.instance];
+  return Number(loginReady(s)) + Number(!!p && !p.claimed && p.progress >= ev.def.goal) + Number(chestReady(s))
+    + s.daily.missions.filter((m) => !m.claimed && m.progress >= MISSION_POOL.find((d) => d.id === m.id)!.target).length
+    + ACHIEVEMENTS.filter((a) => achTier(s, a.id).ready).length;
+}
+
 export function towerReward(floor: number): Reward {
   const n = floor + 1;
   const r: Reward = { berries: B.stageBerries(Math.round(towerLevel(floor))) * 3, gems: B.towerFloorGems };

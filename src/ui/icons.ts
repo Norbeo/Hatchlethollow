@@ -5,7 +5,7 @@ import { artUrl } from '../render/artUrl';
 type IconName = 'berry' | 'gem' | 'star' | 'paw' | 'bag' | 'scroll' | 'sword' | 'gear' | 'play' | 'lock' | 'crown' | 'bolt' | 'heart' | 'clock'
   | 'egg' | 'book' | 'chest' | 'calendar' | 'leaf' | 'flame' | 'wave' | 'spark' | 'shield' | 'claw' | 'wand' | 'heal';
 export function icon(name: IconName): string {
-  return artUrl(`icons/${name}.png`);
+  return artUrl(`icons/${name}.webp`);
 }
 
 export { eggImage };

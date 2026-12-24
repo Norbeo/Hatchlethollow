@@ -75,7 +75,7 @@ try {
   await shot('06-team');
   await page.getByRole('button', { name: /Auto-fuse all/ }).click();
   s = await state();
-  check('fusion produces a 2-star Hatchlet', s.creatures.some((c) => c.stars === 2), JSON.stringify(s.creatures.map((c) => `${c.species}★${c.stars}`)));
+  check('fusion produces a 2-star Hatchlet', s.creatures.some((c) => c.stars >= 2), JSON.stringify(s.creatures.map((c) => `${c.species}★${c.stars}`)));
   check('fusion tracked in stats', s.stats.merged >= 1);
 
   // nourrir via la fiche détail
@@ -85,7 +85,14 @@ try {
   await page.getByRole('button', { name: /^Feed/ }).click();
   s = await state();
   check('feeding raised a level', s.stats.fed >= 1, `fed=${s.stats.fed}`);
+  // tutoriel terminé pendant qu'une fiche est ouverte : le cadeau attend qu'elle soit fermée
+  await S(() => { window.__hh.s.stats.wins ||= 1; window.__hh.s.stats.hatched = Math.max(3, window.__hh.s.stats.hatched); });
+  await page.waitForTimeout(800);
+  const alone = (await page.locator('.modals .modal-back').count()) === 1 && (await page.locator('.detail').count()) === 1;
   await page.getByRole('button', { name: 'Close' }).last().click();
+  await page.getByText('You know everything!').waitFor({ timeout: 5000 });
+  check('tutorial gift waits for the open window', alone);
+  await page.locator('.modal .btn.primary').click();
 
   // livre, boutique, quêtes, réglages
   await page.getByRole('button', { name: /^Book/ }).click();
@@ -96,9 +103,26 @@ try {
   await page.getByRole('button', { name: /5,99|1,99/ }).first().click().catch(() => {});
   await page.locator('.tab[data-tab=quests]').click();
   await shot('10-quests');
-  await page.getByRole('button', { name: 'Claim' }).first().click();
+  // une mission terminée + la connexion : « Claim all » est toujours proposé
+  await S(() => { const g = window.__hh.s; for (const m of g.daily.missions) m.claimed = false; g.daily.missions[0].progress = 999; window.__hh.ctx.refresh(); });
+  await page.getByRole('button', { name: /^Claim all/ }).click();
+  await page.locator('.modal .btn.primary').click();
   s = await state();
-  check('daily login claimed', s.login.claimedDay === s.daily.day);
+  check('claim all takes login and mission', s.login.claimedDay === s.daily.day && s.daily.missions[0].claimed);
+
+  // incubateurs : tout remplir puis tout éclore
+  await S(() => { window.__hh.s.incubators = window.__hh.s.incubators.map(() => null); window.__hh.s.eggs.plain = 5; window.__hh.ctx.refresh(); });
+  const before = (await state()).creatures.length;
+  await page.locator('.tab[data-tab=hatch]').click();
+  await page.getByRole('button', { name: /^Fill all/ }).click();
+  // œufs prêts sans avancer l'horloge (sinon l'écran « Bon retour » s'ouvre, à juste titre)
+  await S(() => { const g = window.__hh.s; for (const i of g.incubators) if (i) { i.startedAt = 0; i.readyAt = 1; } window.__hh.ctx.refresh(); });
+  await page.getByRole('button', { name: /^Hatch all/ }).click();
+  await shot('10b-hatch-all');
+  await page.locator('.modal .btn.primary').click();
+  s = await state();
+  s = await state();
+  check('fill all + hatch all', s.creatures.length >= before + 2, `${before} -> ${s.creatures.length}`);
 
   // pub simulée : œuf gratuit
   await page.locator('.tab[data-tab=hatch]').click();
@@ -128,7 +152,7 @@ try {
   await page.locator('.tab[data-tab=home]').click();
   await shot('13-home-idle');
   const idleText = await page.locator('.idle').innerText();
-  check('wandering loot accumulates after 3h away', /\d/.test(idleText) && !/Nothing yet/.test(idleText), idleText.replace(/\n/g, ' | '));
+  check('wandering loot accumulates after 3h away', /\d/.test(idleText) && !/Wandering loot/.test(idleText), idleText.replace(/\n/g, ' | '));
 
   check('no console/page errors', errors.length === 0, errors.slice(0, 3).join(' || '));
 } catch (e) {

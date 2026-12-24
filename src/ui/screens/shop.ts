@@ -4,7 +4,8 @@ import { PRODUCTS, type ProductDef } from '../../core/data';
 import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, h } from '../dom';
-import { button, chip, ic, rewardLine } from '../widgets';
+import type { EggType } from '../../core/types';
+import { button, chip, eggIcon, ic, rewardLine } from '../widgets';
 import { oddsModal } from './hatch';
 
 export function shopScreen(ctx: Ctx): Screen {
@@ -18,14 +19,24 @@ export function shopScreen(ctx: Ctx): Screen {
     } else if (r === 'error') { ctx.toast(t('Purchase failed')); ctx.sfx('error'); }
   }
 
+  /** Petite pile illustrée : plus le pack est gros, plus la pile l'est. */
+  const size = (p: ProductDef) => (p.id === 'egg_pack_l' || p.id === 'gems_1000' || p.kind === 'once' ? 3 : p.id === 'egg_pack_m' || p.id === 'gems_450' ? 2 : 1);
+  function picture(p: ProductDef) {
+    const n = size(p);
+    if (p.id.startsWith('gems_')) return Array.from({ length: n }, () => ic('gem'));
+    const eggs: EggType[] = n === 1 ? ['shiny'] : n === 2 ? ['shiny', 'starry'] : ['shiny', 'starry', 'shiny'];
+    return eggs.map((e) => eggIcon(e));
+  }
+
   function productCard(p: ProductDef) {
     const owned = p.kind === 'once' && !!s.purchased[p.id];
     const active = p.kind === 'subscription' && s.vip;
     return h('div', { class: `card product${p.kind === 'subscription' ? ' vip' : ''}` },
+      p.kind === 'subscription' ? null : h('div', { class: `pic n${size(p)}` }, ...picture(p)),
       h('div', { class: 'grow' }, h('b', null, t(p.name)), h('small', null, t(p.desc)),
-        p.grant ? rewardLine(p.grant, berryUnit(s)) : null),
+        p.kind === 'once' ? rewardLine(p.grant!, berryUnit(s)) : null),
       active ? h('span', { class: 'tag new' }, t('VIP active'))
-        : button(owned ? t('Claimed') : ctx.iap.priceOf(p.id), () => void buy(p), 'primary small', owned));
+        : button(owned ? t('Claimed') : ctx.iap.priceOf(p.id).replace('/mo', `/${t('month')}`), () => void buy(p), 'primary small', owned));
   }
 
   return {

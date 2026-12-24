@@ -77,7 +77,9 @@ export class BattleView {
     const b = this.battle!;
     if (e.t === 'wave') {
       this.register();
-      this.banner = { text: e.n === b.waves.length - 1 && b.waves[e.n].some((x) => x.boss) ? (this.boss ? ENEMY_NAMES[this.boss] : t('BOSS!')) : `${t('Wave')} ${e.n + 1}/${b.waves.length}`, t: 1.4 };
+      // sur la vague du boss, sa grande barre porte déjà son nom
+      const bossWave = b.waves[e.n].some((x) => x.boss);
+      this.banner = { text: `${t('Wave')} ${e.n + 1}/${b.waves.length}`, t: bossWave ? 0 : 1.4 };
       this.onWave(e.n + 1, b.waves.length);
     } else if (e.t === 'hit') {
       const from = this.find(e.from), to = this.find(e.to);
@@ -163,15 +165,15 @@ export class BattleView {
     }
     c.textAlign = 'center'; c.lineJoin = 'round';
     for (const f of this.floats) {
-      c.globalAlpha = Math.min(1, f.life * 2); c.font = `800 ${f.size}px system-ui,sans-serif`;
+      c.globalAlpha = Math.min(1, f.life * 2); c.font = `800 ${f.size}px "Nunito Variable",system-ui,sans-serif`;
       c.strokeStyle = '#3d2650'; c.lineWidth = 4; c.strokeText(f.text, f.x, f.y);
       c.fillStyle = f.color; c.fillText(f.text, f.x, f.y);
     }
     c.globalAlpha = 1;
     if (this.banner.t > 0) {
-      c.globalAlpha = Math.min(1, this.banner.t * 2); c.font = '900 26px system-ui,sans-serif';
-      c.strokeStyle = '#3d2650'; c.lineWidth = 6; c.strokeText(this.banner.text, W / 2, 64);
-      c.fillStyle = '#fff'; c.fillText(this.banner.text, W / 2, 64); c.globalAlpha = 1;
+      c.globalAlpha = Math.min(1, this.banner.t * 2); c.font = '900 26px "Nunito Variable",system-ui,sans-serif';
+      c.strokeStyle = '#3d2650'; c.lineWidth = 6; c.strokeText(this.banner.text, W / 2, 84);
+      c.fillStyle = '#fff'; c.fillText(this.banner.text, W / 2, 84); c.globalAlpha = 1;
     }
   }
 
@@ -208,11 +210,26 @@ export class BattleView {
     return this.vu.get(u.uid)!.y - size * 0.28 + spriteTop(u.sprite, size, u.stars) - 13;
   }
 
+  /** Grande barre du boss, en haut du terrain, avec son nom et sa jauge d'attaque spéciale. */
+  private drawBossBar(c: CanvasRenderingContext2D, u: BUnit) {
+    const w = 210, x = W / 2 - w / 2, y = 84, k = Math.max(0, u.hp / u.maxHp);
+    const bar = (yy: number, hh: number, ratio: number, color: string) => {
+      c.fillStyle = color; c.beginPath(); c.roundRect(x, yy, Math.max(hh, w * ratio), hh, hh / 2); if (ratio > 0) c.fill();
+    };
+    c.fillStyle = 'rgba(50,26,70,0.82)'; c.beginPath(); c.roundRect(x - 6, y - 21, w + 12, 40, 12); c.fill();
+    c.font = '900 13px "Nunito Variable",system-ui,sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(this.boss ? ENEMY_NAMES[this.boss] : '', x, y - 6);
+    c.textAlign = 'right'; c.fillText(`${Math.ceil(k * 100)}%`, x + w, y - 6); c.textAlign = 'center';
+    bar(y, 9, 1, 'rgba(255,255,255,0.22)'); bar(y, 9, k, '#ff5d6c');
+    if (u.shield > 0) bar(y, 4, Math.min(1, u.shield / u.maxHp), '#7ec8ff');
+    bar(y + 11, 4, 1, 'rgba(255,255,255,0.18)'); bar(y + 11, 4, u.energy / 100, '#ffd23f');
+  }
+
   private drawBars(c: CanvasRenderingContext2D, u: BUnit) {
     const v = this.vu.get(u.uid)!;
+    if (u.boss) { if (u.alive) this.drawBossBar(c, u); return; }
     if (v.dead === 0 && u.alive) {
       const x = v.x + Math.sin(v.lunge * Math.PI) * 16 * (u.side === 'ally' ? 1 : -1);
-      const bw = u.boss ? 64 : 40, bx = x - bw / 2, by = this.barY(u);
+      const bw = 40, bx = x - bw / 2, by = this.barY(u);
       c.fillStyle = 'rgba(40,20,60,0.55)'; c.fillRect(bx - 1, by - 1, bw + 2, 7);
       c.fillStyle = u.side === 'ally' ? '#6be28a' : '#ff6b6b'; c.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 5);
       if (u.shield > 0) { c.fillStyle = '#7ec8ff'; c.fillRect(bx, by - 3, bw * Math.min(1, u.shield / u.maxHp), 3); }

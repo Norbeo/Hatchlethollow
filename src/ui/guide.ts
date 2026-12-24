@@ -67,7 +67,7 @@ export function startGuide(ctx: Ctx) {
     while (s.guide < STEPS.length && STEPS[s.guide].done(ctx)) { s.guide++; ctx.save(); }
     const busy = document.querySelector('.reveal') || document.querySelector('.ad-sim');
     if (s.guide >= STEPS.length) {
-      if (!busy) { finish(true); return; }
+      if (!busy && !document.querySelector('.modals .modal-back')) { finish(true); return; } // jamais par-dessus une autre fenêtre
       bubble.style.display = 'none'; ring(visible('.reveal-info .btn')); return;
     }
     const st = STEPS[s.guide];
