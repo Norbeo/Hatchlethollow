@@ -137,7 +137,9 @@ export class BattleView {
       v.lunge = Math.max(0, v.lunge - dt * 5); v.flash = Math.max(0, v.flash - dt * 6);
       if (v.dead > 0) v.dead = Math.min(1, v.dead + dt * 3);
     }
-    for (const f of this.floats) { f.life -= dt; f.y -= 24 * dt; }
+    // face à un boss, les chiffres restent sous sa grande barre
+    const top = this.battle?.enemies.some((e) => e.boss && e.alive) ? 118 : 0;
+    for (const f of this.floats) { f.life -= dt; f.y = Math.max(top, f.y - 24 * dt); }
     this.floats = this.floats.filter((f) => f.life > 0);
     for (const p of this.projs) p.t += dt * 6;
     this.projs = this.projs.filter((p) => p.t < 1);
