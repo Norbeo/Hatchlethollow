@@ -5,7 +5,7 @@
 import { B, TOTAL_STAGES, STAGES_PER_ZONE } from '../src/core/balance';
 import {
   achTier, autoFuseAll, autoTeam, buyEgg, canAdEgg, claimAch, claimChest, claimLogin, claimMission,
-  collectHatch, collectIdle, completeBattle, eggPrice, ensureDay, feed, fuse, grantAdEgg, idlePreview,
+  collectHatch, pet, petsLeft, greetVisitor, claimExpedition, expeditionOpen, expeditionZones, startExpedition, expeditionPick, collectIdle, completeBattle, eggPrice, ensureDay, feed, fuse, grantAdEgg, idlePreview,
   speedUpAd, activateBoost, claimTowerDaily, completeTower, towerMult, towerUnlocked, startHatchAny, teamCreatures, effectiveSlots, release,
 } from '../src/core/actions';
 import { createBattle, simulateBattle } from '../src/core/battle';
@@ -47,6 +47,11 @@ function run(p: Profile) {
   };
 
   const manage = () => {
+    if (!process.argv.includes('--norefuge')) {
+      while (petsLeft(s) && s.team.some((x) => x != null)) { const t = teamCreatures(s).sort((a, b) => (a.bond ?? 0) - (b.bond ?? 0))[0]; if (!t || !pet(s, t.id, now).ok) break; }
+      greetVisitor(s);
+      for (const i of [0, 1]) { claimExpedition(s, i, now); }
+    }
     // éclosions
     for (let i = 0; i < effectiveSlots(s); i++) collectHatch(s, i, now, rng);
     autoFuseAll(s, now, rng);
@@ -78,6 +83,8 @@ function run(p: Profile) {
       break;
     }
     autoTeam(s);
+    // en fin de session seulement : ceux qui n'ont pas pu fusionner partent en expédition
+    if (!process.argv.includes('--norefuge')) for (const i of [0, 1]) if (!s.expeditions[i] && expeditionOpen(s, i)) { const z = expeditionZones(s) - 1; startExpedition(s, i, expeditionPick(s, z).slice(0, 3).map((c) => c.id), z, 8, now); }
   };
 
   const session = (minutes: number) => {

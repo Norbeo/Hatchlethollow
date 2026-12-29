@@ -124,6 +124,25 @@ try {
   s = await state();
   check('fill all + hatch all', s.creatures.length >= before + 2, `${before} -> ${s.creatures.length}`);
 
+  // Refuge : une expédition part et revient ; profil : le nom est gardé
+  await S(() => { const g = window.__hh.s; g.cleared = 12; for (let i = 0; i < 3; i++) g.creatures.push({ id: g.nextId++, species: 'mossbun', rarity: 0, stars: 1, level: 1 }); window.__hh.ctx.refresh(); });
+  await page.locator('.tab[data-tab=home]').click();
+  await page.getByRole('button', { name: /Refuge/ }).click();
+  await page.getByRole('button', { name: 'Choose' }).first().click();
+  await page.getByRole('button', { name: 'Set off!' }).click();
+  await S(() => { window.__hh.s.expeditions[0].endAt = 1; window.__hh.ctx.refresh(); });
+  await page.locator('.exp .btn.primary').first().click();
+  await page.locator('.modal .btn.ghost').click();
+  s = await state();
+  check('expedition brings loot back', s.stats.expeditions === 1 && !s.creatures.some((c) => c.away));
+  await page.locator('.topbar .avatar').click();
+  await page.getByRole('button', { name: 'Change name' }).click();
+  await page.locator('.name-input').fill('Adri');
+  await page.locator('.name-input').press('Enter');
+  await page.getByRole('button', { name: 'Close' }).last().click();
+  check('profile name saved', (await state()).profile.name === 'Adri');
+  await page.getByRole('button', { name: /Adventure/ }).click();
+
   // pub simulée : œuf gratuit
   await page.locator('.tab[data-tab=hatch]').click();
   const eggsBefore = (await state()).eggs.plain;

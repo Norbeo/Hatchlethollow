@@ -167,12 +167,13 @@ export const BOSS_SKILLS: Partial<Record<EnemyKind, { skill: BossSkill; name: st
 
 /* ------------------------------ Missions ------------------------------ */
 export type StatKey =
-  | 'hatched' | 'merged' | 'fed' | 'wins' | 'ads' | 'eggsBought' | 'idleCollects' | 'bossKills';
+  | 'hatched' | 'merged' | 'fed' | 'wins' | 'ads' | 'eggsBought' | 'idleCollects' | 'bossKills' | 'pets' | 'expeditions';
 
 export interface MissionDef { id: string; text: string; stat: StatKey; target: number; reward: Reward }
 export const MISSION_POOL: MissionDef[] = [
   { id: 'hatch3', text: 'Hatch {n} eggs', stat: 'hatched', target: 3, reward: { gems: 5 } },
   { id: 'hatch6', text: 'Hatch {n} eggs', stat: 'hatched', target: 6, reward: { eggs: { plain: 2 } } },
+  { id: 'pet3', text: 'Pet your Hatchlets {n} times', stat: 'pets', target: 3, reward: { gems: 5 } },
   { id: 'merge1', text: 'Fuse {n} pair of Hatchlets', stat: 'merged', target: 1, reward: { gems: 5 } },
   { id: 'merge3', text: 'Fuse {n} pairs of Hatchlets', stat: 'merged', target: 3, reward: { eggs: { plain: 2 } } },
   { id: 'feed10', text: 'Feed Hatchlets {n} times', stat: 'fed', target: 10, reward: { berryUnits: 8 } },
@@ -202,6 +203,8 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'legend', name: 'Golden Touch', stat: 'legendFound', tiers: [{ target: 1, gems: 50 }, { target: 5, gems: 150 }] },
   { id: 'boss', name: 'Grumble Tamer', stat: 'bossKills', tiers: [{ target: 1, gems: 10 }, { target: 8, gems: 60 }, { target: 50, gems: 150 }] },
   { id: 'streak', name: 'Loyal Warden', stat: 'loginStreak', tiers: [{ target: 3, gems: 10 }, { target: 7, gems: 30 }, { target: 30, gems: 120 }] },
+  { id: 'friend', name: 'Best Friend', stat: 'pets', tiers: [{ target: 10, gems: 10 }, { target: 50, gems: 30 }, { target: 200, gems: 100 }] },
+  { id: 'scout', name: 'Trailblazer', stat: 'expeditions', tiers: [{ target: 3, gems: 10 }, { target: 25, gems: 40 }, { target: 100, gems: 120 }] },
   { id: 'adfan', name: 'Helping Hand', stat: 'ads', tiers: [{ target: 5, gems: 10 }, { target: 50, gems: 40 }] },
 ];
 

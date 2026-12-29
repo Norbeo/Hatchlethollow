@@ -23,6 +23,7 @@ export function settingsModal(ctx: Ctx) {
       toggle(t('Sound'), () => s.settings.sound, (v) => { s.settings.sound = v; setSoundEnabled(v); }),
       toggle(t('Music'), () => s.settings.music, (v) => { s.settings.music = v; setMusicEnabled(v); if (v) startMusic(); }),
       toggle(t('Haptics'), () => s.settings.haptics, (v) => { s.settings.haptics = v; setHaptics(v); }),
+      toggle(t('Battle effects'), () => s.settings.effects, (v) => { s.settings.effects = v; ctx.view.effects = v; }),
       h('label', { class: 'row-between set-row' }, h('span', null, t('Language')), sel),
       button(t('Copy save code'), async () => {
         const code = btoa(unescape(encodeURIComponent(JSON.stringify(s))));

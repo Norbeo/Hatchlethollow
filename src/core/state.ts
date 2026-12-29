@@ -30,7 +30,7 @@ export function newState(now: number): GameState {
     dexClaimed: {},
     stats: {
       hatched: 0, merged: 0, fed: 0, wins: 0, losses: 0, ads: 0, luckyMerges: 0, berriesEarned: 0,
-      eggsBought: 0, maxStars: 1, epicFound: 0, legendFound: 0, bossKills: 0, idleCollects: 0,
+      eggsBought: 0, maxStars: 1, epicFound: 0, legendFound: 0, bossKills: 0, idleCollects: 0, pets: 0, expeditions: 0,
     },
     daily: { day: -1, missions: [], chestClaimed: false, adEggsToday: 0, adEggReadyAt: 0, vipClaimed: false },
     login: { streak: 0, lastDay: -1, claimedDay: -1 },
@@ -40,10 +40,13 @@ export function newState(now: number): GameState {
     vip: false,
     boostUntil: 0,
     purchased: {},
-    settings: { sound: true, music: true, haptics: true, speed: 1, lang: 'auto' },
+    settings: { sound: true, music: true, haptics: true, speed: 1, effects: true, lang: 'auto' },
     tutorial: 0,
     guide: 0,
     tower: { best: 0 },
+    profile: { name: '', avatar: null, title: 'warden', theme: 'honey' },
+    refuge: { bg: 0 },
+    expeditions: [null, null],
     createdAt: now,
     lastSeen: now,
   };
@@ -63,6 +66,9 @@ export function migrate(raw: unknown, now: number): GameState {
     pity: { ...base.pity, ...(r.pity ?? {}) },
     settings: { ...base.settings, ...(r.settings ?? {}) },
     tower: { ...base.tower, ...(r.tower ?? {}) },
+    profile: { ...base.profile, ...(r.profile ?? {}) },
+    refuge: { ...base.refuge, ...(r.refuge ?? {}) },
+    expeditions: [0, 1].map((i) => r.expeditions?.[i] ?? null),
     // une partie commencée avant le tutoriel guidé n'a pas à le suivre
     guide: r.guide ?? (r.creatures?.length ? -1 : 0),
     v: SAVE_VERSION,
@@ -75,5 +81,9 @@ export function migrate(raw: unknown, now: number): GameState {
     s.dex = { ...s.dex, [k]: Math.max(s.dex[k] ?? 0, c.stars) };
     return { ...c, species };
   });
+  // l'absence se déduit toujours des expéditions en cours : personne ne reste « parti » par erreur
+  const out = new Set(s.expeditions.flatMap((e) => e?.ids ?? []));
+  s.creatures = s.creatures.map((c) => (!!c.away === out.has(c.id) ? c : { ...c, away: out.has(c.id) || undefined }));
+  s.team = s.team.map((id) => (id != null && out.has(id) ? null : id));
   return s;
 }

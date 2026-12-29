@@ -23,6 +23,12 @@ function check(s: GameState, last: string) {
     if (c.level < 1 || c.level > levelCap(c.stars)) bad(`niveau ${c.level} ★${c.stars}`);
     if (c.stars < 1 || c.stars > B.maxStars || c.rarity < 0 || c.rarity > 4) bad('étoiles/rareté');
   }
+  const out = s.expeditions.flatMap((e) => e?.ids ?? []);
+  if (new Set(out).size !== out.length) bad('deux expéditions pour le même');
+  for (const id of out) if (!s.creatures.find((c) => c.id === id)?.away) bad(`expédition : ${id} absent ou libre`);
+  if (s.creatures.filter((c) => c.away).length !== out.length) bad('parti sans expédition');
+  if (team.some((id) => out.includes(id!))) bad('en équipe et en expédition');
+  if ((s.daily.pets ?? 0) > B.petsPerDay) bad('trop de caresses');
   if (s.farm > s.cleared) bad(`farm ${s.farm} > cleared ${s.cleared}`);
 }
 for (let g = 0; g < GAMES; g++) {
@@ -43,6 +49,9 @@ for (let g = 0; g < GAMES; g++) {
     combat: () => { const w = r() < 0.7; A.completeBattle(s, Math.min(s.farm, 79), w, now, r, r() < 0.2); if (s.autoAdvance && s.farm < Math.min(s.cleared, 79)) s.farm++; },
     tour: () => A.completeTower(s, s.tower.best, r() < 0.6, now),
     tribut: () => A.claimTowerDaily(s), butin: () => A.collectIdle(s, now, r() < 0.5), pub: () => A.grantAdEgg(s, now),
+    caresse: () => A.pet(s, cid(), now), visiteur: () => A.greetVisitor(s), surnom: () => A.setNick(s, cid(), pick(['', 'Bob', 'Un nom beaucoup trop long'])),
+    partir: () => { const z = Math.floor(r() * A.expeditionZones(s)); return A.startExpedition(s, Math.floor(r() * 3), r() < 0.7 ? A.expeditionPick(s, z).slice(0, 3).map((c) => c.id) : [cid(), cid()], z, pick(B.expeditionHours), now); },
+    revenir: () => (r() < 0.9 ? A.claimExpedition(s, Math.floor(r() * 2), now) : A.recallExpedition(s, Math.floor(r() * 2))),
     connexion: () => A.claimLogin(s), tout: () => { const n = A.claimable(s, now); if (n && !A.claimAll(s, now).count) throw new Error("claimable " + n + " mais rien reçu"); if (A.claimable(s, now)) throw new Error("reste à réclamer"); }, succes: () => A.claimAch(s, pick(ACHIEVEMENTS).id), livre: () => A.claimDex(s, pick(SPECIES).id),
     place: () => A.expandRoster(s), incubateur: () => A.buyIncubator(s), boost: () => A.activateBoost(s, now), accelerer: () => A.speedUpAd(s, Math.floor(r() * 3), now),
     sauvegarde: () => { s = migrate(JSON.parse(JSON.stringify(s)), now); },

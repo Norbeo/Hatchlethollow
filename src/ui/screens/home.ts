@@ -1,6 +1,6 @@
 import { B, TOTAL_STAGES, STAGES_PER_ZONE } from '../../core/balance';
 import {
-  activateBoost, autoTeam, claimTowerDaily, completeTower, towerDaily, towerMult, towerReward, towerUnlocked, boostActive, collectIdle, completeBattle, idlePreview, teamCreatures,
+  activateBoost, autoTeam, claimTowerDaily, completeTower, towerDaily, towerMult, towerReward, towerUnlocked, boostActive, collectIdle, completeBattle, idlePreview, nextGoal, teamCreatures,
 } from '../../core/actions';
 import { bossOf, isBossStage, towerZone, zoneOf } from '../../core/battle';
 import { powerOf } from '../../core/creatures';
@@ -9,7 +9,8 @@ import { elementHelp, elName } from '../elements';
 import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, fmtTime, h } from '../dom';
-import { button, chip, creatureCard, ic, rewardLine } from '../widgets';
+import { refugeDot, refugePanel } from './refuge';
+import { button, chip, creatureCard, ic, progressBar, rewardLine } from '../widgets';
 
 export function homeScreen(ctx: Ctx): Screen {
   const { s, view } = ctx;
@@ -21,7 +22,8 @@ export function homeScreen(ctx: Ctx): Screen {
   let boostEl: HTMLElement | null = null;
   let flashEl: HTMLElement | null = null;
   let started = false;
-  let mode: 'adventure' | 'tower' = 'adventure';
+  let mode: 'adventure' | 'tower' | 'refuge' = 'adventure';
+  const refuge = refugePanel(ctx);
   /** Tour : résultat affiché après une défaite, en attendant une nouvelle tentative. */
   let towerLost = false;
 
@@ -32,7 +34,7 @@ export function homeScreen(ctx: Ctx): Screen {
     if (teamCreatures(s).length === 0) autoTeam(s);
     const tower = mode === 'tower';
     towerLost = false;
-    view.speed = s.settings.speed;
+    view.speed = s.settings.speed; view.effects = s.settings.effects;
     view.start(teamCreatures(s), tower ? s.tower.best : idx(), Math.floor(Math.random() * 1e9), { tower, mult: towerMult(s) });
     view.paused = false;
     started = true;
@@ -49,14 +51,15 @@ export function homeScreen(ctx: Ctx): Screen {
     if (r.bonusUp) ctx.toast(`${t('Permanent bonus')} : +${Math.round((towerMult(s) - 1) * 100)}%`);
     ctx.save();
     if (win) startNext(); else { towerLost = true; view.paused = true; }
-    ctx.refresh();
+    ctx.refreshSoon();
   }
 
   function setMode(m: typeof mode) {
     if (m === mode) return;
     if (m === 'tower' && !towerUnlocked(s)) { ctx.toast(t('Clear zone 2 to open the Tower')); ctx.sfx('error'); return; }
     mode = m; lostHint = false; flash = []; flashT = 0; ctx.sfx('tap');
-    startNext(); ctx.refresh();
+    if (m === 'refuge') view.paused = true; else startNext();
+    ctx.refresh();
   }
 
   view.onEnd = (win) => {
@@ -73,8 +76,8 @@ export function homeScreen(ctx: Ctx): Screen {
       if (sum.bossClear && s.cleared > before) zoneModal(Math.floor((s.cleared - 1) / STAGES_PER_ZONE), sum.gems);
     } else { flash = []; flashT = 0; }
     ctx.save();
-    ctx.refresh();
     startNext();
+    ctx.refreshSoon();
   };
 
   function zoneModal(zone: number, gems: number) {
@@ -113,7 +116,15 @@ export function homeScreen(ctx: Ctx): Screen {
     const open = towerUnlocked(s);
     return h('div', { class: 'subtabs modes' },
       h('button', { class: mode === 'adventure' ? 'on' : '', onclick: () => setMode('adventure') }, ic('sword'), t('Adventure')),
-      h('button', { class: `${mode === 'tower' ? 'on' : ''}${open ? '' : ' closed'}`, onclick: () => setMode('tower') }, ic(open ? 'crown' : 'lock'), t('Tower'), open && !s.daily.towerClaimed && towerDaily(s) > 0 ? h('i', { class: 'dot' }) : null));
+      h('button', { class: `${mode === 'tower' ? 'on' : ''}${open ? '' : ' closed'}`, onclick: () => setMode('tower') }, ic(open ? 'crown' : 'lock'), t('Tower'), open && !s.daily.towerClaimed && towerDaily(s) > 0 ? h('i', { class: 'dot' }) : null),
+      h('button', { class: mode === 'refuge' ? 'on' : '', onclick: () => setMode('refuge') }, ic('heart'), t('Refuge'), mode !== 'refuge' && refugeDot(ctx) ? h('i', { class: 'dot' }) : null));
+  }
+
+  /** Le succès le plus proche : toujours quelque chose à viser. */
+  function goalCard() {
+    const g = nextGoal(s);
+    if (!g?.next) return null;
+    return h('button', { class: 'card goal', onclick: () => ctx.goto('quests') }, ic('star'), h('div', { class: 'grow' }, h('small', null, t('Next goal')), h('div', { class: 'row-between' }, h('b', null, t(g.def.name)), h('small', null, `${fmt(g.value)}/${fmt(g.next.target)}`)), progressBar(g.value / g.next.target)), chip('gem', g.next.gems));
   }
 
   function renderInner() {
@@ -124,6 +135,7 @@ export function homeScreen(ctx: Ctx): Screen {
     const maxStage = Math.min(s.cleared, TOTAL_STAGES - 1);
     const power = h('small', null, `${t('Power')} ${fmt(teamCreatures(s).reduce((a, c) => a + powerOf(c), 0) * towerMult(s))}`);
     root.append(modeTabs());
+    if (mode === 'refuge') { boostEl = idleEl = flashEl = null; refuge.render(root); return; }
 
     if (tower) {
       const f = s.tower.best;
@@ -151,7 +163,7 @@ export function homeScreen(ctx: Ctx): Screen {
 
     root.append(h('div', { class: 'ctl' },
       tower ? null : h('button', { class: `pill${s.autoAdvance ? ' on' : ''}`, onclick: () => { s.autoAdvance = !s.autoAdvance; ctx.save(); renderInner(); } }, `${t('Auto-advance')} ${s.autoAdvance ? '✓' : '✗'}`),
-      h('button', { class: 'pill', onclick: () => { s.settings.speed = s.settings.speed === 1 ? 2 : 1; view.speed = s.settings.speed; ctx.save(); renderInner(); } }, `${t('Speed')} ×${s.settings.speed}`),
+      h('button', { class: 'pill', onclick: () => { s.settings.speed = (s.settings.speed % (s.cleared >= B.speed3Unlock ? 3 : 2) + 1) as 1 | 2 | 3; view.speed = s.settings.speed; ctx.save(); renderInner(); } }, `${t('Speed')} ×${s.settings.speed}`),
       h('button', { class: 'pill', onclick: () => { autoTeam(s, ZONE_DEFS[zoneOf(tower ? s.tower.best : idx(), tower)].element); ctx.save(); startNext(); renderInner(); } }, t('Auto team'))));
 
     if (lostHint && !tower) root.append(h('div', { class: 'hint warn' }, t('Your team was defeated. Feed, fuse or change your team!'), button(t('Team'), () => ctx.goto('team'), 'small')));
@@ -166,6 +178,7 @@ export function homeScreen(ctx: Ctx): Screen {
         : h('button', { class: 'ccard small empty', onclick: () => ctx.goto('team') }, h('span', null, '+')));
     }
     root.append(strip);
+    if (!tower) { const g = goalCard(); if (g) root.append(g); }
 
     boostEl = tower ? null : h('div', { class: 'boost' });
     root.append(boostEl ?? towerCard());
@@ -183,22 +196,22 @@ export function homeScreen(ctx: Ctx): Screen {
 
   function updateDynamic() {
     const now = ctx.now();
+    // chaque seconde on ne change que les textes : les boutons restent en place, aucun appui perdu
     if (boostEl) {
-      clear(boostEl);
-      if (boostActive(s, now)) boostEl.append(h('div', { class: 'boost-on' }, ic('bolt'), `${t('Boost active')} ×2 · ${fmtTime((s.boostUntil - now) / 1000)}`));
-      boostEl.append(button([ic('play'), t('Ad: ×2 Berries, 10 min')], async () => {
-        if (await ctx.watchAd()) { activateBoost(s, ctx.now()); ctx.save(); ctx.toast(t('Thanks!')); updateDynamic(); ctx.refresh(); }
+      const on = boostActive(s, now);
+      if (!boostEl.firstChild) boostEl.append(h('div', { class: 'boost-on' }, ic('bolt'), h('span')), button([ic('play'), t('Ad: ×2 Berries, 10 min')], async () => {
+        if (await ctx.watchAd()) { activateBoost(s, ctx.now()); ctx.save(); ctx.toast(t('Thanks!')); ctx.refresh(); }
       }, 'ad'));
+      const line = boostEl.firstChild as HTMLElement; line.style.display = on ? '' : 'none';
+      if (on) line.lastElementChild!.textContent = `${t('Boost active')} ×2 · ${fmtTime((s.boostUntil - now) / 1000)}`;
     }
     if (idleEl) {
       const p = idlePreview(s, now);
-      clear(idleEl);
-      idleEl.append(
-        h('div', { class: 'idle-row' },
-          h('div', null, chip('berry', p.berries),
-            h('small', null, p.berries > 0 ? `${t('Loot')} · ${fmtTime(p.minutes * 60)}${p.capped ? ' · ' + t('full!') : ''}` : t('Wandering loot'))),
-          button(t('Collect'), () => doCollect(false), 'primary small', p.berries <= 0),
-          button([ic('play'), '×2'], async () => { if (await ctx.watchAd()) doCollect(true); }, 'ad small', p.berries <= 0)));
+      if (!idleEl.firstChild) idleEl.append(h('div', { class: 'idle-row' }, h('div', null, chip('berry', 0), h('small')),
+        button(t('Collect'), () => doCollect(false), 'primary small'), button([ic('play'), '×2'], async () => { if (await ctx.watchAd()) doCollect(true); }, 'ad small')));
+      idleEl.querySelector('.chip b')!.textContent = fmt(p.berries);
+      idleEl.querySelector('small')!.textContent = p.berries > 0 ? `${t('Loot')} · ${fmtTime(p.minutes * 60)}${p.capped ? ' · ' + t('full!') : ''}` : t('Wandering loot');
+      idleEl.querySelectorAll('button').forEach((b) => { b.disabled = p.berries <= 0; });
     }
     if (flashEl) { flashEl.replaceChildren(...(flashT > 0 ? flash : [])); flashEl.classList.toggle('show', flashT > 0); }
   }
@@ -212,15 +225,16 @@ export function homeScreen(ctx: Ctx): Screen {
   return {
     render(r) {
       root = r;
-      view.paused = towerLost;
-      if (!started || !view.battle) startNext();
+      view.paused = towerLost || mode === 'refuge';
+      if (mode !== 'refuge' && (!started || !view.battle)) startNext();
       renderInner();
     },
     frame(dt) {
+      if (mode === 'refuge') { refuge.frame(dt); return; }
       view.update(dt); view.draw();
       if (flashT > 0) { flashT -= dt; if (flashT <= 0 && flashEl) { flashEl.replaceChildren(); flashEl.classList.remove('show'); } else if (flashEl && flashEl.firstChild !== flash[0]) { flashEl.replaceChildren(...flash); flashEl.classList.add('show'); } }
     },
-    tick() { updateDynamic(); },
+    tick() { if (mode === 'refuge') { if (root) refuge.tick(root); } else updateDynamic(); },
     leave() { view.paused = true; },
   };
 }

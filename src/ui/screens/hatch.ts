@@ -168,7 +168,7 @@ export function hatchScreen(ctx: Ctx): Screen {
         const rem = remainingSec(s, i, now);
         if (rem <= 0) needFull = true; else el.textContent = fmtTime(rem);
       });
-      if (needFull) { render(); ctx.refresh(); }
+      if (needFull) ctx.refreshSoon();
     },
   };
 }

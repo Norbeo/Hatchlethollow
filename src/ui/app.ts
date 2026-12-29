@@ -17,7 +17,7 @@ import { showWelcomeBack } from './welcomeBack';
 import { iap } from '../services/iap';
 import { loadGame, saveGame } from '../services/storage';
 import type { Ctx, Screen, Tab } from './ctx';
-import { clear, h } from './dom';
+import { clear, fmt, h } from './dom';
 import { icon } from './icons';
 import { eggImage } from '../render/art';
 import { homeScreen } from './screens/home';
@@ -26,7 +26,10 @@ import { questsScreen } from './screens/quests';
 import { shopScreen } from './screens/shop';
 import { teamScreen } from './screens/team';
 import { settingsModal } from './settings';
-import { chip, ic } from './widgets';
+import { img } from './widgets';
+import { applyTheme, avatarOf, profileModal } from './profile';
+import { creatureImage } from '../render/art';
+import { refugeDot } from './screens/refuge';
 
 export async function startApp() {
   const app = document.getElementById('app')!;
@@ -38,13 +41,14 @@ export async function startApp() {
   void base.then(() => loadAssets(EVO_KEYS));
   await Promise.race([base, new Promise((r) => setTimeout(r, 2500))]);
 
-  window.addEventListener('art-ready', () => { try { ctx.refresh(); } catch { /* écran pas encore prêt */ } });
+  window.addEventListener('art-ready', () => { try { ctx.refreshSoon(); } catch { /* écran pas encore prêt */ } });
   const s: GameState = loadGame(now());
   setLang(s.settings.lang);
   setSoundEnabled(s.settings.sound);
   setMusicEnabled(s.settings.music);
   setHaptics(s.settings.haptics);
   ensureDay(s, now());
+  applyTheme(s);
 
   const view = new BattleView();
   void Promise.all([ads.init(), iap.init()]).then(async () => {
@@ -59,6 +63,12 @@ export async function startApp() {
   const modals = h('div', { class: 'modals' });
   app.append(topbar, main, tabbar, toasts, modals);
 
+  // Un redessin automatique (fin de combat, chrono) attend que le doigt soit levé.
+  let pressed = false, pending = false;
+  const release = () => setTimeout(() => { pressed = false; if (pending) { pending = false; ctx.refresh(); } }, 80);
+  app.addEventListener('pointerdown', () => { pressed = true; }, true);
+  for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, release, true);
+
   let tab: Tab = 'home';
   const screens: Record<Tab, Screen> = {} as Record<Tab, Screen>;
 
@@ -69,6 +79,7 @@ export async function startApp() {
     sfx, buzz,
     toast(msg) {
       const el = h('div', { class: 'toast' }, msg);
+      while (toasts.childElementCount > 1) toasts.firstElementChild!.remove(); // deux messages au plus
       toasts.append(el);
       setTimeout(() => el.remove(), 2300);
     },
@@ -84,6 +95,7 @@ export async function startApp() {
     },
     goto(t2) { switchTab(t2); },
     refresh() { renderTop(); renderTabs(); renderScreen(); },
+    refreshSoon() { if (pressed) pending = true; else ctx.refresh(); },
     async watchAd() {
       const ok = await ads.showRewarded();
       if (!ok) ctx.toast(t('Ad not available right now'));
@@ -99,12 +111,31 @@ export async function startApp() {
   screens.shop = shopScreen(ctx);
   screens.quests = questsScreen(ctx);
 
+  /** Barre du haut : construite une fois, puis seuls les nombres bougent (ils défilent jusqu'à leur valeur). */
+  let topSig = '', topBerry: HTMLElement | null = null, topGem: HTMLElement | null = null;
+  const shown = { berries: s.berries, gems: s.gems };
+  const write = (el: HTMLElement | null, v: number) => { const x = fmt(v); if (el && el.textContent !== x) el.textContent = x; };
   function renderTop() {
-    clear(topbar);
-    topbar.append(
-      h('button', { class: 'gear', 'aria-label': 'Settings', onclick: () => settingsModal(ctx) }, h('img', { src: icon('gear'), alt: '' })),
-      chip('berry', s.berries, 'res'), chip('gem', s.gems, 'res'),
-      ...(s.vip ? [h('span', { class: 'vip-badge' }, ic('crown'), 'VIP')] : []));
+    const a = avatarOf(s), src = a ? creatureImage(a, 0, 1) : icon('egg'), sig = `${src.length}:${src.slice(-60)}|${s.vip}|${s.settings.lang}`;
+    if (sig !== topSig) {
+      topSig = sig;
+      const res = (name: 'berry' | 'gem') => { const b = h('b'); const c = h('span', { class: 'chip res' }, h('img', { src: icon(name), class: 'ic', alt: '' }), b); return [c, b] as const; };
+      const [bc, bb] = res('berry'), [gc, gb] = res('gem');
+      topBerry = bb; topGem = gb;
+      topbar.replaceChildren(
+        h('button', { class: `avatar${s.vip ? ' vip' : ''}`, 'aria-label': t('Profile'), onclick: () => profileModal(ctx) }, img(src)),
+        h('button', { class: 'gear', 'aria-label': 'Settings', onclick: () => settingsModal(ctx) }, h('img', { src: icon('gear'), alt: '' })), bc, gc);
+    }
+    write(topBerry, shown.berries); write(topGem, shown.gems);
+  }
+  function rollNumbers(dt: number) {
+    for (const [k, el] of [['berries', topBerry], ['gems', topGem]] as const) {
+      const d = s[k] - shown[k];
+      if (!d || !el) continue;
+      if (d > 0 && !el.parentElement!.classList.contains('up')) { const c = el.parentElement!; c.classList.add('up'); setTimeout(() => c.classList.remove('up'), 450); }
+      shown[k] = d < 0 || Math.abs(d) < 1.5 ? s[k] : shown[k] + d * Math.min(1, dt * 9);
+      write(el, shown[k]);
+    }
   }
 
   function badges(): Record<Tab, boolean> {
@@ -115,12 +146,15 @@ export async function startApp() {
       || s.daily.missions.some((m) => { const d = MISSION_POOL.find((x) => x.id === m.id)!; return !m.claimed && m.progress >= d.target; })
       || chestReady(s) || ACHIEVEMENTS.some((a) => achTier(s, a.id).ready)
       || (() => { const ev = activeEvent(n); const p = s.events[ev.instance]; return !!p && !p.claimed && p.progress >= ev.def.goal; })();
-    return { home: false, hatch: hatchReady, team: fusablePairs(s.creatures).size > 0, shop: s.vip && !s.daily.vipClaimed, quests: q };
+    return { home: refugeDot(ctx), hatch: hatchReady, team: fusablePairs(s.creatures).size > 0, shop: s.vip && !s.daily.vipClaimed, quests: q };
   }
 
+  let tabSig = '';
   function renderTabs() {
+    const b = badges(), sig = `${tab}|${Object.values(b).map(Number).join('')}|${t('Battle')}`;
+    if (sig === tabSig) return; // rien de neuf : on ne touche pas aux boutons
+    tabSig = sig;
     clear(tabbar);
-    const b = badges();
     const defs: [Tab, string, string][] = [['home', 'Battle', icon('sword')], ['team', 'Team', icon('paw')], ['hatch', 'Hatch', icon('egg')], ['shop', 'Shop', icon('bag')], ['quests', 'Quests', icon('scroll')]];
     for (const [id, label, src] of defs) {
       tabbar.append(h('button', { class: `tab${tab === id ? ' on' : ''}`, 'data-tab': id, onclick: () => switchTab(id) },
@@ -143,6 +177,7 @@ export async function startApp() {
     main.scrollTop = 0;
     renderTabs();
     renderScreen();
+    main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
   }
 
   /* ---------- démarrage ---------- */
@@ -181,8 +216,9 @@ export async function startApp() {
   const loop = (tt: number) => {
     const dt = Math.min(0.1, (tt - last) / 1000); last = tt;
     screens[tab].frame?.(dt);
+    rollNumbers(dt);
     acc += dt;
-    if (acc >= 1) { acc = 0; s.lastSeen = now(); if (ensureDay(s, now())) { ctx.refresh(); } screens[tab].tick?.(); renderTop(); renderTabs(); }
+    if (acc >= 1) { acc = 0; s.lastSeen = now(); if (ensureDay(s, now())) { ctx.refreshSoon(); } screens[tab].tick?.(); renderTop(); renderTabs(); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

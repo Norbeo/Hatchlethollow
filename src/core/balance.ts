@@ -132,6 +132,19 @@ export const B = {
   releaseBerryUnits: [0.5, 1, 2, 4, 8, 16, 32], // × victoire, selon les étoiles
   skipGemPer5min: 1,
 
+  // Refuge : amitié et expéditions
+  petsPerDay: 5,
+  bondSteps: [1, 3, 6, 10, 15], // caresses nécessaires pour chaque cœur
+  bondBonus: 0.02,              // PV et ATK par cœur
+  petBerryUnits: 1,
+  visitorReward: { berryUnits: 8, gems: 2 },
+  expeditionHours: [1, 4, 8],
+  expeditionSize: 3,
+  expeditionUnlock: [3, 20],    // étapes terminées pour ouvrir chaque emplacement
+  expeditionFactor: 0.2,        // × butin passif de la même durée, pour 3 Hatchlets « moyens »
+  expeditionMatch: 1.5,
+  speed3Unlock: 20,
+
   // pubs
   adSpeedFraction: 0.3,
   adSpeedMinSec: 180,

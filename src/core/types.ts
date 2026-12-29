@@ -41,7 +41,16 @@ export interface Creature {
   asc?: number;
   /** Favori verrouillé : jamais fusionné ni relâché. */
   locked?: boolean;
+  /** Surnom choisi par le joueur. */
+  nick?: string;
+  /** Points d'amitié (caresses au Refuge) : voir `bondHearts`. */
+  bond?: number;
+  /** En expédition : ni équipe, ni fusion, ni relâche. */
+  away?: boolean;
 }
+
+export interface Expedition { ids: number[]; zone: number; hours: number; startedAt: number; endAt: number; reward: Reward }
+export interface Profile { name: string; avatar: SpeciesId | null; title: string; theme: string }
 
 export interface Incubator {
   egg: EggType;
@@ -66,6 +75,8 @@ export interface Stats {
   legendFound: number;
   bossKills: number;
   idleCollects: number;
+  pets: number;
+  expeditions: number;
 }
 
 export interface Reward {
@@ -101,6 +112,10 @@ export interface GameState {
     adEggReadyAt: number;
     vipClaimed: boolean;
     towerClaimed?: boolean;
+    /** Caresses données aujourd'hui, visiteur mystère du jour et s'il a été accueilli. */
+    pets?: number;
+    visitor?: SpeciesId;
+    greeted?: boolean;
   };
   login: { streak: number; lastDay: number; claimedDay: number };
   ach: Record<string, number>;        // paliers réclamés
@@ -109,12 +124,16 @@ export interface GameState {
   vip: boolean;
   boostUntil: number;
   purchased: Record<string, number>;
-  settings: { sound: boolean; music: boolean; haptics: boolean; speed: 1 | 2; lang: 'auto' | 'en' | 'fr' };
+  settings: { sound: boolean; music: boolean; haptics: boolean; speed: 1 | 2 | 3; effects: boolean; lang: 'auto' | 'en' | 'fr' };
   tutorial: number;
   /** Tutoriel guidé : étape en cours, -1 = terminé. */
   guide: number;
   /** Tour infinie : étages réussis. */
   tower: { best: number };
+  profile: Profile;
+  /** Refuge : numéro du décor choisi. */
+  refuge: { bg: number };
+  expeditions: (Expedition | null)[];
   createdAt: number;
   /** Dernier instant où le jeu était ouvert (écran de retour). */
   lastSeen: number;

@@ -4,12 +4,13 @@ import { test } from 'node:test';
 import {
   autoFuseAll, buyEgg, claimLogin, collectHatch, collectIdle, completeBattle, ensureDay, feed, fuse, grantAdEgg,
   idlePreview, release, rollEgg, speedUpAd, startHatch, track, canAdEgg,
-  claimTowerDaily, completeTower, feedMany, setLocked, towerMult, towerUnlocked,
+  claimExpedition, pet, setNick, startExpedition, claimTowerDaily, completeTower, feedMany, setLocked, towerMult, towerUnlocked,
 } from '../src/core/actions';
 import { B } from '../src/core/balance';
 import { bossOf, createBattle, elementMult, stepBattle } from '../src/core/battle';
-import { feedCostFor, fusionResult, levelCap, powerOf } from '../src/core/creatures';
+import { bondHearts, creatureStats, feedCostFor, fusionResult, levelCap, powerOf } from '../src/core/creatures';
 import { BOSS_SKILLS, SPECIES, SPECIES_BY_ID } from '../src/core/data';
+import { themeOf, titleOf } from '../src/core/profile';
 import { makeRng } from '../src/core/rng';
 import { migrate } from '../src/core/state';
 import type { Creature } from '../src/core/types';
@@ -244,4 +245,36 @@ test('feeding ×n: preview cost matches what is paid, stops at the cap', () => {
   const s = migrate(null, T0); const a = mk(s, 'embit');
   s.berries = 1e6; const p = feedCostFor(a, 50); assert.equal(p.levels, 9);
   assert.equal(feedMany(s, a.id, 50, T0), 9); assert.equal(s.berries, 1e6 - p.cost);
+});
+
+test('refuge: 5 pets a day, hearts raise stats, nickname and friendship survive fusion', () => {
+  const s = migrate(null, T0); ensureDay(s, T0);
+  const a = mk(s, 'embit'), b = mk(s, 'embit'), hp = creatureStats(a).hp;
+  for (let i = 0; i < 5; i++) assert.ok(pet(s, a.id, T0).ok);
+  assert.ok(!pet(s, a.id, T0).ok); assert.equal(bondHearts(a), 2); assert.ok(creatureStats(a).hp > hp);
+  setNick(s, a.id, '  Braise   de feu trop long '); assert.equal(a.nick, 'Braise de fe');
+  const r = fuse(s, b.id, a.id, T0, makeRng(1)).creature!; assert.equal(r.nick, 'Braise de fe'); assert.equal(r.bond, 5);
+  ensureDay(s, T0 + 864e5); assert.ok(pet(s, r.id, T0 + 864e5).ok);
+});
+
+test('expeditions: travellers are unavailable, loot only at the end, old saves stay valid', () => {
+  const s = migrate(null, T0); s.cleared = 20; s.team = [null, null, null, null];
+  const [a, b, c, d] = ['embit', 'embit', 'sproutle', 'sproutle'].map((x) => mk(s, x as 'embit'));
+  s.team[0] = d.id;
+  assert.ok(!startExpedition(s, 0, [d.id], 0, 4, T0).ok, 'membre de l’équipe');
+  assert.ok(startExpedition(s, 0, [a.id, b.id, c.id], 0, 4, T0).ok);
+  assert.ok(!startExpedition(s, 1, [a.id], 0, 1, T0).ok, 'déjà parti');
+  assert.ok(!fuse(s, a.id, b.id, T0, makeRng(1)).ok); assert.ok(!release(s, a.id).ok);
+  assert.ok(!claimExpedition(s, 0, T0 + 3.9 * 3600e3).ok);
+  const s2 = migrate(JSON.parse(JSON.stringify(s)), T0), eggs = s2.eggs.plain, berries = s2.berries;
+  assert.ok(claimExpedition(s2, 0, T0 + 4 * 3600e3).ok); assert.equal(s2.eggs.plain, eggs + 1); assert.ok(s2.berries > berries);
+  assert.ok(s2.creatures.every((x) => !x.away));
+  const old = JSON.parse(JSON.stringify(s2)); delete old.expeditions; delete old.profile; delete old.refuge;
+  const s3 = migrate(old, T0); assert.deepEqual(s3.expeditions, [null, null]); assert.equal(s3.profile.theme, 'honey');
+});
+
+test('profile: locked titles and themes fall back to the default', () => {
+  const s = migrate(null, T0); s.profile.title = 'tower'; s.profile.theme = 'gold';
+  assert.equal(titleOf(s).id, 'warden'); assert.equal(themeOf(s).id, 'honey');
+  s.tower.best = 100; assert.equal(titleOf(s).id, 'tower');
 });

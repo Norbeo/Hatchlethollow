@@ -1,8 +1,8 @@
 import { B } from '../../core/balance';
 import {
-  autoFuseAll, autoTeam, claimDex, dexCount, dexSetComplete, discovered, expandRoster, feedMany, fuse, release, setLocked, setTeamSlot, byId,
+  setNick, autoFuseAll, autoTeam, claimDex, dexCount, dexSetComplete, discovered, expandRoster, feedMany, fuse, release, setLocked, setTeamSlot, byId,
 } from '../../core/actions';
-import { affordableLevels, canFuse, creatureStats, feedCostFor, fusablePairs, fusionResult, levelCap, powerOf } from '../../core/creatures';
+import { bondHearts, nameOf, affordableLevels, canFuse, creatureStats, feedCostFor, fusablePairs, fusionResult, levelCap, powerOf } from '../../core/creatures';
 import { DEX_SET_REWARD, ELEMENT_COLOR, RARITIES, SPECIES, SPECIES_BY_ID, type SpeciesDef } from '../../core/data';
 import type { Creature, Element } from '../../core/types';
 import { elName, matchup } from '../elements';
@@ -11,8 +11,9 @@ import { t } from '../../i18n';
 import type { Ctx, Screen } from '../ctx';
 import { clear, fmt, h } from '../dom';
 import { button, chip, creatureCard, ic, img, roleIcon, stars } from '../widgets';
-import type { IconName } from '../icons';
+import { icon, type IconName } from '../icons';
 import { reveal } from '../reveal';
+import { nameModal } from '../profile';
 
 export function teamScreen(ctx: Ctx): Screen {
   const { s } = ctx;
@@ -76,8 +77,9 @@ export function teamScreen(ctx: Ctx): Screen {
           h('div', { class: 'detail-top' },
             img(creatureImage(c.species, c.rarity, c.stars), 'big'),
             h('div', null,
-              h('div', { class: 'row-between' }, h('h2', null, sp.name), h('button', { class: `lock-btn${c.locked ? ' on' : ''}`, 'aria-label': t('Lock'), onclick: () => { setLocked(s, c.id, !c.locked); ctx.sfx('tap'); ctx.toast(t(c.locked ? 'Unlocked' : 'Locked: it will never be fused or released')); ctx.save(); ctx.refresh(); paint(); } }, ic('lock'))),
-              h('div', { class: 'rar', style: `color:${rar.color}` }, t(rar.name)),
+              h('div', { class: 'row-between' }, h('h2', null, nameOf(c)), h('button', { class: `lock-btn${c.locked ? ' on' : ''}`, 'aria-label': t('Lock'), onclick: () => { setLocked(s, c.id, !c.locked); ctx.sfx('tap'); ctx.toast(t(c.locked ? 'Unlocked' : 'Locked: it will never be fused or released')); ctx.save(); ctx.refresh(); paint(); } }, ic('lock'))),
+              h('div', { class: 'rar', style: `color:${rar.color}` }, c.nick ? `${sp.name} · ${t(rar.name)}` : t(rar.name)),
+              h('span', { class: 'hearts', 'aria-label': t('Friendship') }, ...Array.from({ length: 5 }, (_, i) => img(icon('heart'), i < bondHearts(c) ? 'ic on' : 'ic'))),
               stars(c.stars, B.maxStars, c.asc),
               nextForm(c),
               h('div', { class: 'tags' },
@@ -87,9 +89,10 @@ export function teamScreen(ctx: Ctx): Screen {
           matchup(sp.element),
           h('div', { class: 'stats' },
             h('div', null, h('small', null, t('Level')), h('b', null, `${c.level}/${cap}`)),
-            h('div', null, h('small', null, 'HP'), h('b', null, fmt(st.hp))),
-            h('div', null, h('small', null, 'ATK'), h('b', null, fmt(st.atk))),
+            h('div', null, h('small', null, t('HP')), h('b', null, fmt(st.hp))),
+            h('div', null, h('small', null, t('ATK')), h('b', null, fmt(st.atk))),
             h('div', null, h('small', null, t('Power')), h('b', null, fmt(powerOf(c))))),
+          ...(c.away ? [h('div', { class: 'hint' }, t('On an expedition: back soon!'))] : []),
           c.level >= cap
             ? h('div', { class: 'hint' }, t('MAX LEVEL'), c.stars < B.maxStars ? ` · ${t('Fuse to raise the cap')}` : '')
             : h('div', { class: 'feed-row' }, ...feedButtons(c)),
@@ -97,11 +100,27 @@ export function teamScreen(ctx: Ctx): Screen {
           h('div', { class: 'btn-row wrap' },
             inTeam >= 0
               ? button(t('Remove from team'), () => { s.team[inTeam] = null; ctx.save(); ctx.refresh(); paint(); }, 'small')
-              : button(t('Add to team'), () => { const slot = s.team.findIndex((x) => x == null); setTeamSlot(s, slot >= 0 ? slot : 3, c.id); ctx.save(); ctx.refresh(); paint(); }, 'small'),
-            button(t('Release'), () => confirmRelease(c, close), 'small ghost', c.locked)),
+              : button(t('Add to team'), () => { if (c.away) { ctx.toast(t('On an expedition: back soon!')); return; } const slot = s.team.findIndex((x) => x == null); setTeamSlot(s, slot >= 0 ? slot : 3, c.id); ctx.save(); ctx.refresh(); paint(); }, 'small'),
+            button(t('Nickname'), () => nameModal(ctx, `${t('Nickname')} : ${sp.name}`, c.nick ?? '', (v) => { setNick(s, c.id, v); ctx.save(); ctx.refresh(); paint(); }), 'small'),
+            button(t('Release'), () => confirmRelease(c, close), 'small ghost', c.locked || c.away)),
           button(t('Close'), close, 'ghost'));
       };
+      /** Garder le doigt appuyé sur « Nourrir +1 » nourrit en continu, de plus en plus vite. */
+      const hold = (el: HTMLElement) => {
+        el.addEventListener('pointerdown', () => {
+          let wait = 260, timer = setTimeout(function again() {
+            const c = byId(s, id);
+            if (!c || !body.isConnected || !feedMany(s, id, 1, ctx.now())) { stop(); return; }
+            ctx.sfx('coin'); held = true; paint(); wait = Math.max(45, wait * 0.86); timer = setTimeout(again, wait);
+          }, 420);
+          const stop = () => { clearTimeout(timer); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); if (held) { ctx.save(); ctx.refresh(); setTimeout(() => { held = false; }, 60); } };
+          window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop);
+        });
+        return el;
+      };
+      let held = false;
       const feedBy = (c: Creature, n: number) => {
+        if (held) return; // c'était un appui long, déjà compté
         const got = feedMany(s, c.id, n, ctx.now());
         if (got) { ctx.sfx('coin'); ctx.buzz(); ctx.save(); ctx.refresh(); paint(); } else { ctx.sfx('error'); ctx.toast(t('Not enough Berries')); }
       };
@@ -110,7 +129,7 @@ export function teamScreen(ctx: Ctx): Screen {
         const one = feedCostFor(c, 1), ten = feedCostFor(c, 10), n = affordableLevels(c, s.berries), max = feedCostFor(c, n);
         const b = (label: string, f: { levels: number; cost: number }, primary = false) =>
           button([h('span', null, label), chip('berry', f.cost)], () => feedBy(c, f.levels), primary ? 'primary' : '', !f.levels || s.berries < f.cost);
-        return [b(`${t('Feed')} +1`, one, true), ten.levels > 1 ? b(`+${ten.levels}`, ten) : null, n > 1 && n !== ten.levels ? b(`Max +${n}`, max) : null];
+        return [hold(b(`${t('Feed')} +1`, one, true)), ten.levels > 1 ? b(`+${ten.levels}`, ten) : null, n > 1 && n !== ten.levels ? b(`Max +${n}`, max) : null];
       };
       paint();
       return body;

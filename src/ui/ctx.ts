@@ -17,6 +17,8 @@ export interface Ctx {
   save(): void;
   /** Redessine la barre du haut + l'écran actif. */
   refresh(): void;
+  /** Comme refresh, mais attend que le doigt soit levé : un redessin automatique ne vole jamais un appui. */
+  refreshSoon(): void;
   toast(msg: string | Node): void;
   modal(build: (close: () => void) => HTMLElement, opts?: { dismissable?: boolean }): { close: () => void };
   goto(tab: Tab): void;

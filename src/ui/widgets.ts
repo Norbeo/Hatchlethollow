@@ -39,12 +39,14 @@ export function creatureCard(c: Creature, opts: { fusable?: boolean; selected?: 
   const sp = SPECIES_BY_ID[c.species];
   const rar = RARITIES[c.rarity];
   return h('button', {
-    class: `ccard r${c.rarity}${opts.selected ? ' sel' : ''}${opts.small ? ' small' : ''}${opts.fusable ? ' fus' : ''}`,
+    class: `ccard r${c.rarity}${c.away ? ' gone' : ''}${opts.selected ? ' sel' : ''}${opts.small ? ' small' : ''}${opts.fusable ? ' fus' : ''}`,
     style: `--rc:${rar.color}`, onclick: opts.onclick,
   },
   opts.fusable ? h('em', { class: 'badge' }, ic('bolt')) : null,
   img(creatureImage(c.species, c.rarity, c.stars), 'cimg'),
   h('span', { class: 'cdot' }, ic(sp.element as IconName)),
+  c.away ? h('span', { class: 'away' }, ic('paw')) : null,
+  c.nick ? h('span', { class: 'nick' }, c.nick) : null,
   c.locked ? h('span', { class: 'clock' }, ic('lock')) : null,
   stars(c.stars, B.maxStars, c.asc),
   h('span', { class: 'clv' }, `${t('Lv')} ${c.level}/${levelCap(c.stars)}`));

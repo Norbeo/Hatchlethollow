@@ -4,14 +4,14 @@
  */
 import { B, TOTAL_STAGES, STAGES_PER_ZONE } from './balance';
 import { elementMult, isBossStage, isTowerBoss, towerLevel, zoneOf } from './battle';
-import { canFuse, creatureStats, feedCost, fusablePairs, fusionResult, levelCap, powerOf } from './creatures';
+import { bondHearts, canFuse, creatureStats, feedCost, fusablePairs, fusionResult, levelCap, powerOf } from './creatures';
 import {
   ACHIEVEMENTS, DAILY_CHEST, DEX_SET_REWARD, ELEMENT_EGGS, EVENT_DAYS, EVENTS, LOGIN_REWARDS, MISSION_POOL,
   MISSIONS_PER_DAY, PRODUCTS, SPECIES, SPECIES_BY_ID, ZONE_DEFS, type AchStat, type EventDef, type StatKey,
 } from './data';
 import { makeRng, pickWeighted, type Rng } from './rng';
 import { dayIndex } from './state';
-import type { Creature, EggType, Element, GameState, Reward, Role } from './types';
+import type { Creature, EggType, Element, GameState, Reward, Role, SpeciesId } from './types';
 
 export interface Result { ok: boolean; reason?: string }
 
@@ -75,7 +75,7 @@ export function ensureDay(s: GameState, now: number): boolean {
     usedStats.add(m.stat);
     missions.push({ id: m.id, progress: 0, claimed: false });
   }
-  s.daily = { day: d, missions, chestClaimed: false, adEggsToday: 0, adEggReadyAt: 0, vipClaimed: false, towerClaimed: false };
+  s.daily = { day: d, missions, chestClaimed: false, adEggsToday: 0, adEggReadyAt: 0, vipClaimed: false, towerClaimed: false, pets: 0, visitor: visitorOf(s, d), greeted: false };
   s.login.streak = s.login.lastDay === d - 1 ? s.login.streak + 1 : 1;
   s.login.lastDay = d;
   return true;
@@ -123,7 +123,7 @@ export function rollEgg(s: GameState, type: EggType, rng: Rng): Creature {
 /** Meilleure équipe contre l'élément dominant de l'étape en cours (ou de `foe`). */
 export function autoTeam(s: GameState, foe: Element = ZONE_DEFS[Math.min(7, zoneOf(s.farm))].element) {
   const score = (c: Creature) => powerOf(c) * Math.pow(elementMult(SPECIES_BY_ID[c.species].element, foe), 0.7);
-  const sorted = [...s.creatures].sort((a, b) => score(b) - score(a));
+  const sorted = s.creatures.filter((c) => !c.away).sort((a, b) => score(b) - score(a));
   const chosen: Creature[] = [];
   const take = (role: Role) => {
     const c = sorted.find((x) => creatureStats(x).role === role && !chosen.includes(x));
@@ -137,7 +137,7 @@ export function autoTeam(s: GameState, foe: Element = ZONE_DEFS[Math.min(7, zone
 }
 
 export function setTeamSlot(s: GameState, slot: number, id: number | null) {
-  if (id != null && !byId(s, id)) return;
+  if (id != null && (!byId(s, id) || byId(s, id)!.away)) return;
   if (id != null) s.team = s.team.map((t) => (t === id ? null : t));
   s.team[slot] = id;
 }
@@ -262,6 +262,9 @@ export function fuse(s: GameState, aId: number, bId: number, now: number, rng: R
   }
   const res: Creature = { id: s.nextId++, species: fusionResult(a, b), rarity, stars: Math.min(B.maxStars, a.stars + 1), level: Math.max(a.level, b.level) };
   if (a.stars >= B.maxStars) res.asc = (a.asc ?? 0) + (b.asc ?? 0) + 1;
+  const nick = a.nick ?? b.nick, bond = Math.max(a.bond ?? 0, b.bond ?? 0); // le surnom et l'amitié suivent la fusion
+  if (nick) res.nick = nick;
+  if (bond) res.bond = bond;
   const idx = s.team.findIndex((t) => t === a.id || t === b.id);
   s.team = s.team.map((t) => (t === a.id || t === b.id ? null : t));
   if (idx >= 0) s.team[idx] = res.id;
@@ -293,6 +296,7 @@ export function release(s: GameState, id: number): { ok: boolean; reason?: strin
   if (!c) return { ok: false, reason: 'missing' };
   if (s.team.includes(id)) return { ok: false, reason: 'team' };
   if (c.locked) return { ok: false, reason: 'locked' };
+  if (c.away) return { ok: false, reason: 'away' };
   const n = Math.round(B.releaseBerryUnits[c.stars - 1] * berryUnit(s) * (1 + c.rarity * 0.5));
   s.creatures = s.creatures.filter((x) => x.id !== id);
   s.berries += n;
@@ -421,7 +425,6 @@ export const towerUnlocked = (s: GameState) => s.cleared >= B.towerUnlock;
 export const towerMult = (s: GameState) => 1 + B.towerBonusPer10 * Math.floor(s.tower.best / 10);
 export const towerDaily = (s: GameState) => Math.min(B.towerDailyMax, B.towerDailyPer10 * Math.floor(s.tower.best / 10));
 
-/** Récompense de la première victoire à cet étage. */
 /** Toutes les récompenses disponibles d'un coup (connexion, événement, missions, coffre, succès). */
 export function claimAll(s: GameState, now: number): { count: number; reward: Reward } {
   const berries = s.berries, gems = s.gems, eggs = { ...s.eggs };
@@ -444,6 +447,7 @@ export function claimable(s: GameState, now: number): number {
     + ACHIEVEMENTS.filter((a) => achTier(s, a.id).ready).length;
 }
 
+/** Récompense de la première victoire à cet étage. */
 export function towerReward(floor: number): Reward {
   const n = floor + 1;
   const r: Reward = { berries: B.stageBerries(Math.round(towerLevel(floor))) * 3, gems: B.towerFloorGems };
@@ -467,6 +471,85 @@ export function claimTowerDaily(s: GameState): Result {
   s.daily.towerClaimed = true;
   s.gems += towerDaily(s);
   return { ok: true };
+}
+
+/* ------------------------------ Refuge : caresses, visiteur, expéditions ------------------------------ */
+/** Visiteur mystère du jour : une espèce pas encore découverte (n'importe laquelle si le Livre est complet). */
+function visitorOf(s: GameState, day: number) {
+  const missing = SPECIES.filter((sp) => !discovered(s, sp.id)), pool = missing.length ? missing : SPECIES;
+  return pool[Math.floor(makeRng(day * 7919 + 13)() * pool.length)].id;
+}
+export const petsLeft = (s: GameState) => Math.max(0, B.petsPerDay - (s.daily.pets ?? 0));
+export function pet(s: GameState, id: number, now: number): { ok: boolean; berries?: number; heartUp?: boolean } {
+  const c = byId(s, id);
+  if (!c || c.away || !petsLeft(s)) return { ok: false };
+  const before = bondHearts(c), berries = Math.round(berryUnit(s) * B.petBerryUnits);
+  c.bond = (c.bond ?? 0) + 1;
+  s.daily.pets = (s.daily.pets ?? 0) + 1;
+  grant(s, { berries });
+  track(s, 'pets', 1, now);
+  return { ok: true, berries, heartUp: bondHearts(c) > before };
+}
+export const visitorHere = (s: GameState) => !!s.daily.visitor && !s.daily.greeted && s.creatures.length >= 2;
+export function greetVisitor(s: GameState): { ok: boolean; reward?: Reward; species?: SpeciesId } {
+  if (!visitorHere(s)) return { ok: false };
+  s.daily.greeted = true;
+  return { ok: true, reward: grant(s, B.visitorReward), species: s.daily.visitor };
+}
+export function setNick(s: GameState, id: number, nick: string) {
+  const c = byId(s, id), v = nick.replace(/\s+/g, ' ').trim().slice(0, 12);
+  if (c) { if (v) c.nick = v; else delete c.nick; }
+}
+
+export const expeditionOpen = (s: GameState, slot: number) => s.cleared >= (B.expeditionUnlock[slot] ?? Infinity);
+export const expeditionZones = (s: GameState) => Math.min(ZONE_DEFS.length, Math.floor(s.cleared / STAGES_PER_ZONE) + 1);
+/** Butin prévu : plus d'étoiles = plus de baies, et bonus pour l'élément de la région. */
+export function expeditionReward(s: GameState, ids: number[], zone: number, hours: number, now: number): Reward {
+  const el = ZONE_DEFS[zone].element;
+  const w = ids.reduce((a, id) => { const c = byId(s, id); return c ? a + (0.6 + 0.1 * c.stars) * (SPECIES_BY_ID[c.species].element === el ? B.expeditionMatch : 1) : a; }, 0);
+  const r: Reward = { berries: Math.max(1, Math.round(idlePerMin(s, now) * 60 * hours * B.expeditionFactor * w)) };
+  if (ids.length >= B.expeditionSize) { // l'équipe complète rapporte aussi un œuf
+    if (hours >= 8) { r.eggs = { [el]: 1 }; r.gems = 3; } else if (hours >= 4) r.eggs = { plain: 1 };
+  }
+  return r;
+}
+export function startExpedition(s: GameState, slot: number, ids: number[], zone: number, hours: number, now: number): Result {
+  if (!expeditionOpen(s, slot) || s.expeditions[slot]) return { ok: false, reason: 'busy' };
+  if (zone < 0 || zone >= expeditionZones(s) || !B.expeditionHours.includes(hours)) return { ok: false, reason: 'invalid' };
+  if (!ids.length || ids.length > B.expeditionSize || new Set(ids).size !== ids.length) return { ok: false, reason: 'invalid' };
+  if (ids.some((id) => !byId(s, id) || byId(s, id)!.away || s.team.includes(id))) return { ok: false, reason: 'unavailable' };
+  s.expeditions[slot] = { ids: [...ids], zone, hours, startedAt: now, endAt: now + hours * 3600000, reward: expeditionReward(s, ids, zone, hours, now) };
+  for (const id of ids) byId(s, id)!.away = true;
+  return { ok: true };
+}
+export const expeditionReady = (s: GameState, slot: number, now: number) => !!s.expeditions[slot] && now >= s.expeditions[slot]!.endAt;
+function endExpedition(s: GameState, slot: number) {
+  for (const id of s.expeditions[slot]!.ids) { const c = byId(s, id); if (c) delete c.away; }
+  s.expeditions[slot] = null;
+}
+export function claimExpedition(s: GameState, slot: number, now: number): { ok: boolean; reward?: Reward } {
+  if (!expeditionReady(s, slot, now)) return { ok: false };
+  const reward = grant(s, s.expeditions[slot]!.reward);
+  endExpedition(s, slot);
+  track(s, 'expeditions', 1, now);
+  return { ok: true, reward };
+}
+/** Rappel anticipé : tout le monde rentre, sans butin. */
+export function recallExpedition(s: GameState, slot: number): Result {
+  if (!s.expeditions[slot]) return { ok: false };
+  endExpedition(s, slot);
+  return { ok: true };
+}
+/** Les meilleurs volontaires pour une région : hors équipe, bon élément d'abord. */
+export function expeditionPick(s: GameState, zone: number): Creature[] {
+  const el = ZONE_DEFS[zone].element, v = (c: Creature) => (0.6 + 0.1 * c.stars) * (SPECIES_BY_ID[c.species].element === el ? B.expeditionMatch : 1);
+  return s.creatures.filter((c) => !c.away && !s.team.includes(c.id)).sort((a, b) => v(b) - v(a) || b.stars - a.stars);
+}
+
+/** Succès le plus proche d'être atteint (hors publicités et connexion). */
+export function nextGoal(s: GameState) {
+  return ACHIEVEMENTS.filter((a) => a.id !== 'adfan' && a.id !== 'streak').map((a) => achTier(s, a.id)).filter((a) => a.next && !a.ready)
+    .sort((a, b) => b.value / b.next!.target - a.value / a.next!.target)[0];
 }
 
 /* ------------------------------ Réclamations ------------------------------ */

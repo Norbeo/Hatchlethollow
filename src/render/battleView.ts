@@ -9,9 +9,10 @@ const W = 360, H = 300;
 const POS = [{ x: 132, y: 190 }, { x: 50, y: 176 }, { x: 118, y: 268 }, { x: 38, y: 254 }];
 const UNIT = 60, BOSS = 116;
 
-interface VUnit { x: number; y: number; lunge: number; flash: number; dead: number; phase: number }
+interface VUnit { x: number; y: number; lunge: number; flash: number; dead: number; phase: number; enter: number }
 interface Float { x: number; y: number; text: string; color: string; life: number; size: number }
 interface Proj { x0: number; y0: number; x1: number; y1: number; t: number; color: string }
+interface Spark { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number }
 interface Ring { x: number; y: number; t: number; color: string }
 
 export class BattleView {
@@ -33,6 +34,16 @@ export class BattleView {
   private endTimer = -1;
   private banner = { text: '', t: 0 };
   paused = false;
+  /** Secousses et étincelles (réglage du joueur ; coupé aussi si le téléphone demande moins d'animations). */
+  effects = true;
+  private calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  private sparks: Spark[] = [];
+  private shake = 0;
+
+  private burst(x: number, y: number, n: number, color: string, power = 1) {
+    if (!this.effects || this.calm) return;
+    for (let i = 0; i < n && this.sparks.length < 90; i++) { const a = Math.random() * 6.28, v = (40 + Math.random() * 80) * power; this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0.35 + Math.random() * 0.3, color, size: 2 + Math.random() * 2.5 }); }
+  }
 
   constructor() {
     this.canvas = document.createElement('canvas');
@@ -47,7 +58,7 @@ export class BattleView {
     this.zone = zoneOf(idx, opts.tower);
     this.boss = bossOf(idx, opts.tower);
     this.battle = createBattle(team, idx, seed, opts);
-    this.vu.clear(); this.floats = []; this.projs = []; this.rings = [];
+    this.vu.clear(); this.floats = []; this.projs = []; this.rings = []; this.sparks = []; this.shake = 0;
     this.endTimer = -1; this.acc = 0;
     this.banner = { text: '', t: 0 };
     this.register();
@@ -64,7 +75,7 @@ export class BattleView {
         const n = b.enemies.filter((e) => !e.boss).indexOf(u);
         boost = [{ x: W - 44, y: 270 }, { x: W - 124, y: 274 }, { x: W - 84, y: 284 }][n] ?? slot;
       }
-      this.vu.set(u.uid, { x: boost.x, y: boost.y, lunge: 0, flash: 0, dead: 0, phase: (u.uid * 1.7) % 6 });
+      this.vu.set(u.uid, { x: boost.x, y: boost.y, lunge: 0, flash: 0, dead: 0, phase: (u.uid * 1.7) % 6, enter: this.calm ? 0 : 1 });
     }
   }
 
@@ -93,6 +104,8 @@ export class BattleView {
       vf.lunge = 1; vt.flash = 1;
       if (from.role === 'mage' || (from.side === 'enemy' && from.sprite === 'spitto')) this.projs.push({ x0: vf.x, y0: vf.y - 20, x1: vt.x, y1: vt.y - 20, t: 0, color: ELEMENT_COLOR[from.element] });
       this.floats.push({ x: vt.x + (Math.random() - 0.5) * 16, y: this.barY(to) - 4, text: String(e.dmg), color: e.mult > 1 ? '#ffd23f' : e.mult < 1 ? '#c9c2d6' : '#ffffff', life: 0.8, size: e.mult > 1 ? 17 : 13 });
+      this.burst(vt.x, vt.y - (to.boss ? 40 : 18), e.mult > 1 ? 7 : 3, ELEMENT_COLOR[from.element], e.mult > 1 ? 1.2 : 0.8);
+      if (from.boss) this.shake = Math.max(this.shake, 0.35);
       this.onSfx('hit');
     } else if (e.t === 'heal') {
       const to = this.find(e.to); if (!to) return;
@@ -102,11 +115,13 @@ export class BattleView {
       const u = this.find(e.from); if (!u) return;
       const v = this.vu.get(u.uid)!;
       v.lunge = 1;
+      this.shake = Math.max(this.shake, u.boss ? 1 : 0.3);
+      this.burst(v.x, v.y - 20, 10, ELEMENT_COLOR[u.element], 1.4);
       this.rings.push({ x: v.x, y: v.y, t: 0, color: ELEMENT_COLOR[u.element] });
       const names = { guardian: 'Bulwark!', striker: 'Frenzy!', mage: 'Nova!', healer: 'Bloom!' } as const;
       this.floats.push({ x: v.x, y: this.barY(u) - 18, text: t(e.name ?? names[e.role]), color: '#fff2a8', life: 1, size: 14 });
     } else if (e.t === 'die') {
-      const v = this.vu.get(e.uid); if (v) v.dead = 0.001;
+      const v = this.vu.get(e.uid); const u = this.find(e.uid); if (v) { v.dead = 0.001; this.burst(v.x, v.y - 16, u?.boss ? 34 : 9, '#fff6d8', u?.boss ? 1.9 : 1); if (u?.boss) this.shake = 1; }
     } else if (e.t === 'end') {
       this.endTimer = 1.1;
       this.onSfx(e.win ? 'win' : 'lose');
@@ -134,13 +149,16 @@ export class BattleView {
       }
     }
     for (const v of this.vu.values()) {
-      v.lunge = Math.max(0, v.lunge - dt * 5); v.flash = Math.max(0, v.flash - dt * 6);
+      v.lunge = Math.max(0, v.lunge - dt * 5); v.flash = Math.max(0, v.flash - dt * 6); v.enter = Math.max(0, v.enter - dt * 3.2 * this.speed);
       if (v.dead > 0) v.dead = Math.min(1, v.dead + dt * 3);
     }
     // face à un boss, les chiffres restent sous sa grande barre
     const top = this.battle?.enemies.some((e) => e.boss && e.alive) ? 118 : 0;
     for (const f of this.floats) { f.life -= dt; f.y = Math.max(top, f.y - 24 * dt); }
     this.floats = this.floats.filter((f) => f.life > 0);
+    this.shake = Math.max(0, this.shake - dt * 3);
+    for (const p of this.sparks) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; }
+    this.sparks = this.sparks.filter((p) => p.life > 0);
     for (const p of this.projs) p.t += dt * 6;
     this.projs = this.projs.filter((p) => p.t < 1);
     for (const r of this.rings) r.t += dt * 2.2;
@@ -153,8 +171,12 @@ export class BattleView {
     drawBackground(c, W, H, this.zone, this.time);
     const b = this.battle;
     if (!b) return;
+    const sh = this.effects && !this.calm ? this.shake * this.shake * 5 : 0;
+    c.save(); c.translate(Math.sin(this.time * 71) * sh, Math.cos(this.time * 83) * sh);
     const all = [...b.allies, ...b.enemies].filter((u) => this.vu.has(u.uid)).sort((a, z) => this.vu.get(a.uid)!.y - this.vu.get(z.uid)!.y);
     for (const u of all) this.drawUnit(c, u);
+    for (const p of this.sparks) { c.globalAlpha = Math.min(1, p.life * 3); c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, p.size, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
     for (const u of all) this.drawBars(c, u); // après tous les sprites, pour rester lisibles
     for (const r of this.rings) {
       c.strokeStyle = r.color; c.globalAlpha = 1 - r.t; c.lineWidth = 4;
@@ -165,6 +187,7 @@ export class BattleView {
       c.fillStyle = p.color; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
       c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.arc(x - 1.5, y - 1.5, 2.5, 0, 7); c.fill();
     }
+    c.restore();
     c.textAlign = 'center'; c.lineJoin = 'round';
     for (const f of this.floats) {
       c.globalAlpha = Math.min(1, f.life * 2); c.font = `800 ${f.size}px "Nunito Variable",system-ui,sans-serif`;
@@ -187,10 +210,14 @@ export class BattleView {
     const size = u.boss ? BOSS : UNIT;
     const alpha = v.dead > 0 ? 1 - v.dead : 1;
     if (alpha <= 0) return;
-    const x = v.x + lunge, y = v.y + bob - (v.dead > 0 ? v.dead * 14 : 0);
+    const x = v.x + lunge - dir * v.enter * v.enter * 150, y = v.y + bob - (v.dead > 0 ? v.dead * 14 : 0);
     // ombre
-    c.fillStyle = 'rgba(40,20,60,0.22)'; c.beginPath(); c.ellipse(v.x, v.y + size * 0.3, size * 0.32, size * 0.1, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(40,20,60,0.22)'; c.beginPath(); c.ellipse(x - lunge, v.y + size * 0.3, size * 0.32, size * 0.1, 0, 0, 7); c.fill();
+    // respiration, étirement à l'attaque, écrasement à l'impact : le tout autour des pieds
+    const sq = (this.calm ? 0 : Math.sin(this.time * 4 + v.phase + 1) * 0.022) + v.flash * 0.1 - Math.sin(v.lunge * Math.PI) * 0.07, foot = y + size * 0.3;
+    c.save(); c.translate(x, foot); c.scale(1 + sq, 1 - sq); c.translate(-x, -foot);
     drawCreature(c, u.sprite, u.rarity, u.stars, x, y - size * 0.28, size, this.time, { enemyHue: u.hue, flip: (u.side === 'ally' ? FACES_LEFT : FACES_RIGHT).has(u.sprite), alpha });
+    c.restore();
     if (u.stun > 0) { // gelé : bloc de glace
       c.globalAlpha = 0.5 * alpha; c.fillStyle = '#aee6ff'; c.strokeStyle = '#ffffff'; c.lineWidth = 2;
       c.beginPath(); c.roundRect(x - size * 0.5, y - size * 0.82, size, size * 1.12, 10); c.fill(); c.stroke(); c.globalAlpha = 1;
@@ -230,6 +257,7 @@ export class BattleView {
     const v = this.vu.get(u.uid)!;
     if (u.boss) { if (u.alive) this.drawBossBar(c, u); return; }
     if (v.dead === 0 && u.alive) {
+      if (v.enter > 0.3) return;
       const x = v.x + Math.sin(v.lunge * Math.PI) * 16 * (u.side === 'ally' ? 1 : -1);
       const bw = 40, bx = x - bw / 2, by = this.barY(u);
       c.fillStyle = 'rgba(40,20,60,0.55)'; c.fillRect(bx - 1, by - 1, bw + 2, 7);

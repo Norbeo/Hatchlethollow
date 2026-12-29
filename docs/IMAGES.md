@@ -24,3 +24,8 @@ Icône du jeu (V28) : web, iPhone, Android. 8 légendaires (V29).
 
 ## Visuels boutique (après l'APK)
 - Bannière 1024×500, 2 à 4 captures retouchées, icône 512×512 (déjà prête : public/icon-512.png).
+
+## Décorations du Refuge (29/12) — à générer
+Une seule planche, LANDSCAPE_4_3, 4 colonnes x 3 lignes. Refusée le 29/12 à 18 h 45 (« cooling down », aucun crédit utilisé).
+Noms de découpe : fountain,mushroom,bench,lamp,flowers,swing,nest,campfire,bridge,basket,crystals,windmill
+Prompt : Sprite sheet of 12 original cute garden decorations for a cozy mobile game with chibi creatures, arranged in a clean grid of 4 columns and 3 rows, each object fully visible with very generous empty spacing between objects, nothing touching, on a flat solid magenta background, no shadows on the ground. Same style for all: thick dark outlines, glossy cel shading, round soft shapes, saturated warm colors, front 3/4 view, no text, no labels, no faces, no characters. Row 1: (1) a round stone fountain with clear blue water; (2) a red mushroom cottage with a little wooden door and a lit window; (3) a wooden garden bench with a teal cushion; (4) a tall lamp post with a glowing honey-yellow lantern. Row 2: (5) a flower bed with yellow and blue tulips; (6) a small wooden swing hanging from a leafy branch frame; (7) a straw nest filled with speckled cream eggs; (8) a campfire with stacked logs and stones. Row 3: (9) a small wooden arched bridge; (10) a basket overflowing with red berries; (11) a cluster of glowing turquoise crystals; (12) a wooden windmill toy with white sails. Original designs.

@@ -6,10 +6,14 @@ export interface CreatureStats { hp: number; atk: number; interval: number; armo
 
 export const levelCap = (stars: number) => B.levelCapPerStar * stars;
 
+/** Cœurs d'amitié, de 0 à 5. */
+export const bondHearts = (c: Creature) => B.bondSteps.filter((n) => (c.bond ?? 0) >= n).length;
+export const nameOf = (c: Creature) => c.nick || SPECIES_BY_ID[c.species].name;
+
 export function creatureStats(c: Creature): CreatureStats {
   const sp = SPECIES_BY_ID[c.species];
   const base = B.roles[sp.role];
-  const m = B.rarityMult[c.rarity] * B.starMult[c.stars - 1] * (1 + B.levelStep * (c.level - 1)) * (1 + B.ascBonus * (c.asc ?? 0));
+  const m = B.rarityMult[c.rarity] * B.starMult[c.stars - 1] * (1 + B.levelStep * (c.level - 1)) * (1 + B.ascBonus * (c.asc ?? 0)) * (1 + B.bondBonus * bondHearts(c));
   return { hp: Math.round(base.hp * m), atk: base.atk * m, interval: base.interval, armor: base.armor, role: sp.role, element: sp.element };
 }
 
@@ -38,7 +42,7 @@ export function affordableLevels(c: Creature, berries: number): number {
 }
 
 export function canFuse(a: Creature, b: Creature): boolean {
-  return a.id !== b.id && !a.locked && !b.locked && a.stars === b.stars;
+  return a.id !== b.id && !a.locked && !b.locked && !a.away && !b.away && a.stars === b.stars;
 }
 
 /** Groupe utilisé par « Tout fusionner » : même élément et mêmes étoiles. À la main, tous les éléments se mélangent. */
@@ -85,7 +89,7 @@ export function evolvedSpecies(c: Creature): SpeciesId {
 export function fusablePairs(list: Creature[]): Map<string, Creature[]> {
   const groups = new Map<string, Creature[]>();
   for (const c of list) {
-    if (c.locked || c.stars >= B.maxStars || SPECIES_BY_ID[c.species].legendary) continue;
+    if (c.locked || c.away || c.stars >= B.maxStars || SPECIES_BY_ID[c.species].legendary) continue;
     const k = fusionKey(c);
     const g = groups.get(k) ?? [];
     g.push(c);
