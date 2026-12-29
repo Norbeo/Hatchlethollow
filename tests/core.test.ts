@@ -10,7 +10,7 @@ import { B } from '../src/core/balance';
 import { bossOf, createBattle, elementMult, stepBattle } from '../src/core/battle';
 import { bondHearts, creatureStats, feedCostFor, fusionResult, levelCap, powerOf } from '../src/core/creatures';
 import { BOSS_SKILLS, SPECIES, SPECIES_BY_ID } from '../src/core/data';
-import { themeOf, titleOf } from '../src/core/profile';
+import { placeDecor, removeDecor, themeOf, titleOf } from '../src/core/profile';
 import { makeRng } from '../src/core/rng';
 import { migrate } from '../src/core/state';
 import type { Creature } from '../src/core/types';
@@ -277,4 +277,12 @@ test('profile: locked titles and themes fall back to the default', () => {
   const s = migrate(null, T0); s.profile.title = 'tower'; s.profile.theme = 'gold';
   assert.equal(titleOf(s).id, 'warden'); assert.equal(themeOf(s).id, 'honey');
   s.tower.best = 100; assert.equal(titleOf(s).id, 'tower');
+});
+
+test('decorations: locked ones refused, kept inside the scene, one of each', () => {
+  const s = migrate(null, T0);
+  assert.ok(!placeDecor(s, 'windmill', 100, 200)); assert.ok(placeDecor(s, 'nest', -50, 999)); assert.ok(placeDecor(s, 'nest', 100, 200));
+  assert.deepEqual(migrate(JSON.parse(JSON.stringify(s)), T0).refuge.decor, [{ id: 'nest', x: 100, y: 200 }]);
+  removeDecor(s, 'nest'); assert.equal(s.refuge.decor.length, 0);
+  const old = JSON.parse(JSON.stringify(s)); old.refuge = { bg: 0 }; assert.deepEqual(migrate(old, T0).refuge.decor, []);
 });

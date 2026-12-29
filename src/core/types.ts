@@ -50,6 +50,8 @@ export interface Creature {
 }
 
 export interface Expedition { ids: number[]; zone: number; hours: number; startedAt: number; endAt: number; reward: Reward }
+/** Décoration posée au Refuge : (x, y) = son pied, dans un décor de 360 × 300. */
+export interface Decor { id: string; x: number; y: number; flip?: boolean }
 export interface Profile { name: string; avatar: SpeciesId | null; title: string; theme: string }
 
 export interface Incubator {
@@ -132,7 +134,7 @@ export interface GameState {
   tower: { best: number };
   profile: Profile;
   /** Refuge : numéro du décor choisi. */
-  refuge: { bg: number };
+  refuge: { bg: number; decor: Decor[] };
   expeditions: (Expedition | null)[];
   createdAt: number;
   /** Dernier instant où le jeu était ouvert (écran de retour). */

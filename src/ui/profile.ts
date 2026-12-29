@@ -16,7 +16,10 @@ export function applyTheme(s: GameState) {
 export function avatarOf(s: GameState): SpeciesId | null {
   return s.profile.avatar && discovered(s, s.profile.avatar) ? s.profile.avatar : (s.creatures.find((c) => c.id === s.team.find((x) => x != null)) ?? s.creatures[0])?.species ?? null;
 }
-const NEED: Record<string, string> = { hatched: 'Hatch {n} eggs', pets: 'Pet your Hatchlets {n} times', merged: 'Fuse {n} pairs', expeditions: 'Finish {n} expeditions', dex: 'Discover {n} species', bossKills: 'Beat {n} bosses', legendFound: 'Find a Legendary Hatchlet', tower: 'Reach Tower floor {n}', zones: 'Clear {n} zones' };
+const NEED: Record<string, string> = { fed: 'Feed your Hatchlets {n} times', hatched: 'Hatch {n} eggs', pets: 'Pet your Hatchlets {n} times', merged: 'Fuse {n} pairs', expeditions: 'Finish {n} expeditions', dex: 'Discover {n} species', bossKills: 'Beat {n} bosses', legendFound: 'Find a Legendary Hatchlet', tower: 'Reach Tower floor {n}', zones: 'Clear {n} zones' };
+
+/** Condition de déblocage, avec la progression. */
+export const needText = (s: GameState, x: { need?: { stat: Parameters<typeof achValue>[1]; target: number } }) => `${t(NEED[x.need!.stat], { n: x.need!.target })} (${fmt(achValue(s, x.need!.stat))}/${x.need!.target})`;
 
 /** Fenêtre de saisie d'un nom court (gardien ou créature). */
 export function nameModal(ctx: Ctx, title: string, value: string, done: (v: string) => void) {
@@ -34,7 +37,7 @@ export function profileModal(ctx: Ctx) {
   ctx.modal((close) => {
     const box = h('div', { class: 'dlg profile' });
     const save = () => { ctx.save(); ctx.refresh(); paint(); };
-    const locked = (x: { need?: { stat: Parameters<typeof achValue>[1]; target: number } }) => `${t(NEED[x.need!.stat], { n: x.need!.target })} (${fmt(achValue(s, x.need!.stat))}/${x.need!.target})`;
+    const locked = (x: Parameters<typeof needText>[1]) => needText(s, x);
     function pickAvatar() {
       ctx.modal((closeA) => h('div', { class: 'dlg' }, h('h3', null, t('Choose your avatar')),
         h('div', { class: 'avatars' }, ...SPECIES.filter((sp) => discovered(s, sp.id)).map((sp) => h('button', { class: avatarOf(s) === sp.id ? 'on' : '', 'aria-label': sp.name, onclick: () => { s.profile.avatar = sp.id; ctx.sfx('tap'); closeA(); save(); } }, img(creatureImage(sp.id, 0, 1))))),

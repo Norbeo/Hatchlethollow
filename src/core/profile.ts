@@ -29,6 +29,33 @@ export const THEMES: Theme[] = [
   { id: 'ember', name: 'Ember', need: { stat: 'bossKills', target: 8 }, vars: theme('#fff0e8', '#f0cdb9', '#ff9d6e', '#d2683a', '#ffe0d0', '#f7d9c8', '#ffd23f') },
   { id: 'gold', name: 'Golden Hour', need: { stat: 'dex', target: 80 }, vars: theme('#fffbe3', '#eadc9c', '#ffd23f', '#b8890b', '#fff0b0', '#f5e9b4', '#ff9fb8') },
 ];
+/** Décorations du Refuge ; `h` = hauteur à l'écran. */
+export interface DecorDef { id: string; name: string; h: number; need?: Unlock }
+export const DECORS: DecorDef[] = [
+  { id: 'nest', name: 'Cozy nest', h: 46 },
+  { id: 'bench', name: 'Garden bench', h: 58 },
+  { id: 'flowers', name: 'Tulip bed', h: 58, need: { stat: 'pets', target: 5 } },
+  { id: 'basket', name: 'Berry basket', h: 46, need: { stat: 'fed', target: 50 } },
+  { id: 'campfire', name: 'Campfire', h: 62, need: { stat: 'expeditions', target: 3 } },
+  { id: 'lamp', name: 'Lantern', h: 100, need: { stat: 'zones', target: 2 } },
+  { id: 'bridge', name: 'Little bridge', h: 60, need: { stat: 'expeditions', target: 10 } },
+  { id: 'swing', name: 'Swing', h: 92, need: { stat: 'pets', target: 30 } },
+  { id: 'mushroom', name: 'Mushroom cottage', h: 104, need: { stat: 'dex', target: 30 } },
+  { id: 'crystals', name: 'Glowing crystals', h: 74, need: { stat: 'zones', target: 4 } },
+  { id: 'fountain', name: 'Fountain', h: 88, need: { stat: 'dex', target: 60 } },
+  { id: 'windmill', name: 'Windmill', h: 118, need: { stat: 'tower', target: 25 } },
+];
+export const DECOR_AREA = { x0: 24, x1: 336, y0: 168, y1: 294 };
+export function placeDecor(s: GameState, id: string, x: number, y: number): boolean {
+  const def = DECORS.find((d) => d.id === id);
+  if (!def || !unlocked(s, def)) return false;
+  const A = DECOR_AREA, px = Math.round(Math.max(A.x0, Math.min(A.x1, x))), py = Math.round(Math.max(A.y0, Math.min(A.y1, y)));
+  const old = s.refuge.decor.find((d) => d.id === id);
+  if (old) { old.x = px; old.y = py; } else s.refuge.decor.push({ id, x: px, y: py });
+  return true;
+}
+export const removeDecor = (s: GameState, id: string) => { s.refuge.decor = s.refuge.decor.filter((d) => d.id !== id); };
+
 export const unlocked = (s: GameState, x: { need?: Unlock }) => !x.need || achValue(s, x.need.stat) >= x.need.target;
 export const titleOf = (s: GameState) => TITLES.find((x) => x.id === s.profile.title && unlocked(s, x)) ?? TITLES[0];
 export const themeOf = (s: GameState) => THEMES.find((x) => x.id === s.profile.theme && unlocked(s, x)) ?? THEMES[0];

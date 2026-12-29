@@ -45,7 +45,7 @@ export function newState(now: number): GameState {
     guide: 0,
     tower: { best: 0 },
     profile: { name: '', avatar: null, title: 'warden', theme: 'honey' },
-    refuge: { bg: 0 },
+    refuge: { bg: 0, decor: [] },
     expeditions: [null, null],
     createdAt: now,
     lastSeen: now,

@@ -9,6 +9,8 @@ import { t } from '../../i18n';
 import { creatureImage, silhouetteImage } from '../../render/art';
 import { artUrl } from '../../render/artUrl';
 import { HabitatView } from '../../render/habitat';
+import { DECORS, placeDecor, removeDecor, unlocked } from '../../core/profile';
+import { needText } from '../profile';
 import type { Ctx } from '../ctx';
 import { fmt, fmtTime, h } from '../dom';
 import { elName } from '../elements';
@@ -18,6 +20,31 @@ export function refugePanel(ctx: Ctx) {
   const { s } = ctx;
   const view = new HabitatView();
   let petsEl: HTMLElement | null = null;
+  view.onMove = (id, x, y) => { placeDecor(s, id, x, y); };
+  view.onDrop = (id, moved) => { // un simple appui retourne l'objet
+    if (!moved) { const d = s.refuge.decor.find((x) => x.id === id); if (d) d.flip = !d.flip; }
+    ctx.sfx('tap'); ctx.save();
+  };
+
+  /** Barre d'objets du mode Décorer : un appui pose ou range. */
+  function decorTray() {
+    const has = (id: string) => s.refuge.decor.some((d) => d.id === id);
+    const row = h('div', { class: 'tray' }, ...[...DECORS].sort((a, b) => Number(unlocked(s, b)) - Number(unlocked(s, a))).map((d) => {
+      const open = unlocked(s, d);
+      const el = h('button', { class: `obj${has(d.id) ? ' on' : ''}${open ? '' : ' closed'}`, 'aria-label': t(d.name), onclick: () => {
+        if (!open) { ctx.sfx('error'); ctx.toast(needText(s, d)); return; }
+        if (has(d.id)) removeDecor(s, d.id);
+        else { // au premier endroit libre
+          const spots = [[70, 196], [180, 186], [290, 200], [60, 262], [300, 268], [180, 284], [120, 230], [240, 236]];
+          const free = spots.sort((a, b) => Math.min(...s.refuge.decor.map((o) => Math.hypot(o.x - b[0], o.y - b[1])), 999) - Math.min(...s.refuge.decor.map((o) => Math.hypot(o.x - a[0], o.y - a[1])), 999))[0];
+          placeDecor(s, d.id, free[0], free[1]); view.selected = d.id;
+        }
+        view.decor = s.refuge.decor; el.classList.toggle('on', has(d.id)); ctx.sfx('tap'); ctx.save();
+      } }, img(artUrl(`decor/${d.id}.webp`)), h('small', null, t(d.name)), open ? null : ic('lock'));
+      return el;
+    }));
+    return h('div', { class: 'decorate' }, h('p', { class: 'muted small' }, t('Drag an object to move it, tap it to flip it.')), row);
+  }
 
   view.onPet = (id, x, y) => {
     const r = pet(s, id, ctx.now());
@@ -117,11 +144,15 @@ export function refugePanel(ctx: Ctx) {
   return {
     view,
     render(root: HTMLElement) {
-      view.bg = s.refuge.bg;
+      view.bg = s.refuge.bg; view.decor = s.refuge.decor; view.loadDecor();
+      view.canvas.classList.toggle('editing', view.editing);
       view.setGuests(guests(), visitorHere(s) ? s.daily.visitor! : null);
       petsEl = h('div', { class: 'pets' }); paintPets();
       const wrap = h('div', { class: 'canvas-wrap refuge' }, view.canvas);
       if (!s.creatures.length) wrap.append(h('div', { class: 'overlay' }, h('p', null, t('Your Hatchlets will live here.')), button(t('Go to Hatchery'), () => ctx.goto('hatch'), 'primary')));
+      const toggle = button(view.editing ? t('Done') : t('Decorate'), () => { view.editing = !view.editing; view.selected = null; ctx.sfx('tap'); ctx.refresh(); }, view.editing ? 'primary small deco-btn' : 'small deco-btn');
+      if (s.creatures.length) wrap.append(toggle);
+      if (view.editing) { root.append(wrap, decorTray(), h('h3', null, t('Scenery')), decors()); return; }
       root.append(wrap, petsEl, decors(), h('h3', { class: 'h3i' }, ic('paw'), t('Expeditions')), expeditionCard(0), expeditionCard(1));
       void teamCreatures; void chip;
     },

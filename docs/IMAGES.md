@@ -25,8 +25,8 @@ Icône du jeu (V28) : web, iPhone, Android. 8 légendaires (V29).
 ## Visuels boutique (après l'APK)
 - Bannière 1024×500, 2 à 4 captures retouchées, icône 512×512 (déjà prête : public/icon-512.png).
 
-## Décorations du Refuge (29/12) — générée, à télécharger sous le nom V42
-Lien Canva : https://www.canva.com/M/MAHfJcnLPO0
-Une seule planche, 4 colonnes x 3 lignes, fond violet uni (et non magenta) : contrôler la découpe sur les cristaux et les tulipes. Pas encore intégrée au jeu.
-Noms de découpe : fountain,mushroom,bench,lamp,flowers,swing,nest,campfire,bridge,basket,crystals,windmill
-Prompt : Sprite sheet of 12 original cute garden decorations for a cozy mobile game with chibi creatures, arranged in a clean grid of 4 columns and 3 rows, each object fully visible with very generous empty spacing between objects, nothing touching, on a flat solid magenta background, no shadows on the ground. Same style for all: thick dark outlines, glossy cel shading, round soft shapes, saturated warm colors, front 3/4 view, no text, no labels, no faces, no characters. Row 1: (1) a round stone fountain with clear blue water; (2) a red mushroom cottage with a little wooden door and a lit window; (3) a wooden garden bench with a teal cushion; (4) a tall lamp post with a glowing honey-yellow lantern. Row 2: (5) a flower bed with yellow and blue tulips; (6) a small wooden swing hanging from a leafy branch frame; (7) a straw nest filled with speckled cream eggs; (8) a campfire with stacked logs and stones. Row 3: (9) a small wooden arched bridge; (10) a basket overflowing with red berries; (11) a cluster of glowing turquoise crystals; (12) a wooden windmill toy with white sails. Original designs.
+## V42 — Décorations du Refuge (30/12) : intégrée au jeu
+Lien Canva : https://www.canva.com/M/MAHfJcnLPO0 — 12 sprites dans `public/art/decor` (fond violet nettoyé à la main : ne pas redécouper sans contrôler le panier, les cristaux et le feu).
+
+## Récupérer un original Canva sans passer par l'utilisateur
+Design de transit « Claude - Hatchlet Hollow export » (DAHfJwAYhvM) : read-design (open_transaction) → add_page à la taille de l'image (get-assets la donne) → add_image pleine page (media id) → commit → export-design PNG de cette page → curl du lien. Ne consomme pas de génération d'image.
